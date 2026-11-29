@@ -1,0 +1,85 @@
+# equipe-agile
+
+Un mode « équipe agile » pour [Claude Code](https://claude.com/claude-code), en français.
+
+Tu tapes `/equipe-agile:equipe <projet> <demande>` : ta session devient **chef de projet**. Elle ne code pas : elle fait travailler une équipe d'agents spécialisés, chacun dans son rôle, et ne te sollicite que pour ce qui te revient vraiment (valider les epics, les décisions de produit, ce qui sort de ton réseau ou coûte de l'argent).
+
+L'idée de départ : arrêter de superviser Claude étape par étape, devant l'écran, en attendant qu'il finisse pour lui dire quoi faire ensuite.
+
+## L'équipe
+
+| Rôle | Agent | Modèle | Quand |
+|---|---|---|---|
+| Chef de projet | ta session (`/equipe`) | Fable puis Opus | Toujours : coordonne, ne produit rien |
+| Product Manager | `pm` | Opus (Fable pour le cadrage) | Toujours : vision, roadmap jusqu'au produit abouti, backlog, user stories |
+| Développeur | `dev` | Sonnet (Opus si l'US est délicate) | Toujours : une US à la fois, test d'abord |
+| Recette | `recette` | Sonnet (Opus si un bug raté filerait jusqu'à toi) | Toujours : vérifie de l'extérieur, tient le patrimoine de non-régression |
+| DevOps et release | `devops` | Sonnet | Toujours : git, intégration, décision de mise en prod, déploiement |
+| Tech lead | `tech-lead` | Opus | Architecture, revues de code, choix des modèles par US |
+| Designer | `designer` | Fable pour créer, Sonnet pour vérifier | Produit avec une interface |
+| Automaticien | `automaticien` | Sonnet | Tests de bout en bout en boîte noire |
+| Sécurité | `securite` | Opus | Données personnelles, réseau, exposition : audit avant chaque mise en prod, avec droit de blocage |
+| Analyste data | `analyste-data` | Sonnet | Indicateurs du produit, chiffres du projet à chaque rétro |
+| Expert domaine | `expert-domaine` | Sonnet | Le produit repose sur un savoir précis |
+| Marketeur | `marketeur` | Sonnet | Avant une sortie publique |
+
+Les agents optionnels ne sont appelés que si leur déclencheur est rempli.
+
+## Les principes
+
+- **Le coordinateur ne crée pas.** Le chef de projet distribue, vérifie et relaie ; il n'écrit ni code, ni spec, ni maquette.
+- **Agile, pour de vrai.** Epics, user stories INVEST, critères Étant donné / quand / alors, Definition of Ready et Definition of Done, incréments du MVP jusqu'à un produit **abouti**.
+- **Livrer d'abord, polir ensuite.** Le périmètre d'un incrément est gelé au découpage ; ce qui naît en cours de route va à l'incrément suivant. Les Must avant les Should. Si l'incrément grossit de plus de 50 %, on s'arrête et tu tranches.
+- **Une recette indépendante.** Elle ne reçoit jamais l'avis du dev, juge sur une copie propre du commit, et prouve chaque verdict.
+- **Rien à refaire à la main.** La recette tient un patrimoine de tests de non-régression ; l'automaticien automatise ce qui s'y prête.
+- **La preuve avant d'annoncer.** Un agent n'écrit « au vert » ou « corrigé » qu'avec le résultat de la commande sous les yeux, et le chef de projet vérifie dans git.
+- **Le sponsor ne fait pas le travail du PM.** Les choix de détail et la priorisation sont tranchés par le PM ; seules les décisions de produit te remontent, écrites en entier, numérotées, avec une proposition par défaut.
+- **Tout est dans des fichiers.** `.equipe/` dans chaque projet : vision, backlog, US, rapports, journal des décisions. Une coupure (limite de tokens) ne perd rien.
+- **La qualité d'abord, puis l'économie.** Les modèles sont choisis par rôle et par US ; la rétro mesure si ça tient.
+- **Un modèle qui s'améliore.** Chaque rétrospective peut proposer des règles communes ; les conventions sont versionnées et chaque projet migre tout seul.
+
+Il s'adapte au type de produit : **application** (web, mobile, automatisation ; recette Android sur émulateur), **jeu Unity**, **jeu de société** (le dev devient l'auteur des règles, la recette simule des parties).
+
+## Retour d'expérience : un coach nutrition personnel
+
+Le projet qui sert d'exemple : un coach nutrition par photo, projet personnel de l'auteur, repris en mode équipe alors qu'un premier système existait déjà (étape de « reprise »).
+
+En un peu plus d'un mois (fin octobre à fin novembre 2026) :
+- **5 versions livrées**, de `v1.0.0` à `v3.0.0`, dont une migration des données vers un nouvel hébergement ;
+- **57 user stories** écrites, 37 terminées ;
+- **70 passages de recette**, dont **20 refus** arrêtés avant la production ;
+- **450 cas** dans le patrimoine de non-régression ;
+- la première mise en production réussie **du premier coup** ;
+- l'agent sécurité en place sur la partie exposée en ligne.
+
+Ce que la rétro a appris : la limite de tokens est la vraie contrainte de coût, d'où le choix des modèles par rôle et le suivi des coupures.
+
+## Installation
+
+Le dépôt est à la fois le plugin et sa place de marché. Dans Claude Code :
+
+```
+/plugin marketplace add hmalter1-gif/equipe-agile
+/plugin install equipe-agile@equipe-agile-marketplace
+```
+
+Puis, dans un projet : `/equipe-agile:equipe <projet ou dossier> <ce que tu veux>`, ou `/equipe-agile:equipe <projet> reprendre`.
+
+Au premier lancement, le chef de projet te pose une seule question pour remplir tes réglages (`~/.claude/equipe-agile/reglages.md`) : ton prénom, ton dossier de projets, ton terminal, ta cible de déploiement, les appareils à ne jamais toucher.
+
+**Compléments conseillés (à installer séparément, après les avoir lus)** :
+- [`security-audit`](https://github.com/cloudflare/security-audit-skill) de Cloudflare, pour l'agent sécurité ;
+- `ui-ux-pro-max`, pour le designer ;
+- [Robomori](https://robomori.com) (payant) et son skill `use-robomori`, pour jouer la recette Android sur émulateur.
+
+## Coût
+
+Ce mode consomme beaucoup de tokens : plusieurs agents, des recettes, des revues. Il est fait pour des projets où tu veux un résultat abouti sans rester devant l'écran, pas pour une correction rapide. La rétrospective suit les coupures dues à la limite de tokens et propose comment consommer moins.
+
+## Retours et support
+
+Le partage est là pour faire progresser la méthode : tes retours sont les bienvenus. Ouvre une issue pour une question, un bug, une idée de règle ou un retour d'expérience sur ton propre projet. J'y réponds et j'aide à la prise en main si besoin.
+
+## Crédits et licence
+
+Licence MIT (voir `LICENSE`). Les méthodes « test d'abord », « débogage méthodique » et « vérifier avant d'annoncer » des agents sont adaptées de [obra/superpowers](https://github.com/obra/superpowers) (licence MIT, Jesse Vincent).

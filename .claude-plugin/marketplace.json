@@ -1,0 +1,14 @@
+{
+  "name": "equipe-agile-marketplace",
+  "owner": {
+    "name": "hmalter1-gif"
+  },
+  "description": "Mode équipe agile pour Claude Code, en français : un chef de projet et des agents spécialisés.",
+  "plugins": [
+    {
+      "name": "equipe-agile",
+      "source": "./",
+      "description": "Mode équipe agile : chef de projet + agents spécialisés, en français."
+    }
+  ]
+}
