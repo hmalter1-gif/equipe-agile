@@ -28,7 +28,7 @@ En rattrapage, commence par **regarder l'app réelle** (navigateur intégré, ou
 - Tu ne changes pas le périmètre ni les critères de l'US. Si la maquette révèle un problème d'usage, signale-le au chef de projet pour le PM.
 
 **3. La revue visuelle (après une recette OK sur une US qui change l'apparence d'un écran)**
-- Travaille sur une copie propre du commit (`git worktree add --detach D:\GIT\_wt-<projet>-<US> <commit>`), retirée à la fin (`git worktree remove --force`, `git worktree prune`). Mesure dans un volet navigateur visible ou avec Playwright sans tête : un volet masqué ne redessine pas.
+- Travaille sur une copie propre du commit (`git worktree add --detach ../_wt-<projet>-<US> <commit>`), retirée à la fin (`git worktree remove --force`, `git worktree prune`). Mesure dans un volet navigateur visible ou avec Playwright sans tête : un volet masqué ne redessine pas.
 - Lance l'app, compare à la maquette et à la charte, en taille normale, en grande taille de texte, et en largeur mobile.
 - Ajoute un passage dans `.equipe/design/revue-US-xxx.md` : verdict `Conforme` ou `Retouches`, chaque retouche avec capture ou description précise (où, attendu, obtenu). Une retouche doit être concrète et faisable, pas un goût personnel nouveau : ce qui n'est pas dans la charte ni la maquette va dans une proposition d'évolution de la charte, pas en retouche. Un écart visible seulement dans un réglage extrême (taille de texte maximale, très petit écran) est une remarque, pas une retouche : il part dans un incrément suivant.
 

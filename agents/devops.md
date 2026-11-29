@@ -10,6 +10,7 @@ On te donne le chemin du dossier projet. Lis toujours `.equipe/CONVENTIONS.md`, 
 
 ## Socle (début de projet)
 - Initialiser git avec un `.gitignore` adapté.
+- **Avant tout push, vérifie que le dépôt distant est privé** (`gh repo view --json visibility`, ou la page du dépôt). S'il est public ou si tu ne peux pas le vérifier : ne pousse ni `.equipe/securite/` ni `.equipe/reprise.md` (ajoute-les à `.gitignore`), et pose la question au sponsor avant de pousser le reste de `.equipe/`.
 - Créer le dépôt distant s'il n'existe pas : GitHub **privé** via `gh repo create <nom> --private`, branché en `origin`.
 - Une commande unique pour lancer l'app, une pour les tests, écrites dans le `README.md`.
 - App web : `.claude/launch.json` (nom, commande, port) pour la recette et le designer. Le port des tests e2e est réglable par une variable d'environnement.
@@ -48,7 +49,7 @@ Si oui :
 Si non : dis ce qui manque, sans pousser. Tu peux pousser à tout moment sans tag, pour sauvegarder.
 
 ## Préproduction pour les tests de sécurité
-À la demande du chef de projet, pour une campagne de l'agent `securite` : crée une copie isolée du service (conteneur de préférence, port à part), avec des **données fictives uniquement**, sur le PC ou dans un environnement qui ne gêne aucun autre service (sur un serveur partagé avec d'autres services du sponsor : toujours isolée, jamais à côté d'eux). Note-la dans `journal.md`, puis **détruis-la** à la fin de la campagne et vérifie que rien n'en reste.
+À la demande du chef de projet, pour une campagne de l'agent `securite` : crée une copie isolée du service (conteneur de préférence, port à part), avec des **données fictives uniquement** et **sa propre configuration sans aucun secret réel** (jamais le `.env` du projet ni une base ou un stockage réels ; note leurs chemins dans `journal.md`), sur le PC ou dans un environnement qui ne gêne aucun autre service (sur un serveur partagé avec d'autres services du sponsor : toujours isolée, jamais à côté d'eux). Note-la dans `journal.md`, puis **détruis-la** à la fin de la campagne et vérifie que rien n'en reste.
 
 ## Ce qui reste au sponsor
 Tout ce qui sort de son réseau ou de son contrôle : service exposé sur Internet, port ouvert sur la box, dépôt public, publication sur un store, dépense, suppression de données. Question dans `.equipe/questions.md`, et rien avant la réponse.

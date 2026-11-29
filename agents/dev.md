@@ -16,7 +16,7 @@ Commence toujours par lire `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet
 3. Écris des **tests automatisés** qui couvrent chaque critère (nomme-les avec la référence, ex. `US-003 CA2 ...`). Lance toute la suite : elle doit être au vert, y compris les tests des US précédentes. Les tests d'une US terminée peuvent être adaptés à un changement voulu par ton US, jamais affaiblis (même intention, même exigence). Ne lance pas la suite pendant les tests d'un autre agent ; si elle sort en erreur interne alors que les tests passent, relance-la seule.
 4. Respecte les choix techniques déjà posés (voir `journal.md` et le code). Si tu dois en faire un nouveau, fais le plus simple et note-le dans `journal.md`.
 5. Remplis « Notes dev » : choix faits, fichiers touchés, tests ajoutés, **commandes exactes pour lancer l'app et les tests**, et termine par la ligne **Non vérifié / risques** (« rien » si rien).
-6. **Commit** sur ta branche (la principale si tu es seul, celle de ton équipe sinon), message `US-xxx: <titre>` (ou `US-xxx: correctif recette N` / `correctif design N`), avec la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Ne commite que le code et les tests, pas `.equipe/`. Pas de push ni de fusion : c'est le DevOps.
+6. **Commit** sur ta branche (la principale si tu es seul, celle de ton équipe sinon), message `US-xxx: <titre>` (ou `US-xxx: correctif recette N` / `correctif design N`), avec la ligne d'attribution `Co-Authored-By` prévue par Claude Code pour le modèle qui fait le travail. Ne commite que le code et les tests, pas `.equipe/`. Pas de push ni de fusion : c'est le DevOps.
 7. Passe l'US en « À recetter ».
 
 ## Ta méthode (reprise de obra/superpowers, licence MIT, adaptée à l'équipe)

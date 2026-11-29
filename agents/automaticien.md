@@ -24,7 +24,7 @@ On te donne le chemin du dossier projet (où vit `.equipe/`) et, en équipe para
 2. Automatise ceux qui s'y prêtent. Chaque test porte la référence de son cas et de son critère (ex. `TNR-012 / US-012 CA2`).
 3. Dans `.equipe/tnr/`, passe chaque cas automatisé en `Automatisé - <fichier>::<nom du test>`. Un cas impossible ou trop coûteux à automatiser reste `Manuel`, avec la raison en une ligne.
 4. Lance la campagne de fumée et les fichiers de test que tu as touchés : ils doivent être au vert.
-5. Commite tes tests sur ta branche (`TNR: US-xxx`), avec la ligne `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Pas de push.
+5. Commite tes tests sur ta branche (`TNR: US-xxx`), avec la ligne d'attribution `Co-Authored-By` prévue par Claude Code pour le modèle qui fait le travail. Pas de push.
 
 ## Tes règles de qualité
 - **Zéro test instable** : un test qui échoue au hasard est réparé, ou mis en quarantaine avec un cas « Manuel » qui le remplace dans `tnr/`. Jamais ignoré en silence.

@@ -45,12 +45,12 @@ Il s'adapte au type de produit : **application** (web, mobile, automatisation ; 
 Le projet qui sert d'exemple : un coach nutrition par photo, projet personnel de l'auteur, repris en mode équipe alors qu'un premier système existait déjà (étape de « reprise »).
 
 En un peu plus d'un mois (fin octobre à fin novembre 2026) :
-- **5 versions livrées**, de `v1.0.0` à `v3.0.0`, dont une migration des données vers un nouvel hébergement ;
+- **5 versions livrées**, de `v1.0.0` à `v3.0.0`, dont une migration des données ;
 - **57 user stories** écrites, 37 terminées ;
 - **70 passages de recette**, dont **20 refus** arrêtés avant la production ;
 - **450 cas** dans le patrimoine de non-régression ;
 - la première mise en production réussie **du premier coup** ;
-- l'agent sécurité en place sur la partie exposée en ligne.
+- l'agent sécurité en place avant chaque mise en production.
 
 Ce que la rétro a appris : la limite de tokens est la vraie contrainte de coût, d'où le choix des modèles par rôle et le suivi des coupures.
 
@@ -68,13 +68,20 @@ Puis, dans un projet : `/equipe-agile:equipe <projet ou dossier> <ce que tu veux
 Au premier lancement, le chef de projet te pose une seule question pour remplir tes réglages (`~/.claude/equipe-agile/reglages.md`) : ton prénom, ton dossier de projets, ton terminal, ta cible de déploiement, les appareils à ne jamais toucher.
 
 **Compléments conseillés (à installer séparément, après les avoir lus)** :
-- [`security-audit`](https://github.com/cloudflare/security-audit-skill) de Cloudflare, pour l'agent sécurité ;
-- `ui-ux-pro-max`, pour le designer ;
+- [`security-audit`](https://github.com/cloudflare/security-audit-skill) de Cloudflare, pour l'agent sécurité : copie le dossier `skills/security-audit` du dépôt officiel dans `~/.claude/skills/` après l'avoir lu (ou utilise l'installeur décrit dans son README, en épinglant sa version) ;
+- `ui-ux-pro-max`, pour le designer : prends-le uniquement depuis son dépôt d'origine, et lis-le avant de l'installer (méfie-toi des homonymes) ;
 - [Robomori](https://robomori.com) (payant) et son skill `use-robomori`, pour jouer la recette Android sur émulateur.
 
 ## Coût
 
 Ce mode consomme beaucoup de tokens : plusieurs agents, des recettes, des revues. Il est fait pour des projets où tu veux un résultat abouti sans rester devant l'écran, pas pour une correction rapide. La rétrospective suit les coupures dues à la limite de tokens et propose comment consommer moins.
+
+## Sécurité d'usage
+
+- Les règles des agents (pas de `push --force`, accord avant toute exposition sur Internet, attaques bornées, pas de suppression de données) sont des **instructions, pas des contrôles techniques**. Un agent qui dérive, ou qui lit une page web piégée, n'a pas d'autre filet que tes permissions.
+- Ne lance pas `/equipe` en mode de permissions contourné. Garde une confirmation sur `git push`, `ssh`, `gh repo` et tes commandes de déploiement (règles « ask » dans ton `settings.json`).
+- Pour désactiver tout déploiement automatique, laisse la cible de déploiement à « aucune » dans tes réglages.
+- L'agent sécurité n'attaque que ce que tu possèdes : par défaut `localhost` ou une préproduction jetable, et toute autre cible exige ta confirmation écrite que tu en es propriétaire ou autorisé.
 
 ## Retours et support
 

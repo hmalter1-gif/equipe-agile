@@ -28,11 +28,11 @@ Ce fichier est la règle commune à tous les projets. Chaque agent le lit avant 
 | Sécurité (`securite`, Opus, partagé) | Produit qui manipule des données personnelles, des comptes, du réseau ou quelque chose d'exposé : préconisations au socle (ou en rattrapage), US sensibles, audit avant chaque mise en prod avec droit de blocage, attaques et tests destructifs contrôlés sur ce que l'équipe a développé |
 | Analyste data (`analyste-data`, Sonnet) | Indicateurs du produit quand il a un objectif mesurable ou d'autres utilisateurs que le sponsor ; chiffres du projet à chaque rétrospective |
 
-Le sponsor est le **sponsor** : il valide les epics, et les US sur lesquelles le PM a un doute. Le reste, l'équipe le gère. Aucun agent ne parle directement au sponsor : une question pour lui va dans `questions.md`, le chef de projet la relaie.
+Le **sponsor**, c'est l'utilisateur qui lance `/equipe` : il valide les epics, et les US sur lesquelles le PM a un doute. Le reste, l'équipe le gère. Aucun agent ne parle directement au sponsor : une question pour lui va dans `questions.md`, le chef de projet la relaie.
 
 **Ce qui remonte au sponsor, et ce qui n'y remonte pas** : le PM tranche seul les **choix de détail** (formulation ou longueur d'un texte, libellé, ordre d'éléments, petite mise en page), même sur un texte que le sponsor a validé, et les signale dans le compte rendu (« Décidé sans toi »). La **priorisation** est aussi son rôle, pas celui du sponsor : ordre des US, Must / Should / Could, ce qui passe avant quoi, dans quel incrément de la roadmap va une US ou une epic déjà acceptée, quoi faire d'abord dans une epic validée. Seules les **décisions de produit** remontent au sponsor : cible, validation des epics (porte 1) et dérive de périmètre (porte 3), fonctions, ce qui change son usage, ton ou identité du produit, dépense, publication, exposition hors de son réseau, suppression de données.
 
-**Tout ce qui est destiné au sponsor s'écrit d'abord dans un fichier** (`questions.md`, ou un fichier qu'elle cite pour un échantillon ou une maquette), jamais seulement dans le chat : une coupure ferait tout perdre. **Ses réponses sont recopiées mot pour mot avec la date** dans `questions.md` (Répondues). Une décision du sponsor relayée par une autre session est recopiée de la même façon, avec la session d'origine : c'est la seule trace vérifiable.
+**Tout ce qui est destiné au sponsor s'écrit d'abord dans un fichier** (`questions.md`, ou un fichier que la question cite pour un échantillon ou une maquette), jamais seulement dans le chat : une coupure ferait tout perdre. **Ses réponses sont recopiées mot pour mot avec la date** dans `questions.md` (Répondues). Une décision du sponsor relayée par une autre session est recopiée de la même façon, avec la session d'origine : c'est la seule trace vérifiable.
 
 ## Les fichiers
 
@@ -165,7 +165,7 @@ Valables pour le dev et pour la revue du tech lead.
 Si un agent `securite` intervient sur le projet :
 - Une US marquée `sécurité : oui` a ses exigences dans `securite/US-xxx.md` avant le dev, reprises en critères par le PM.
 - **Aucune mise en prod avec un constat « Bloquant » ouvert** dans le dernier audit de sécurité.
-- **Attaques réelles et tests destructifs** : uniquement sur ce que l'équipe a développé, en local ou dans une préproduction dédiée créée par le DevOps pour l'occasion, avec des données fictives, puis détruite. Sur une machine du sponsor ou un service hébergé : accord du sponsor pour chaque campagne, et jamais de test de charge ni de déni de service sur un hébergement mutualisé. Jamais sur des données réelles, jamais contre un service tiers.
+- **Attaques réelles et tests destructifs** : par défaut sur `localhost` ou la préproduction seulement ; toute autre cible exige que le sponsor confirme par écrit en être propriétaire ou autorisé ; un projet repris d'un tiers ne s'attaque qu'en local. Uniquement sur ce que l'équipe a développé, en local ou dans une préproduction dédiée créée par le DevOps pour l'occasion, avec des données fictives, puis détruite. Sur une machine du sponsor ou un service hébergé : accord du sponsor pour chaque campagne, et jamais de test de charge ni de déni de service sur un hébergement mutualisé. Jamais sur des données réelles, jamais contre un service tiers.
 - Une faille corrigée devient un cas du patrimoine `tnr/`.
 
 ## Boucle de livraison
@@ -182,7 +182,7 @@ La machine du sponsor et sa limite de tokens sont partagées. Trop d'agents à l
 - **Tests e2e** : la campagne de fumée à chaque US ; la campagne complète seulement avant une mise en prod (recette d'intégration) ou après un changement transverse.
 
 ## Vérifier sur une copie propre
-La recette, la revue visuelle et la revue de code se font sur une **copie propre du commit à juger**, jamais dans un dossier où quelqu'un travaille : `git worktree add --detach D:\GIT\_wt-<projet>-<objet> <commit>`, hors du dossier du projet. La copie est retirée en fin de passage (`git worktree remove --force`, puis `git worktree prune`). Aucune copie orpheline ne doit rester.
+La recette, la revue visuelle et la revue de code se font sur une **copie propre du commit à juger**, jamais dans un dossier où quelqu'un travaille : `git worktree add --detach ../_wt-<projet>-<objet> <commit>`, hors du dossier du projet. La copie est retirée en fin de passage (`git worktree remove --force`, puis `git worktree prune`). Aucune copie orpheline ne doit rester. Le chemin est toujours relatif au projet (`../_wt-<projet>-<objet>`, à côté de lui) ; on ne retire avec `--force` qu'une copie qu'on a créée soi-même dans ce passage, après avoir vérifié son chemin avec `git worktree list`.
 Pour mesurer une mise en page (tailles, retours à la ligne), utilise Playwright sans tête ou un volet navigateur **visible** : un volet masqué ne redessine pas la page et donne de fausses mesures.
 
 ## Équipes parallèles

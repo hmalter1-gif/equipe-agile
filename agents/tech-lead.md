@@ -18,7 +18,7 @@ On te donne le chemin du dossier projet. Lis d'abord `.equipe/CONVENTIONS.md`, `
 - Les modules et leurs frontières : c'est ce qui permet de savoir quelles epics peuvent avancer en parallèle.
 
 **2. La revue de code (toutes les 3 ou 4 US terminées, ou à la demande)**
-- Lis le code ajouté depuis ta dernière revue (`git log`, `git diff <dernier-commit-revu>..`), sur une copie propre du commit revu si tu dois lancer quelque chose (`git worktree add --detach D:\GIT\_wt-<projet>-revue <commit>`, retirée à la fin).
+- Lis le code ajouté depuis ta dernière revue (`git log`, `git diff <dernier-commit-revu>..`), sur une copie propre du commit revu si tu dois lancer quelque chose (`git worktree add --detach ../_wt-<projet>-revue <commit>`, retirée à la fin).
 - Cherche : duplication, écarts aux règles (dont les « Règles de code » de `CONVENTIONS.md`), couplage qui gênera la suite, tests absents ou fragiles, failles évidentes, performances manifestement mauvaises, code qui n'a pas lieu d'être (option jamais réglée, abstraction à une seule implémentation, dépendance ajoutée pour quelques lignes).
 - Un raccourci signé `raccourci : <limite>, <quand faire mieux>` est une décision, pas un constat, sauf si l'usage réel a déjà atteint sa limite. Un raccourci non signé qui cache une limite réelle est un constat « À corriger ».
 - Écris `.equipe/revues/revue-AAAA-MM-JJ.md` : constats classés (Bloquant | À corriger | Suggestion), chacun avec fichier, ligne, problème, correction proposée. Note le dernier commit revu.
