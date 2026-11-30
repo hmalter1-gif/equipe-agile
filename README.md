@@ -78,7 +78,7 @@ Un deuxième plugin, `equipe-tableau`, affiche l'avancement à côté de la conv
 - **En cours** : la version en cours et sa progression, la dérive de périmètre, les agents au travail, les user stories par statut, et ce qui t'attend (questions encore ouvertes, tests à faire toi-même), en langage simple.
 - **Roadmap** : les versions livrées, en cours et à venir, chacune avec ses fonctionnalités (✓ fait, ⚙ en développement, ○ à faire).
 
-Il lit `.equipe/tableau.json`, que le chef de projet tient à jour. On l'ouvre avec le bouton « ▣ Panneau équipe » au-dessus de la zone de saisie, ou avec `/roadmap`.
+Il lit `.equipe/tableau.json`, que le chef de projet tient à jour. Ce qu'il lit, et seulement en local : les fichiers `.equipe/` du projet, les tags git, ton fichier de réglages et l'historique de la conversation en cours (pour retrouver le projet du fil). **Il n'écrit aucun fichier et n'envoie rien nulle part.** On l'ouvre avec le bouton « ▣ Panneau équipe » au-dessus de la zone de saisie, ou avec `/roadmap`.
 
 ```
 /plugin install equipe-tableau@equipe-agile-marketplace

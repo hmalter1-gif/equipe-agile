@@ -70,6 +70,29 @@ const lire = async ($: any, chemin: string): Promise<string> => {
   }
 }
 
+// Garde seulement ce qui a la bonne forme : un fichier mal écrit ne doit pas casser le panneau
+const texteSur = (v: unknown): string | undefined => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : undefined)
+const normaliserTableau = (brut: unknown): Tableau | null => {
+  if (!brut || typeof brut !== 'object' || Array.isArray(brut)) return null
+  const t = brut as Record<string, unknown>
+  const liste = (v: unknown) => (Array.isArray(v) ? v.filter(x => x && typeof x === 'object') as Record<string, unknown>[] : [])
+  return {
+    maj: texteSur(t.maj),
+    version_en_cours: texteSur(t.version_en_cours),
+    versions: liste(t.versions)
+      .filter(v => typeof v.nom === 'string')
+      .map(v => ({
+        nom: v.nom as string,
+        titre: texteSur(v.titre),
+        statut: texteSur(v.statut),
+        objectif: texteSur(v.objectif),
+        fonctionnalites: liste(v.fonctionnalites).filter(f => typeof f.titre === 'string').map(f => ({ titre: f.titre as string, etat: texteSur(f.etat) })),
+      })),
+    questions: liste(t.questions).filter(q => typeof q.texte === 'string').map(q => ({ num: texteSur(q.num), texte: q.texte as string, defaut: texteSur(q.defaut) })),
+    tests: liste(t.tests).filter(x => typeof x.titre === 'string').map(x => ({ titre: x.titre as string, comment: texteSur(x.comment), quand: texteSur(x.quand) })),
+  }
+}
+
 const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   const eq = joindre(dossier, '.equipe')
   const nom = dossier.split(/[\\/]/).filter(Boolean).pop() ?? dossier
@@ -82,7 +105,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   let tableau: Tableau | null = null
   try {
     const brut = await lire($, joindre(eq, 'tableau.json'))
-    if (brut.trim() !== '') tableau = JSON.parse(brut) as Tableau
+    if (brut.trim() !== '') tableau = normaliserTableau(JSON.parse(brut))
   } catch {
     tableau = null
   }
@@ -188,7 +211,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
     const texte = sansMarkdown(l.replace(/^\s*- \[ \]\s*/, ''))
     if (/pas le sponsor|\((recette ou DevOps|DevOps|recette)\b/i.test(texte)) continue
     const ids = texte.match(/US-\d+/g) ?? []
-    const titreVersion = nomCourt !== '' && new RegExp(`(^|[^a-z0-9.])${nomCourt.replace(/[.]/g, '\\.')}([^a-z0-9.]|$)`, 'i').test(partie)
+    const titreVersion = nomCourt !== '' && new RegExp(`(^|[^a-z0-9.])${nomCourt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9.]|$)`, 'i').test(partie)
     const courant = ids.some(id => usCourantes.has(id)) || titreVersion || /^v\d/i.test(texte) && texte.toLowerCase().startsWith(nomCourt + '-')
     if (!courant) continue
     const plusTard = /quand (elle|il|ils|elles) (est|sont) livrée?s?|une fois .{0,40}livrée?s?|quand .{0,30} sera livrée?/i.test(texte)

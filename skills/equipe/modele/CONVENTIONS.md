@@ -98,6 +98,7 @@ Le sponsor suit le projet dans un panneau à côté de la conversation. Ce panne
 - **`questions`** : **seulement celles qui attendent encore une réponse du sponsor**. Une question répondue, retirée ou devenue sans objet **sort du fichier tout de suite**. Texte court et clair, avec ce que l'équipe fera sans réponse.
 - **`tests`** : **seulement ce que le sponsor doit vérifier lui-même, pour la version en cours, et encore d'actualité**. Pas de numéro d'US ni de critère : `titre` en quelques mots, `comment` en une ou deux phrases qu'il peut suivre sans rien connaître du projet, `quand` (`maintenant`, ou « après la livraison de … »). Un test fait ou devenu inutile sort du fichier. Ce qui revient à la recette ou au DevOps n'y figure jamais.
 - Pas de coupure : chaque texte est assez court pour être lu en entier.
+- **Aucune faille de sécurité décrite** dans `tableau.json` ni dans `questions.md` : une faille se dit en une phrase neutre (« un point de sécurité attend ta décision ») et son détail reste dans `.equipe/securite/`.
 - **`maj`** : la date et l'heure réelles de la mise à jour, lues avec une commande (`date`, `Get-Date`), jamais devinées.
 
 ## Incréments
