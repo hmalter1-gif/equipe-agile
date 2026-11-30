@@ -1,7 +1,7 @@
 {
   "name": "equipe-agile-marketplace",
   "owner": {
-    "name": "hmalter1-gif"
+    "name": "Hugo Malterre"
   },
   "description": "Mode équipe agile pour Claude Code, en français : un chef de projet et des agents spécialisés.",
   "plugins": [

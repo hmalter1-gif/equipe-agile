@@ -2,6 +2,16 @@
   "name": "equipe-agile",
   "version": "0.2.0",
   "description": "Mode équipe agile pour Claude Code : un chef de projet coordonne PM, dev, recette, DevOps et des agents optionnels (designer, tech lead, automaticien, sécurité, analyste data...) pour livrer un produit par incréments sans supervision pas à pas.",
-  "author": { "name": "hmalter1-gif" },
-  "keywords": ["agile", "scrum", "equipe", "multi-agents", "recette", "francais"]
+  "author": {
+    "name": "Hugo Malterre",
+    "url": "https://github.com/hmalter1-gif"
+  },
+  "keywords": [
+    "agile",
+    "scrum",
+    "equipe",
+    "multi-agents",
+    "recette",
+    "francais"
+  ]
 }
