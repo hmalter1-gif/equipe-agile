@@ -1,0 +1,21 @@
+{
+  "maj": "AAAA-MM-JJ HH:MM",
+  "version_en_cours": "V1",
+  "versions": [
+    {
+      "nom": "V1",
+      "titre": "Ce que la version apporte, en quelques mots",
+      "statut": "en_cours",
+      "objectif": "Une phrase : ce que le sponsor pourra faire de plus à la fin de cette version.",
+      "fonctionnalites": [
+        { "titre": "Une fonctionnalité, dite comme le sponsor la vivra", "etat": "a_faire" }
+      ]
+    }
+  ],
+  "questions": [
+    { "num": 1, "texte": "La question en une ou deux phrases simples.", "defaut": "Ce que l'équipe fera sans réponse." }
+  ],
+  "tests": [
+    { "titre": "Ce qu'il faut vérifier, en quelques mots", "comment": "Quoi faire, en une ou deux phrases, sans jargon.", "quand": "maintenant" }
+  ]
+}

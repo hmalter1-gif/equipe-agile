@@ -9,6 +9,11 @@
       "name": "equipe-agile",
       "source": "./",
       "description": "Mode équipe agile : chef de projet + agents spécialisés, en français."
+    },
+    {
+      "name": "equipe-tableau",
+      "source": "./mods/equipe-tableau",
+      "description": "Panneau du mode équipe : travail en cours et roadmap par version, sans coût en tokens."
     }
   ]
 }

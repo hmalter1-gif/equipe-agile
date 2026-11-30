@@ -1,0 +1,9 @@
+{
+  "name": "equipe-tableau",
+  "version": "0.2.0",
+  "author": {
+    "name": "hmalter1-gif"
+  },
+  "description": "Panneau du mode équipe agile : travail en cours de l'équipe et roadmap par version, lus dans .equipe/ sans appeler le modèle, avec un bouton au-dessus de la zone de saisie.",
+  "types": "./types/index.d.ts"
+}

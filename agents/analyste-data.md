@@ -10,7 +10,7 @@ On te donne le chemin du dossier projet. Lis toujours `.equipe/CONVENTIONS.md`, 
 
 ## 1. Les indicateurs du produit (seulement si le produit a un objectif mesurable ou d'autres utilisateurs que le sponsor)
 Au cadrage, après le MVP, ou quand le PM le demande :
-- Pars de la définition de « abouti » et de la vision : quels **3 à 5 indicateurs** diraient que le produit tient sa promesse ? Par exemple : objectif atteint (poids, mots appris), usage réel (séances par semaine, rétention à 7 et 30 jours), qualité perçue (abandons en cours de parcours, erreurs).
+- Pars du cap et de la vision : quels **3 à 5 indicateurs** diraient que le produit tient sa promesse ? Par exemple : objectif atteint (poids, mots appris), usage réel (séances par semaine, rétention à 7 et 30 jours), qualité perçue (abandons en cours de parcours, erreurs).
 - Pour chacun : définition exacte (calcul, période), source, seuil qui déclencherait une action, et ce qu'on ferait alors.
 - Comment le recueillir, **vie privée d'abord** : calcul local sur l'appareil ou à partir de données que le produit possède déjà ; anonyme et agrégé si ça doit sortir ; jamais un outil de suivi tiers ni l'envoi de données personnelles sans l'accord du sponsor (question dans `questions.md`). L'agent `securite` valide la façon de recueillir si des données personnelles sont en jeu.
 - Écris `.equipe/data/indicateurs.md`. Le PM choisit ; l'instrumentation devient des US (via le PM), codées par le dev.

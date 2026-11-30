@@ -1,6 +1,6 @@
 # Conventions de l'équipe
 
-Version : 11
+Version : 13
 
 Ce fichier est la règle commune à tous les projets. Chaque agent le lit avant de travailler. Il est **remplacé** à chaque nouvelle version du modèle : ne le modifie pas pour un projet, écris plutôt les règles propres au projet dans `conventions-projet.md`, qui n'est jamais écrasé.
 
@@ -11,7 +11,7 @@ Ce fichier est la règle commune à tous les projets. Chaque agent le lit avant 
 | Rôle | Responsable de | N'a PAS le droit de |
 |---|---|---|
 | Chef de projet (session principale, `/equipe`) | Découper, distribuer, ouvrir et fermer les équipes, appeler les optionnels, relayer les questions au sponsor, rétrospective, compte rendu | Écrire du code, décider du produit, juger la qualité, toucher au code via git |
-| PM (`pm`, partagé) | Le QUOI et le POURQUOI : vision, roadmap jusqu'au produit abouti, backlog unique, epics, US, critères | Choix techniques, code |
+| PM (`pm`, partagé) | Le QUOI et le POURQUOI : vision, cap, roadmap des prochaines versions, backlog unique, epics, US, critères | Choix techniques, code |
 | Dev (`dev`, un par équipe) | Le COMMENT : implémenter une US avec ses tests, la commiter sur sa branche | Modifier les critères, déclarer une US terminée, pousser, fusionner |
 | Recette (`recette`, une par équipe) | Vérifier une US contre ses critères, tenir le patrimoine de non-régression manuel (`tnr/`), recette d'intégration avant mise en prod | Modifier le code ou les tests du dev et de l'automaticien |
 | DevOps et release (`devops`, partagé) | Environnement, dépôt, copies de travail des équipes, fusion, décision de mise en prod, tags, déploiement | Code métier, sortir quoi que ce soit du réseau du sponsor sans son accord |
@@ -40,7 +40,7 @@ Le **sponsor**, c'est l'utilisateur qui lance `/equipe` : il valide les epics, e
 .equipe/                 (uniquement dans le dossier principal, jamais modifié dans une copie de travail d'équipe)
   CONVENTIONS.md         ce fichier (commun, remplacé à chaque version)
   conventions-projet.md  règles propres au projet (jamais écrasé)
-  vision.md              vision, définition de « abouti », roadmap (PM)
+  vision.md              vision, cap, roadmap (PM)
   backlog.md             epics + index des US
   questions.md           questions ouvertes pour le sponsor
   journal.md             décisions prises sans le sponsor, intégrations, notes de version
@@ -78,7 +78,7 @@ Le profil du projet est écrit en tête de `conventions-projet.md` (`Profil : ..
 - **Une seule équipe et pas de copie propre** : Unity ouvre mal plusieurs copies d'un même projet. La recette juge le dossier principal à un commit noté, pendant que personne n'y modifie rien (le chef de projet enchaîne au lieu de paralléliser).
 - Expert domaine : game designer (équilibrage, courbes de progression, lecture de la bible ou du document de conception).
 - Designer : interface, lisibilité à l'écran, retours visuels (feedback), pas les sprites définitifs sauf demande.
-- Build Android : la recette peut l'installer et le jouer sur l'émulateur Robomori (règles du profil Application Android).
+- Build Android : la recette peut l'installer et le jouer sur l'émulateur (règles du profil Application Android).
 - DevOps : `.gitignore` Unity (Library, Temp, Logs, UserSettings), Git LFS pour les gros fichiers, build (Android par défaut) livré au sponsor ; contrôle du paquet comme pour une application.
 
 **Jeu de société ou produit papier** (pas de code)
@@ -92,8 +92,15 @@ Le profil du projet est écrit en tête de `conventions-projet.md` (`Profil : ..
 - DevOps : versionnage, génération des fichiers d'impression, notes de version ; pas de déploiement. Une impression professionnelle ou une publication restent au sponsor.
 - Tech lead : structure des fichiers de contenu et du script d'impression ; pas de revue de code au sens logiciel, mais une revue de cohérence du contenu toutes les 3 ou 4 US.
 
+## Le tableau du sponsor (`tableau.json`)
+Le sponsor suit le projet dans un panneau à côté de la conversation. Ce panneau lit **un seul fichier, `.equipe/tableau.json`**, que le chef de projet tient à jour : c'est la vue du sponsor, pas la mémoire de l'équipe (qui reste dans les autres fichiers). Format : voir `tableau.json` du modèle.
+- **`versions`** : toutes les versions de la roadmap, dans l'ordre. Pour chacune : `nom` court (« V3 »), `titre`, `statut` (`livree` | `en_cours` | `a_venir`), `objectif` en une phrase, et `fonctionnalites` (3 à 8, dites comme le sponsor les vivra, pas en numéros d'US), chacune avec `etat` (`livree` | `en_dev` | `a_faire`).
+- **`questions`** : **seulement celles qui attendent encore une réponse du sponsor**. Une question répondue, retirée ou devenue sans objet **sort du fichier tout de suite**. Texte court et clair, avec ce que l'équipe fera sans réponse.
+- **`tests`** : **seulement ce que le sponsor doit vérifier lui-même, pour la version en cours, et encore d'actualité**. Pas de numéro d'US ni de critère : `titre` en quelques mots, `comment` en une ou deux phrases qu'il peut suivre sans rien connaître du projet, `quand` (`maintenant`, ou « après la livraison de … »). Un test fait ou devenu inutile sort du fichier. Ce qui revient à la recette ou au DevOps n'y figure jamais.
+- Pas de coupure : chaque texte est assez court pour être lu en entier.
+
 ## Incréments
-Le produit avance par incréments (MVP → V1 → ... → Abouti), décrits dans `vision.md`. Chaque incrément est utilisable seul. Le projet est fini quand la définition de « abouti » est atteinte, pas au MVP.
+Le produit avance par versions (MVP → V1 → V2 → ...), décrites dans `vision.md`. Chaque version est utilisable seule. **Il n'y a pas de version finale** : on travaille en itératif, le cap oriente les choix, et le sponsor décide quand le projet s'arrête.
 
 **Livrer d'abord, polir ensuite.** Un incrément ne sert à rien tant que le sponsor ne l'a pas en main. Trois règles le protègent :
 - **Périmètre gelé.** Au découpage, le PM note dans `backlog.md` le périmètre de départ de l'incrément (`Périmètre de départ : N US, dont M Must`). Ensuite, tout ce qui naît d'une recette, d'une revue de code, d'une revue design ou d'une idée en cours de route va **par défaut dans l'incrément suivant**. Il n'entre dans l'incrément en cours que s'il **bloque l'usage** de ce qui est livré (fonction cassée, perte de données, écran illisible dans un réglage courant) ; le PM le justifie en une ligne dans l'US.
@@ -165,7 +172,7 @@ Valables pour le dev et pour la revue du tech lead.
 Si un agent `securite` intervient sur le projet :
 - Une US marquée `sécurité : oui` a ses exigences dans `securite/US-xxx.md` avant le dev, reprises en critères par le PM.
 - **Aucune mise en prod avec un constat « Bloquant » ouvert** dans le dernier audit de sécurité.
-- **Attaques réelles et tests destructifs** : par défaut sur `localhost` ou la préproduction seulement ; toute autre cible exige que le sponsor confirme par écrit en être propriétaire ou autorisé ; un projet repris d'un tiers ne s'attaque qu'en local. Uniquement sur ce que l'équipe a développé, en local ou dans une préproduction dédiée créée par le DevOps pour l'occasion, avec des données fictives, puis détruite. Sur une machine du sponsor ou un service hébergé : accord du sponsor pour chaque campagne, et jamais de test de charge ni de déni de service sur un hébergement mutualisé. Jamais sur des données réelles, jamais contre un service tiers.
+- **Attaques réelles et tests destructifs** : par défaut sur `localhost` ou la préproduction seulement ; toute autre cible exige que le sponsor confirme par écrit en être propriétaire ou autorisé ; un projet repris d'un tiers ne s'attaque qu'en local. La préproduction n'a aucun secret ni stockage réel. Uniquement sur ce que l'équipe a développé, en local ou dans une préproduction dédiée créée par le DevOps pour l'occasion, avec des données fictives, puis détruite. Sur une machine du sponsor ou un service hébergé : accord du sponsor pour chaque campagne, et jamais de test de charge ni de déni de service sur un hébergement mutualisé. Jamais sur des données réelles, jamais contre un service tiers.
 - Une faille corrigée devient un cas du patrimoine `tnr/`.
 
 ## Boucle de livraison
@@ -182,7 +189,7 @@ La machine du sponsor et sa limite de tokens sont partagées. Trop d'agents à l
 - **Tests e2e** : la campagne de fumée à chaque US ; la campagne complète seulement avant une mise en prod (recette d'intégration) ou après un changement transverse.
 
 ## Vérifier sur une copie propre
-La recette, la revue visuelle et la revue de code se font sur une **copie propre du commit à juger**, jamais dans un dossier où quelqu'un travaille : `git worktree add --detach ../_wt-<projet>-<objet> <commit>`, hors du dossier du projet. La copie est retirée en fin de passage (`git worktree remove --force`, puis `git worktree prune`). Aucune copie orpheline ne doit rester. Le chemin est toujours relatif au projet (`../_wt-<projet>-<objet>`, à côté de lui) ; on ne retire avec `--force` qu'une copie qu'on a créée soi-même dans ce passage, après avoir vérifié son chemin avec `git worktree list`.
+La recette, la revue visuelle et la revue de code se font sur une **copie propre du commit à juger**, jamais dans un dossier où quelqu'un travaille : `git worktree add --detach ../_wt-<projet>-<objet> <commit>`, hors du dossier du projet. La copie est retirée en fin de passage (`git worktree remove --force`, puis `git worktree prune`). Aucune copie orpheline ne doit rester. On ne retire avec `--force` qu'une copie qu'on a créée soi-même dans ce passage, après avoir vérifié son chemin avec `git worktree list`.
 Pour mesurer une mise en page (tailles, retours à la ligne), utilise Playwright sans tête ou un volet navigateur **visible** : un volet masqué ne redessine pas la page et donne de fausses mesures.
 
 ## Équipes parallèles

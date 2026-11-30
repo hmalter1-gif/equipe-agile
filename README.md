@@ -11,7 +11,7 @@ L'idée de départ : arrêter de superviser Claude étape par étape, devant l'�
 | Rôle | Agent | Modèle | Quand |
 |---|---|---|---|
 | Chef de projet | ta session (`/equipe`) | Fable puis Opus | Toujours : coordonne, ne produit rien |
-| Product Manager | `pm` | Opus (Fable pour le cadrage) | Toujours : vision, roadmap jusqu'au produit abouti, backlog, user stories |
+| Product Manager | `pm` | Opus (Fable pour le cadrage) | Toujours : vision, cap, roadmap des prochaines versions, backlog, user stories |
 | Développeur | `dev` | Sonnet (Opus si l'US est délicate) | Toujours : une US à la fois, test d'abord |
 | Recette | `recette` | Sonnet (Opus si un bug raté filerait jusqu'à toi) | Toujours : vérifie de l'extérieur, tient le patrimoine de non-régression |
 | DevOps et release | `devops` | Sonnet | Toujours : git, intégration, décision de mise en prod, déploiement |
@@ -28,7 +28,7 @@ Les agents optionnels ne sont appelés que si leur déclencheur est rempli.
 ## Les principes
 
 - **Le coordinateur ne crée pas.** Le chef de projet distribue, vérifie et relaie ; il n'écrit ni code, ni spec, ni maquette.
-- **Agile, pour de vrai.** Epics, user stories INVEST, critères Étant donné / quand / alors, Definition of Ready et Definition of Done, incréments du MVP jusqu'à un produit **abouti**.
+- **Agile, pour de vrai.** Epics, user stories INVEST, critères Étant donné / quand / alors, Definition of Ready et Definition of Done, des versions successives, sans version finale : un cap oriente les choix, le produit s'améliore version après version.
 - **Livrer d'abord, polir ensuite.** Le périmètre d'un incrément est gelé au découpage ; ce qui naît en cours de route va à l'incrément suivant. Les Must avant les Should. Si l'incrément grossit de plus de 50 %, on s'arrête et tu tranches.
 - **Une recette indépendante.** Elle ne reçoit jamais l'avis du dev, juge sur une copie propre du commit, et prouve chaque verdict.
 - **Rien à refaire à la main.** La recette tient un patrimoine de tests de non-régression ; l'automaticien automatise ce qui s'y prête.
@@ -72,9 +72,23 @@ Au premier lancement, le chef de projet te pose une seule question pour remplir 
 - `ui-ux-pro-max`, pour le designer : prends-le uniquement depuis son dépôt d'origine, et lis-le avant de l'installer (méfie-toi des homonymes) ;
 - [Robomori](https://robomori.com) (payant) et son skill `use-robomori`, pour jouer la recette Android sur émulateur.
 
+## Le panneau « Équipe » (optionnel)
+
+Un deuxième plugin, `equipe-tableau`, affiche l'avancement à côté de la conversation, **sans appeler le modèle** (aucun token) :
+- **En cours** : la version en cours et sa progression, la dérive de périmètre, les agents au travail, les user stories par statut, et ce qui t'attend (questions encore ouvertes, tests à faire toi-même), en langage simple.
+- **Roadmap** : les versions livrées, en cours et à venir, chacune avec ses fonctionnalités (✓ fait, ⚙ en développement, ○ à faire).
+
+Il lit `.equipe/tableau.json`, que le chef de projet tient à jour. On l'ouvre avec le bouton « ▣ Panneau équipe » au-dessus de la zone de saisie, ou avec `/roadmap`.
+
+```
+/plugin install equipe-tableau@equipe-agile-marketplace
+```
+
+Testé sur l'app de bureau de Claude Code. Un plugin installé tourne sur une copie : après une mise à jour (`claude plugin update equipe-tableau@equipe-agile-marketplace`), redémarre la session.
+
 ## Coût
 
-Ce mode consomme beaucoup de tokens : plusieurs agents, des recettes, des revues. Il est fait pour des projets où tu veux un résultat abouti sans rester devant l'écran, pas pour une correction rapide. La rétrospective suit les coupures dues à la limite de tokens et propose comment consommer moins.
+Ce mode consomme beaucoup de tokens : plusieurs agents, des recettes, des revues. Il est fait pour des projets où tu veux un résultat solide sans rester devant l'écran, pas pour une correction rapide. La rétrospective suit les coupures dues à la limite de tokens et propose comment consommer moins.
 
 ## Sécurité d'usage
 

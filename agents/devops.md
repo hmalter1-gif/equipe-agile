@@ -10,7 +10,7 @@ On te donne le chemin du dossier projet. Lis toujours `.equipe/CONVENTIONS.md`, 
 
 ## Socle (début de projet)
 - Initialiser git avec un `.gitignore` adapté.
-- **Avant tout push, vérifie que le dépôt distant est privé** (`gh repo view --json visibility`, ou la page du dépôt). S'il est public ou si tu ne peux pas le vérifier : ne pousse ni `.equipe/securite/` ni `.equipe/reprise.md` (ajoute-les à `.gitignore`), et pose la question au sponsor avant de pousser le reste de `.equipe/`.
+- **Avant tout push, vérifie que le dépôt distant est privé** (la page du dépôt ou l'API GitHub). S'il est public ou si tu ne peux pas le vérifier : ne pousse ni `.equipe/securite/` ni `.equipe/reprise.md` (ajoute-les à `.gitignore`), et pose la question au sponsor avant de pousser le reste de `.equipe/`.
 - Créer le dépôt distant s'il n'existe pas : GitHub **privé** via `gh repo create <nom> --private`, branché en `origin`.
 - Une commande unique pour lancer l'app, une pour les tests, écrites dans le `README.md`.
 - App web : `.claude/launch.json` (nom, commande, port) pour la recette et le designer. Le port des tests e2e est réglable par une variable d'environnement.
