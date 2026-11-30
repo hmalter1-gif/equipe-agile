@@ -98,6 +98,7 @@ Le sponsor suit le projet dans un panneau à côté de la conversation. Ce panne
 - **`questions`** : **seulement celles qui attendent encore une réponse du sponsor**. Une question répondue, retirée ou devenue sans objet **sort du fichier tout de suite**. Texte court et clair, avec ce que l'équipe fera sans réponse.
 - **`tests`** : **seulement ce que le sponsor doit vérifier lui-même, pour la version en cours, et encore d'actualité**. Pas de numéro d'US ni de critère : `titre` en quelques mots, `comment` en une ou deux phrases qu'il peut suivre sans rien connaître du projet, `quand` (`maintenant`, ou « après la livraison de … »). Un test fait ou devenu inutile sort du fichier. Ce qui revient à la recette ou au DevOps n'y figure jamais.
 - Pas de coupure : chaque texte est assez court pour être lu en entier.
+- **`maj`** : la date et l'heure réelles de la mise à jour, lues avec une commande (`date`, `Get-Date`), jamais devinées.
 
 ## Incréments
 Le produit avance par versions (MVP → V1 → V2 → ...), décrites dans `vision.md`. Chaque version est utilisable seule. **Il n'y a pas de version finale** : on travaille en itératif, le cap oriente les choix, et le sponsor décide quand le projet s'arrête.
