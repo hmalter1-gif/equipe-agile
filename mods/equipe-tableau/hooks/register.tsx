@@ -823,8 +823,9 @@ export const register: Register = on => {
           {titreSection(T.incrementEnCours)}
           <Text weight="semibold">{(() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); return v ? `${v.nom}${v.titre ? ` - ${v.titre}` : ''}` : (s.incrementEnCours !== '' ? s.incrementEnCours : T.inconnu) })()}</Text>
           {usIncr.length > 0 && <Progress label={T.usTerminees(finies, usIncr.length)} value={finies} max={usIncr.length} />}
-          {ligne('must', T.mustRestantes, String(mustRestantes))}
-          {derive !== null && ligne('perim', T.perimetre, `${depart} → ${usIncr.length}  ${derive >= 0 ? '+' : ''}${derive} %`, undefined, derive > 50 ? 'warning' : undefined)}
+          {usIncr.length === 0 && (() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); const f = v?.fonctionnalites ?? []; const faites = f.filter(x => x.etat === 'livree').length; return f.length > 0 ? <Progress label={`${faites}/${f.length}`} value={faites} max={f.length} /> : null })()}
+          {usIncr.length > 0 && ligne('must', T.mustRestantes, String(mustRestantes))}
+          {derive !== null && usIncr.length > 0 && ligne('perim', T.perimetre, `${depart} → ${usIncr.length}  ${derive >= 0 ? '+' : ''}${derive} %`, undefined, derive > 50 ? 'warning' : undefined)}
         </Box>
         {filet}
 

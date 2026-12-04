@@ -80,6 +80,8 @@ On first launch, the project lead asks you a single question to fill in your set
 
 ## The "Team" panel (optional)
 
+![The panel, Roadmap tab](docs/panel-roadmap.png)
+
 A second plugin, `equipe-tableau`, shows progress next to the conversation, **without calling the model** (no tokens):
 - **In progress**: the current version and its progress, scope creep, the agents at work, the user stories by status, and what is waiting for you (questions still open, tests to do yourself), in plain language.
 - **Roadmap**: the shipped, current and upcoming versions, each with its features (✓ done, ⚙ in development, ○ to do).
