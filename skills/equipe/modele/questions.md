@@ -1,7 +1,7 @@
-# Questions ouvertes pour le sponsor
+# Open questions for the sponsor
 
-Format : `N. [auteur, US/EPIC concernée] question - Par défaut : ...`. Une fois répondue, la déplacer sous « Répondues » avec la réponse.
+Format: `N. [author, story/epic concerned] question - Default: ...`. Once answered, move it under "Answered" with the answer.
 
-## Ouvertes
+## Open
 
-## Répondues
+## Answered

@@ -1,15 +1,15 @@
-# Vision produit
+# Product vision
 
-Rempli par le PM au premier cadrage.
+Filled in by the PM at the first kickoff.
 
 ## Vision
-Pour qui, quel problème, ce qui rend le produit utile.
+For whom, which problem, what makes the product useful.
 
-## Cap
-La direction qui oriente les choix : ce vers quoi le produit tend, et ce qu'on ne fera pas. Une boussole, pas une liste de choses à finir.
+## Direction
+The direction that guides choices: where the product is heading, and what it will not do. A compass, not a to-do list.
 
 ## Roadmap
 
-| Incrément | Objectif | Epics | Statut |
+| Increment | Goal | Epics | Status |
 |---|---|---|---|
-| MVP | | | À venir |
+| MVP | | | Upcoming |

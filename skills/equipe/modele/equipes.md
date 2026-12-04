@@ -1,5 +1,5 @@
-# Équipes
+# Teams
 
-| Équipe | Copie de travail | Branche | Port | Epic | Statut |
+| Team | Working copy | Branch | Port | Epic | Status |
 |---|---|---|---|---|---|
-| Principale | (dossier du projet) | branche principale | | | Ouverte |
+| Main | (project folder) | main branch | | | Open |

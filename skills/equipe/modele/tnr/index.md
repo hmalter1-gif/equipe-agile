@@ -1,9 +1,9 @@
-# Patrimoine de non-régression
+# Regression suite
 
-Tenu par la recette ; la colonne « Exécution » des cas est mise à jour par l'automaticien. Un fichier par fonctionnalité ou parcours, format des cas dans l'agent `recette`.
+Maintained by QA; the "Execution" column of the cases is updated by test automation. One file per feature or user journey; case format in the `qa` agent.
 
-| Fichier | Cas | P1 | P2 | P3 | Automatisés | Manuels | Sponsor seul |
+| File | Cases | P1 | P2 | P3 | Automated | Manual | Sponsor only |
 |---|---|---|---|---|---|---|---|
 
-## Cas supprimés
-`TNR-xxx - raison - AAAA-MM-JJ`
+## Removed cases
+`TNR-xxx - reason - YYYY-MM-DD`

@@ -1,3 +1,3 @@
 # Backlog
 
-Aucune epic pour l'instant. Le PM les propose au premier cadrage.
+No epic yet. The PM proposes them at the first kickoff.

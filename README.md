@@ -1,106 +1,112 @@
 # equipe-agile
 
-Un mode « équipe agile » pour [Claude Code](https://claude.com/claude-code), en français.
+*[Version française](README.fr.md)*
 
-Tu tapes `/equipe-agile:equipe <projet> <demande>` : ta session devient **chef de projet**. Elle ne code pas : elle fait travailler une équipe d'agents spécialisés, chacun dans son rôle, et ne te sollicite que pour ce qui te revient vraiment (valider les epics, les décisions de produit, ce qui sort de ton réseau ou coûte de l'argent).
+An "agile team" mode for [Claude Code](https://claude.com/claude-code). The team speaks your language: English by default, or the one you set (French, for instance).
 
-L'idée de départ : arrêter de superviser Claude étape par étape, devant l'écran, en attendant qu'il finisse pour lui dire quoi faire ensuite.
+You type `/equipe-agile:equipe <project> <request>`: your session becomes the **project lead**. It doesn't code: it puts a team of specialized agents to work, each in its own role, and only comes to you for what is really yours to decide (approving epics, product decisions, anything that leaves your network or costs money).
 
-## L'équipe
+The starting idea: stop supervising Claude step by step, in front of the screen, waiting for it to finish so you can tell it what to do next.
 
-| Rôle | Agent | Modèle | Quand |
+*"Équipe" is French for "team": the project started in French, and the command and file names keep their original names.*
+
+## The team
+
+| Role | Agent | Model | When |
 |---|---|---|---|
-| Chef de projet | ta session (`/equipe`) | Fable puis Opus | Toujours : coordonne, ne produit rien |
-| Product Manager | `pm` | Opus (Fable pour le cadrage) | Toujours : vision, cap, roadmap des prochaines versions, backlog, user stories |
-| Développeur | `dev` | Sonnet (Opus si l'US est délicate) | Toujours : une US à la fois, test d'abord |
-| Recette | `recette` | Sonnet (Opus si un bug raté filerait jusqu'à toi) | Toujours : vérifie de l'extérieur, tient le patrimoine de non-régression |
-| DevOps et release | `devops` | Sonnet | Toujours : git, intégration, décision de mise en prod, déploiement |
-| Tech lead | `tech-lead` | Opus | Architecture, revues de code, choix des modèles par US |
-| Designer | `designer` | Fable pour créer, Sonnet pour vérifier | Produit avec une interface |
-| Automaticien | `automaticien` | Sonnet | Tests de bout en bout en boîte noire |
-| Sécurité | `securite` | Opus | Données personnelles, réseau, exposition : audit avant chaque mise en prod, avec droit de blocage |
-| Analyste data | `analyste-data` | Sonnet | Indicateurs du produit, chiffres du projet à chaque rétro |
-| Expert domaine | `expert-domaine` | Sonnet | Le produit repose sur un savoir précis |
-| Marketeur | `marketeur` | Sonnet | Avant une sortie publique |
+| Project lead | your session (`/equipe`) | Fable, then Opus | Always: coordinates, produces nothing |
+| Product Manager | `pm` | Opus (Fable for kickoff) | Always: vision, direction, roadmap of the next versions, backlog, user stories |
+| Developer | `dev` | Sonnet (Opus if the story is tricky) | Always: one story at a time, test first |
+| QA | `qa` | Sonnet (Opus if a missed bug would slip through to you) | Always: checks from the outside, maintains the regression suite |
+| DevOps and release | `devops` | Sonnet | Always: git, integration, release decision, deployment |
+| Tech lead | `tech-lead` | Opus | Architecture, code reviews, choice of models per story |
+| Designer | `designer` | Fable to create, Sonnet to check | Product with a user interface |
+| Test automation | `test-automation` | Sonnet | Black-box end-to-end tests |
+| Security | `security` | Opus | Personal data, network, exposure: audit before each release, with the right to block it |
+| Data analyst | `data-analyst` | Sonnet | Product metrics, project figures at each retro |
+| Domain expert | `domain-expert` | Sonnet | The product relies on specific knowledge |
+| Marketer | `marketer` | Sonnet | Before a public release |
 
-Les agents optionnels ne sont appelés que si leur déclencheur est rempli.
+Optional agents are only called when their trigger is met.
 
-## Les principes
+## Principles
 
-- **Le coordinateur ne crée pas.** Le chef de projet distribue, vérifie et relaie ; il n'écrit ni code, ni spec, ni maquette.
-- **Agile, pour de vrai.** Epics, user stories INVEST, critères Étant donné / quand / alors, Definition of Ready et Definition of Done, des versions successives, sans version finale : un cap oriente les choix, le produit s'améliore version après version.
-- **Livrer d'abord, polir ensuite.** Le périmètre d'un incrément est gelé au découpage ; ce qui naît en cours de route va à l'incrément suivant. Les Must avant les Should. Si l'incrément grossit de plus de 50 %, on s'arrête et tu tranches.
-- **Une recette indépendante.** Elle ne reçoit jamais l'avis du dev, juge sur une copie propre du commit, et prouve chaque verdict.
-- **Rien à refaire à la main.** La recette tient un patrimoine de tests de non-régression ; l'automaticien automatise ce qui s'y prête.
-- **La preuve avant d'annoncer.** Un agent n'écrit « au vert » ou « corrigé » qu'avec le résultat de la commande sous les yeux, et le chef de projet vérifie dans git.
-- **Le sponsor ne fait pas le travail du PM.** Les choix de détail et la priorisation sont tranchés par le PM ; seules les décisions de produit te remontent, écrites en entier, numérotées, avec une proposition par défaut.
-- **Tout est dans des fichiers.** `.equipe/` dans chaque projet : vision, backlog, US, rapports, journal des décisions. Une coupure (limite de tokens) ne perd rien.
-- **La qualité d'abord, puis l'économie.** Les modèles sont choisis par rôle et par US ; la rétro mesure si ça tient.
-- **Un modèle qui s'améliore.** Chaque rétrospective peut proposer des règles communes ; les conventions sont versionnées et chaque projet migre tout seul.
+- **The coordinator doesn't create.** The project lead assigns, checks and relays; it writes no code, no spec, no mockup.
+- **Agile, for real.** Epics, INVEST user stories, Given / when / then criteria, Definition of Ready and Definition of Done, successive versions, and no final version: a direction guides the choices, and the product improves version after version.
+- **Ship first, polish later.** An increment's scope is frozen when it is split; whatever comes up along the way goes to the next increment. Musts before Shoulds. If the increment grows by more than 50%, the team stops and you decide.
+- **Independent QA.** It never receives the dev's opinion, judges on a clean copy of the commit, and proves every verdict.
+- **Nothing to redo by hand.** QA maintains a regression suite; test automation automates what lends itself to it.
+- **Evidence before claims.** An agent only writes "green" or "fixed" with the command's output in front of it, and the project lead checks in git.
+- **The sponsor doesn't do the PM's job.** Detail choices and prioritization are settled by the PM; only product decisions come up to you, written out in full, numbered, with a default proposal.
+- **Everything lives in files.** `.equipe/` in each project: vision, backlog, stories, reports, decision log. A cut-off (token limit) loses nothing.
+- **Quality first, then savings.** Models are chosen per role and per story; the retro measures whether it holds up.
+- **A template that improves.** Each retrospective can propose common rules; the conventions are versioned and each project migrates on its own.
 
-Il s'adapte au type de produit : **application** (web, mobile, automatisation ; recette Android sur émulateur), **jeu Unity**, **jeu de société** (le dev devient l'auteur des règles, la recette simule des parties).
+It adapts to the kind of product: **application** (web, mobile, automation; Android QA on an emulator), **Unity game**, **board game** (the dev becomes the author of the rules, QA simulates games).
 
-## Retour d'expérience : un coach nutrition personnel
+## Field report: a personal nutrition coach
 
-Le projet qui sert d'exemple : un coach nutrition par photo, projet personnel de l'auteur, repris en mode équipe alors qu'un premier système existait déjà (étape de « reprise »).
+The example project: a photo-based nutrition coach, a personal project of the author, taken over in team mode while a first system already existed (the "takeover" step).
 
-En un peu plus d'un mois (fin octobre à fin novembre 2026) :
-- **5 versions livrées**, de `v1.0.0` à `v3.0.0`, dont une migration des données ;
-- **57 user stories** écrites, 37 terminées ;
-- **70 passages de recette**, dont **20 refus** arrêtés avant la production ;
-- **450 cas** dans le patrimoine de non-régression ;
-- la première mise en production réussie **du premier coup** ;
-- l'agent sécurité en place avant chaque mise en production.
+In a little over a month (late October to late November 2026):
+- **5 versions shipped**, from `v1.0.0` to `v3.0.0`, including a data migration;
+- **57 user stories** written, 37 done;
+- **70 QA passes**, including **20 rejections** stopped before production;
+- **450 cases** in the regression suite;
+- the first production release succeeded **on the first try**;
+- the security agent in place before every release.
 
-Ce que la rétro a appris : la limite de tokens est la vraie contrainte de coût, d'où le choix des modèles par rôle et le suivi des coupures.
+What the retro taught: the token limit is the real cost constraint, hence the choice of models per role and the tracking of cut-offs.
 
 ## Installation
 
-Le dépôt est à la fois le plugin et sa place de marché. Dans Claude Code :
+The repository is both the plugin and its marketplace. In Claude Code:
 
 ```
 /plugin marketplace add hmalter1-gif/equipe-agile
 /plugin install equipe-agile@equipe-agile-marketplace
 ```
 
-Puis, dans un projet : `/equipe-agile:equipe <projet ou dossier> <ce que tu veux>`, ou `/equipe-agile:equipe <projet> reprendre`.
+Then, in a project: `/equipe-agile:equipe <project or folder> <what you want>`, or `/equipe-agile:equipe <project> resume`.
 
-Au premier lancement, le chef de projet te pose une seule question pour remplir tes réglages (`~/.claude/equipe-agile/reglages.md`) : ton prénom, ton dossier de projets, ton terminal, ta cible de déploiement, les appareils à ne jamais toucher.
+On first launch, the project lead asks you a single question to fill in your settings (`~/.claude/equipe-agile/reglages.md`): your first name, your **language**, your projects folder, your terminal, your deployment target, the devices never to touch.
 
-**Compléments conseillés (à installer séparément, après les avoir lus)** :
-- [`security-audit`](https://github.com/cloudflare/security-audit-skill) de Cloudflare, pour l'agent sécurité : copie le dossier `skills/security-audit` du dépôt officiel dans `~/.claude/skills/` après l'avoir lu (ou utilise l'installeur décrit dans son README, en épinglant sa version) ;
-- `ui-ux-pro-max`, pour le designer : prends-le uniquement depuis son dépôt d'origine, et lis-le avant de l'installer (méfie-toi des homonymes) ;
-- [Robomori](https://robomori.com) (payant) et son skill `use-robomori`, pour jouer la recette Android sur émulateur.
+**Language.** The `Language` setting decides the language the team speaks to you in and writes the `.equipe/` files in (English if empty). Field labels and status values (`Status: Ready`...) keep their English form so that tools can read them; projects started with the French version keep their French labels.
 
-## Le panneau « Équipe » (optionnel)
+**Recommended extras (install them separately, after reading them)**:
+- [`security-audit`](https://github.com/cloudflare/security-audit-skill) by Cloudflare, for the security agent: copy the `skills/security-audit` folder of the official repository into `~/.claude/skills/` after reading it (or use the installer described in its README, pinning its version);
+- `ui-ux-pro-max`, for the designer: take it only from its original repository, and read it before installing it (beware of lookalikes);
+- [Robomori](https://robomori.com) (paid) and its `use-robomori` skill, to run Android QA on an emulator.
 
-Un deuxième plugin, `equipe-tableau`, affiche l'avancement à côté de la conversation, **sans appeler le modèle** (aucun token) :
-- **En cours** : la version en cours et sa progression, la dérive de périmètre, les agents au travail, les user stories par statut, et ce qui t'attend (questions encore ouvertes, tests à faire toi-même), en langage simple.
-- **Roadmap** : les versions livrées, en cours et à venir, chacune avec ses fonctionnalités (✓ fait, ⚙ en développement, ○ à faire).
+## The "Team" panel (optional)
 
-Il lit `.equipe/tableau.json`, que le chef de projet tient à jour. Ce qu'il lit, et seulement en local : les fichiers `.equipe/` du projet, les tags git, ton fichier de réglages et l'historique de la conversation en cours (pour retrouver le projet du fil). **Il n'écrit aucun fichier et n'envoie rien nulle part.** On l'ouvre avec le bouton « ▣ Panneau équipe » au-dessus de la zone de saisie, ou avec `/roadmap`.
+A second plugin, `equipe-tableau`, shows progress next to the conversation, **without calling the model** (no tokens):
+- **In progress**: the current version and its progress, scope creep, the agents at work, the user stories by status, and what is waiting for you (questions still open, tests to do yourself), in plain language.
+- **Roadmap**: the shipped, current and upcoming versions, each with its features (✓ done, ⚙ in development, ○ to do).
+
+It reads `.equipe/tableau.json`, which the project lead keeps up to date. Its labels follow the `Language` setting (English and French). What it reads, and only locally: the project's `.equipe/` files, the git tags, your settings file and the history of the current conversation (to find the thread's project). **It writes no file and sends nothing anywhere.** Open it with the "▣ Team panel" button above the input box, or with `/roadmap`.
 
 ```
 /plugin install equipe-tableau@equipe-agile-marketplace
 ```
 
-Testé sur l'app de bureau de Claude Code. Un plugin installé tourne sur une copie : après une mise à jour (`claude plugin update equipe-tableau@equipe-agile-marketplace`), redémarre la session.
+Tested on the Claude Code desktop app. An installed plugin runs from a copy: after an update (`claude plugin update equipe-tableau@equipe-agile-marketplace`), restart the session.
 
-## Coût
+## Cost
 
-Ce mode consomme beaucoup de tokens : plusieurs agents, des recettes, des revues. Il est fait pour des projets où tu veux un résultat solide sans rester devant l'écran, pas pour une correction rapide. La rétrospective suit les coupures dues à la limite de tokens et propose comment consommer moins.
+This mode uses a lot of tokens: several agents, QA passes, reviews. It is made for projects where you want a solid result without staying in front of the screen, not for a quick fix. The retrospective tracks cut-offs due to the token limit and proposes how to use less.
 
-## Sécurité d'usage
+## Safe use
 
-- Les règles des agents (pas de `push --force`, accord avant toute exposition sur Internet, attaques bornées, pas de suppression de données) sont des **instructions, pas des contrôles techniques**. Un agent qui dérive, ou qui lit une page web piégée, n'a pas d'autre filet que tes permissions.
-- Ne lance pas `/equipe` en mode de permissions contourné. Garde une confirmation sur `git push`, `ssh`, `gh repo` et tes commandes de déploiement (règles « ask » dans ton `settings.json`).
-- Pour désactiver tout déploiement automatique, laisse la cible de déploiement à « aucune » dans tes réglages.
-- L'agent sécurité n'attaque que ce que tu possèdes : par défaut `localhost` ou une préproduction jetable, et toute autre cible exige ta confirmation écrite que tu en es propriétaire ou autorisé.
+- The agents' rules (no `push --force`, consent before any exposure on the Internet, bounded attacks, no data deletion) are **instructions, not technical controls**. An agent that drifts, or that reads a booby-trapped web page, has no other safety net than your permissions.
+- Don't run `/equipe` in a bypassed permissions mode. Keep a confirmation on `git push`, `ssh`, `gh repo` and your deployment commands ("ask" rules in your `settings.json`).
+- To disable any automatic deployment, leave the deployment target at "none" in your settings.
+- The security agent only attacks what you own: by default `localhost` or a throwaway staging environment, and any other target requires your written confirmation that you own it or are authorized.
 
-## Retours et support
+## Feedback and support
 
-Le partage est là pour faire progresser la méthode : tes retours sont les bienvenus. Ouvre une issue pour une question, un bug, une idée de règle ou un retour d'expérience sur ton propre projet. J'y réponds et j'aide à la prise en main si besoin.
+It is shared to help the method improve: your feedback is welcome. Open an issue for a question, a bug, an idea for a rule, or a field report from your own project. I answer, and help you get started if needed.
 
-## Crédits et licence
+## Credits and license
 
-Licence MIT (voir `LICENSE`). Les méthodes « test d'abord », « débogage méthodique » et « vérifier avant d'annoncer » des agents sont adaptées de [obra/superpowers](https://github.com/obra/superpowers) (licence MIT, Jesse Vincent).
+MIT license (see `LICENSE`). The agents' "test first", "systematic debugging" and "verify before claiming" methods are adapted from [obra/superpowers](https://github.com/obra/superpowers) (MIT license, Jesse Vincent).

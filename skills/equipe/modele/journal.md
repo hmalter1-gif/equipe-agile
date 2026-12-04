@@ -1,3 +1,3 @@
-# Journal des décisions et releases
+# Decision and release log
 
-Format : `AAAA-MM-JJ - auteur - décision - raison`. Le sponsor relit et corrige après coup.
+Format: `YYYY-MM-DD - author - decision - reason`. The sponsor reads it afterwards and corrects it.

@@ -1,7 +1,7 @@
-# Conventions propres au projet
+# Project conventions
 
-Profil : Application   (Application | Jeu Unity | Jeu de société - voir « Profils de produit » dans CONVENTIONS.md)
+Profile: Application   (Application | Unity game | Board game - see "Product profiles" in CONVENTIONS.md)
 
-Règles qui ne valent que pour ce projet : elles complètent `CONVENTIONS.md` et l'emportent en cas de conflit. Ce fichier n'est jamais écrasé par une mise à jour du modèle.
+Rules that apply only to this project: they complement `CONVENTIONS.md` and win in case of conflict. This file is never overwritten by a template update.
 
-Format : `- <règle> (origine : rétro du AAAA-MM-JJ, ou décision du sponsor)`
+Format: `- <rule> (origin: retro of YYYY-MM-DD, or sponsor decision)`

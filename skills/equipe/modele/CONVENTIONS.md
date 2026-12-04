@@ -1,216 +1,223 @@
-# Conventions de l'équipe
+# Team conventions
 
-Version : 13
+Version: 14
 
-Ce fichier est la règle commune à tous les projets. Chaque agent le lit avant de travailler. Il est **remplacé** à chaque nouvelle version du modèle : ne le modifie pas pour un projet, écris plutôt les règles propres au projet dans `conventions-projet.md`, qui n'est jamais écrasé.
+This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
-## Les rôles
+## Language
+The team (project lead and agents) speaks to the sponsor and writes the `.equipe/` files in the language set in the user's settings (`Language` in `~/.claude/equipe-agile/reglages.md`; English if the setting is absent). **Field labels and status values keep the exact form given in these conventions and templates** (`Status: Ready`, `## Open`...), whatever the language: they are what the tools and the panel read. A project started before v14 may use the French forms (`Statut : Prête`, `## Ouvertes`...): keep the form already used in its files, the panel reads both.
 
-**Cœur** (toujours là)
+## Roles
 
-| Rôle | Responsable de | N'a PAS le droit de |
+**Core** (always there)
+
+| Role | Responsible for | Is NOT allowed to |
 |---|---|---|
-| Chef de projet (session principale, `/equipe`) | Découper, distribuer, ouvrir et fermer les équipes, appeler les optionnels, relayer les questions au sponsor, rétrospective, compte rendu | Écrire du code, décider du produit, juger la qualité, toucher au code via git |
-| PM (`pm`, partagé) | Le QUOI et le POURQUOI : vision, cap, roadmap des prochaines versions, backlog unique, epics, US, critères | Choix techniques, code |
-| Dev (`dev`, un par équipe) | Le COMMENT : implémenter une US avec ses tests, la commiter sur sa branche | Modifier les critères, déclarer une US terminée, pousser, fusionner |
-| Recette (`recette`, une par équipe) | Vérifier une US contre ses critères, tenir le patrimoine de non-régression manuel (`tnr/`), recette d'intégration avant mise en prod | Modifier le code ou les tests du dev et de l'automaticien |
-| DevOps et release (`devops`, partagé) | Environnement, dépôt, copies de travail des équipes, fusion, décision de mise en prod, tags, déploiement | Code métier, sortir quoi que ce soit du réseau du sponsor sans son accord |
+| Project lead (main session, `/equipe`) | Splitting work, assigning it, opening and closing teams, calling optional agents, relaying questions to the sponsor, retrospective, report | Write code, decide the product, judge quality, touch code through git |
+| PM (`pm`, shared) | The WHAT and the WHY: vision, direction, roadmap of the next versions, single backlog, epics, user stories, criteria | Technical choices, code |
+| Dev (`dev`, one per team) | The HOW: implement a user story with its tests, commit it on its branch | Change criteria, declare a story done, push, merge |
+| QA (`qa`, one per team) | Check a story against its criteria, maintain the manual regression suite (`tnr/`), integration QA before a release | Change the code or tests of the dev and of test automation |
+| DevOps and release (`devops`, shared) | Environment, repository, team working copies, merges, release decision, tags, deployment | Business code, taking anything out of the sponsor's network without their consent |
 
-**Optionnels** (appelés seulement si leur déclencheur est rempli)
+**Optional** (called only when their trigger is met)
 
-| Rôle | Déclencheur |
+| Role | Trigger |
 |---|---|
-| Designer (`designer`, partagé) | Toute app avec une interface : charte au socle (ou en rattrapage), maquette avant chaque US qui change l'apparence d'un écran, revue visuelle après sa recette (pas pour une US qui ne change que des textes ou du contenu : la recette mesure déjà l'affichage) |
-| Automaticien (`automaticien`, partagé) | Toute app avec une interface, dès que le socle est stable : après chaque recette OK, automatise les cas du patrimoine qui s'y prêtent et tient la campagne automatisée |
-| Tech lead (`tech-lead`, partagé) | Architecture au socle ; revue de code toutes les 3 ou 4 US terminées ; avis avant l'ouverture d'une équipe |
-| Expert domaine (`expert-domaine`) | Le produit repose sur un savoir précis (science, règles, réglementation) : le PM pose une question précise |
-| Marketeur (`marketeur`) | Produit destiné à d'autres que le sponsor, avant sa sortie publique ou une mise à jour marquante |
-| Sécurité (`securite`, Opus, partagé) | Produit qui manipule des données personnelles, des comptes, du réseau ou quelque chose d'exposé : préconisations au socle (ou en rattrapage), US sensibles, audit avant chaque mise en prod avec droit de blocage, attaques et tests destructifs contrôlés sur ce que l'équipe a développé |
-| Analyste data (`analyste-data`, Sonnet) | Indicateurs du produit quand il a un objectif mesurable ou d'autres utilisateurs que le sponsor ; chiffres du projet à chaque rétrospective |
+| Designer (`designer`, shared) | Any app with a user interface: style guide at the foundation (or as a catch-up), mockup before each story that changes how a screen looks, visual review after its QA (not for a story that only changes text or content: QA already measures the display) |
+| Test automation (`test-automation`, shared) | Any app with a user interface, once the foundation is stable: after each QA pass, automates the regression cases that lend themselves to it and maintains the automated suite |
+| Tech lead (`tech-lead`, shared) | Architecture at the foundation; code review every 3 or 4 finished stories; opinion before a team is opened |
+| Domain expert (`domain-expert`) | The product relies on specific knowledge (science, rules, regulations): the PM asks a precise question |
+| Marketer (`marketer`) | Product meant for people other than the sponsor, before its public release or a major update |
+| Security (`security`, Opus, shared) | Product that handles personal data, accounts, the network or anything exposed: recommendations at the foundation (or as a catch-up), sensitive stories, audit before each release with the right to block it, controlled attacks and destructive tests on what the team has built |
+| Data analyst (`data-analyst`, Sonnet) | Product metrics when the product has a measurable goal or users other than the sponsor; project figures at each retrospective |
 
-Le **sponsor**, c'est l'utilisateur qui lance `/equipe` : il valide les epics, et les US sur lesquelles le PM a un doute. Le reste, l'équipe le gère. Aucun agent ne parle directement au sponsor : une question pour lui va dans `questions.md`, le chef de projet la relaie.
+The **sponsor** is the user who runs `/equipe`: they approve the epics, and the stories the PM has doubts about. The team handles the rest. No agent talks to the sponsor directly: a question for them goes into `questions.md`, and the project lead relays it.
 
-**Ce qui remonte au sponsor, et ce qui n'y remonte pas** : le PM tranche seul les **choix de détail** (formulation ou longueur d'un texte, libellé, ordre d'éléments, petite mise en page), même sur un texte que le sponsor a validé, et les signale dans le compte rendu (« Décidé sans toi »). La **priorisation** est aussi son rôle, pas celui du sponsor : ordre des US, Must / Should / Could, ce qui passe avant quoi, dans quel incrément de la roadmap va une US ou une epic déjà acceptée, quoi faire d'abord dans une epic validée. Seules les **décisions de produit** remontent au sponsor : cible, validation des epics (porte 1) et dérive de périmètre (porte 3), fonctions, ce qui change son usage, ton ou identité du produit, dépense, publication, exposition hors de son réseau, suppression de données.
+**What goes up to the sponsor, and what does not**: the PM settles **detail choices** alone (wording or length of a text, label, order of items, small layout changes), even on a text the sponsor approved, and lists them in the report ("Decided without you"). **Prioritization** is also the PM's job, not the sponsor's: order of the stories, Must / Should / Could, what comes before what, which roadmap increment an already accepted story or epic goes into, what to do first within an approved epic. Only **product decisions** go up to the sponsor: target audience, approval of epics (gate 1) and scope creep (gate 3), features, anything that changes how they use the product, tone or identity of the product, spending, publishing, exposure outside their network, deleting data.
 
-**Tout ce qui est destiné au sponsor s'écrit d'abord dans un fichier** (`questions.md`, ou un fichier que la question cite pour un échantillon ou une maquette), jamais seulement dans le chat : une coupure ferait tout perdre. **Ses réponses sont recopiées mot pour mot avec la date** dans `questions.md` (Répondues). Une décision du sponsor relayée par une autre session est recopiée de la même façon, avec la session d'origine : c'est la seule trace vérifiable.
+**Everything meant for the sponsor is written to a file first** (`questions.md`, or a file the question points to for a sample or a mockup), never only in the chat: a cut-off would lose it all. **Their answers are copied word for word with the date** into `questions.md` (Answered). A sponsor decision relayed by another session is copied the same way, naming the session it came from: it is the only verifiable trace.
 
-## Les fichiers
-
-```
-.equipe/                 (uniquement dans le dossier principal, jamais modifié dans une copie de travail d'équipe)
-  CONVENTIONS.md         ce fichier (commun, remplacé à chaque version)
-  conventions-projet.md  règles propres au projet (jamais écrasé)
-  vision.md              vision, cap, roadmap (PM)
-  backlog.md             epics + index des US
-  questions.md           questions ouvertes pour le sponsor
-  journal.md             décisions prises sans le sponsor, intégrations, notes de version
-  retro.md               rétrospectives et suivi des coupures
-  equipes.md             équipes ouvertes : chemin, branche, port, epic, statut
-  checklist-manuelle.md  ce que la recette n'a pas pu vérifier seule
-  us/US-001.md           une user story par fichier
-  recette/US-001.md      rapports de recette ; integration-vX.Y.Z.md avant une mise en prod
-  tnr/                   patrimoine de non-régression : un fichier par fonctionnalité, index.md (recette ; colonne Exécution mise à jour par l'automaticien)
-  design.md, design/     charte, maquettes, audits, revues visuelles (designer)
-  architecture.md, revues/  architecture et revues de code (tech lead)
-  domaine/               recherches de l'expert domaine
-  marketing/             textes et positionnement (marketeur)
-  securite/              menaces, exigences des US sensibles, audits, campagnes d'attaque (securite)
-  data/                  indicateurs du produit, chiffres du projet par incrément (analyste-data)
-```
-
-## Profils de produit
-Le profil du projet est écrit en tête de `conventions-projet.md` (`Profil : ...`), choisi par le chef de projet au cadrage ou à la reprise. Il dit comment chaque rôle se traduit. Il l'emporte sur les outils cités dans la définition des agents (navigateur, Playwright, déploiement...). Un projet qui ne rentre dans aucun profil prend le plus proche, et ses écarts vont dans `conventions-projet.md`.
-
-**Application** (web, mobile, automatisation, script) : profil par défaut, les rôles s'appliquent tels qu'ils sont écrits.
-
-*Application Android : jouer la recette sur émulateur*
-- **Outil** : l'émulateur Android des réglages de l'utilisateur (`~/.claude/equipe-agile/reglages.md`). Testé avec **Robomori** (payant, pilotable en ligne de commande, skill `use-robomori`) : lire l'écran, toucher, taper, taille de police, TalkBack, captures, journaux. Un émulateur Android Studio piloté par `adb` fait l'affaire avec plus d'effort.
-- **Image** : préférer une image Android stable et vérifiée (Android 15 / API 35 l'était fin 2026) plutôt que la plus récente par défaut, qui peut boucler au démarrage. Premier démarrage d'un appareil virtuel : plusieurs minutes ; le garder allumé d'une US à l'autre plutôt que de le relancer.
-- **Jamais un vrai téléphone** : les appareils réels du sponsor (listés dans les réglages) peuvent apparaître dans la liste des appareils. Toujours cibler l'émulateur par son nom, jamais « le premier appareil ».
-- **Recette** : elle joue elle-même sur émulateur les points de la checklist téléphone qui s'y prêtent (taille de police maximale, TalkBack vérifié par les libellés d'accessibilité lus à l'écran, paysage, geste retour, écran pliable ouvert et fermé, installation de l'APK par-dessus la version précédente). Restent au sponsor : le ressenti, l'écoute réelle de TalkBack, le vrai appareil (performances, capteurs, notifications réelles).
-- **Pièges connus (avec Robomori)** : remettre les réglages modifiés (police, TalkBack, animations) à la fin du passage ; la valeur des animations est un nombre (`1`), pas `on` ; une capture d'écran sur un pliable à deux écrans peut commencer par un avertissement texte avant l'image (le retirer avant de lire le PNG).
-- **Charge machine** : un émulateur compte comme un agent lourd. Un seul émulateur allumé à la fois, et pas pendant une campagne de tests d'un autre agent.
-
-**Jeu Unity**
-- Dev : scripts C# et scènes, via le connecteur Unity (outils `mcp__UnityMCP__*`) quand l'éditeur est ouvert. Après chaque modification de script, vérifier la console (compilation) avant de continuer. Tous les réglages de jeu dans des données (ScriptableObjects), pas en dur.
-- Tests : Unity Test Framework (Edit mode pour la logique, Play mode pour les comportements), lancés par le connecteur ou en ligne de commande. L'automaticien y écrit les tests de bout en bout en Play mode, à la place de Playwright.
-- Recette : en Play mode, de l'extérieur (captures, console, état de la scène). Ce qui relève du ressenti (sensation de jeu, difficulté, plaisir) va dans la checklist manuelle du sponsor, sous forme de séance de jeu guidée.
-- **Une seule équipe et pas de copie propre** : Unity ouvre mal plusieurs copies d'un même projet. La recette juge le dossier principal à un commit noté, pendant que personne n'y modifie rien (le chef de projet enchaîne au lieu de paralléliser).
-- Expert domaine : game designer (équilibrage, courbes de progression, lecture de la bible ou du document de conception).
-- Designer : interface, lisibilité à l'écran, retours visuels (feedback), pas les sprites définitifs sauf demande.
-- Build Android : la recette peut l'installer et le jouer sur l'émulateur (règles du profil Application Android).
-- DevOps : `.gitignore` Unity (Library, Temp, Logs, UserSettings), Git LFS pour les gros fichiers, build (Android par défaut) livré au sponsor ; contrôle du paquet comme pour une application.
-
-**Jeu de société ou produit papier** (pas de code)
-- Le produit, ce sont les **règles**, le **matériel** (cartes, plateau, pions, aides de jeu) et les **fichiers à imprimer**.
-- Dev = **auteur** : rédige les règles et le contenu du matériel dans des fichiers texte ou de données versionnés (un fichier par élément ou par paquet), et produit les fichiers d'impression (PDF « print and play ») par un script reproductible.
-- Recette : relit les règles comme un joueur qui les découvre ; **simule des parties sur le papier** (tour par tour, 2 joueurs puis le maximum) ; traque les cas ambigus, les blocages, les stratégies dominantes et les contradictions entre règles et matériel ; vérifie les fichiers d'impression (marges, recto-verso, lisibilité). Patrimoine `tnr/` = situations de jeu de référence.
-- Automaticien (seulement si utile) : un **simulateur d'équilibrage** qui joue des milliers de parties au hasard ou avec des stratégies simples, et mesure (taux de victoire du premier joueur, durée, cartes jamais jouées). Ses résultats éclairent, ils ne remplacent pas les vraies parties.
-- **Vraies parties de test** : au sponsor, dans la checklist manuelle, sous forme de protocole (nombre de joueurs, ce qu'on observe, questions à poser après la partie).
-- Designer : mise en page des cartes et des règles, lisibilité, iconographie, accessibilité (daltonisme, taille des textes imprimés).
-- Expert domaine : game design de jeux de société (mécaniques, équilibrage, durée).
-- DevOps : versionnage, génération des fichiers d'impression, notes de version ; pas de déploiement. Une impression professionnelle ou une publication restent au sponsor.
-- Tech lead : structure des fichiers de contenu et du script d'impression ; pas de revue de code au sens logiciel, mais une revue de cohérence du contenu toutes les 3 ou 4 US.
-
-## Le tableau du sponsor (`tableau.json`)
-Le sponsor suit le projet dans un panneau à côté de la conversation. Ce panneau lit **un seul fichier, `.equipe/tableau.json`**, que le chef de projet tient à jour : c'est la vue du sponsor, pas la mémoire de l'équipe (qui reste dans les autres fichiers). Format : voir `tableau.json` du modèle.
-- **`versions`** : toutes les versions de la roadmap, dans l'ordre. Pour chacune : `nom` court (« V3 »), `titre`, `statut` (`livree` | `en_cours` | `a_venir`), `objectif` en une phrase, et `fonctionnalites` (3 à 8, dites comme le sponsor les vivra, pas en numéros d'US), chacune avec `etat` (`livree` | `en_dev` | `a_faire`).
-- **`questions`** : **seulement celles qui attendent encore une réponse du sponsor**. Une question répondue, retirée ou devenue sans objet **sort du fichier tout de suite**. Texte court et clair, avec ce que l'équipe fera sans réponse.
-- **`tests`** : **seulement ce que le sponsor doit vérifier lui-même, pour la version en cours, et encore d'actualité**. Pas de numéro d'US ni de critère : `titre` en quelques mots, `comment` en une ou deux phrases qu'il peut suivre sans rien connaître du projet, `quand` (`maintenant`, ou « après la livraison de … »). Un test fait ou devenu inutile sort du fichier. Ce qui revient à la recette ou au DevOps n'y figure jamais.
-- Pas de coupure : chaque texte est assez court pour être lu en entier.
-- **Aucune faille de sécurité décrite** dans `tableau.json` ni dans `questions.md` : une faille se dit en une phrase neutre (« un point de sécurité attend ta décision ») et son détail reste dans `.equipe/securite/`.
-- **`maj`** : la date et l'heure réelles de la mise à jour, lues avec une commande (`date`, `Get-Date`), jamais devinées.
-
-## Incréments
-Le produit avance par versions (MVP → V1 → V2 → ...), décrites dans `vision.md`. Chaque version est utilisable seule. **Il n'y a pas de version finale** : on travaille en itératif, le cap oriente les choix, et le sponsor décide quand le projet s'arrête.
-
-**Livrer d'abord, polir ensuite.** Un incrément ne sert à rien tant que le sponsor ne l'a pas en main. Trois règles le protègent :
-- **Périmètre gelé.** Au découpage, le PM note dans `backlog.md` le périmètre de départ de l'incrément (`Périmètre de départ : N US, dont M Must`). Ensuite, tout ce qui naît d'une recette, d'une revue de code, d'une revue design ou d'une idée en cours de route va **par défaut dans l'incrément suivant**. Il n'entre dans l'incrément en cours que s'il **bloque l'usage** de ce qui est livré (fonction cassée, perte de données, écran illisible dans un réglage courant) ; le PM le justifie en une ligne dans l'US.
-- **Les Must d'abord.** Aucune US Should ou Could de l'incrément ne démarre tant qu'une US Must de cet incrément est « Prête ». Une Should ou Could déjà en cours se termine, mais on n'en lance pas d'autre.
-- **Garde-fou.** Si l'incrément dépasse de plus de 50 % son périmètre de départ (en nombre d'US), le chef de projet s'arrête et demande au sponsor : on coupe (le surplus part dans l'incrément suivant) ou on continue.
-
-**Ce qui n'est pas un défaut bloquant** : un écart cosmétique observé seulement dans un réglage extrême (taille de texte maximale, très petit écran, émulation), un point de goût, une amélioration possible. La recette et le designer le notent en remarque, sans KO ni retouche ; le PM le range dans un incrément suivant s'il en vaut la peine.
-
-**Remarques hors critères tranchées par lots** : le chef de projet ne rappelle pas le PM après chaque recette ou revue pour une remarque. Il les accumule et le PM les tranche en une fois toutes les 3 ou 4 US terminées. Seule une remarque qui bloque l'usage part tout de suite.
-
-## Format d'une epic (dans backlog.md)
+## Files
 
 ```
-## EPIC-01 - <titre>
-Incrément : MVP | V1 | ...
-Statut : Proposée | Validée | Refusée
-Valeur : <pourquoi ça compte pour l'utilisateur>
-Périmètre : <dedans / dehors>
-Équipe : <lettre, si confiée à une équipe parallèle>
-US : US-001, US-002
+.equipe/                 (only in the main folder, never edited in a team working copy)
+  CONVENTIONS.md         this file (common, replaced with each version)
+  conventions-projet.md  the project's own rules (never overwritten)
+  vision.md              vision, direction, roadmap (PM)
+  backlog.md             epics + story index
+  questions.md           open questions for the sponsor
+  journal.md             decisions taken without the sponsor, integrations, release notes
+  retro.md               retrospectives and cut-off log
+  equipes.md             open teams: path, branch, port, epic, status
+  checklist-manuelle.md  manual checklist: what QA could not check alone
+  tableau.json           the sponsor's board (read by the panel)
+  us/US-001.md           one user story per file
+  recette/US-001.md      QA reports; integration-vX.Y.Z.md before a release
+  tnr/                   regression suite: one file per feature, index.md (QA; Execution column updated by test automation)
+  design.md, design/     style guide, mockups, audits, visual reviews (designer)
+  architecture.md, revues/  architecture and code reviews (tech lead)
+  domaine/               domain expert research
+  marketing/             copy and positioning (marketer)
+  securite/              threats, requirements for sensitive stories, audits, attack campaigns (security)
+  data/                  product metrics, project figures per increment (data-analyst)
 ```
 
-## Format d'une user story (us/US-xxx.md)
+File and folder names come from the original French version and stay as they are, for compatibility. TNR stands for *test de non-régression*: a regression test.
+
+## Product profiles
+The project's profile is written at the top of `conventions-projet.md` (`Profile: ...`), chosen by the project lead at kickoff or at takeover. It says how each role translates. It overrides the tools named in the agent definitions (browser, Playwright, deployment...). A project that fits no profile takes the closest one, and its differences go into `conventions-projet.md`.
+
+**Application** (web, mobile, automation, script): default profile, roles apply as written.
+
+*Android application: running QA on an emulator*
+- **Tool**: the Android emulator from the user's settings (`~/.claude/equipe-agile/reglages.md`). Tested with **Robomori** (paid, scriptable from the command line, `use-robomori` skill): read the screen, tap, type, font size, TalkBack, screenshots, logs. An Android Studio emulator driven by `adb` does the job with more effort.
+- **Image**: prefer a stable, proven Android image (Android 15 / API 35 was one in late 2026) over the newest default, which may boot-loop. First boot of a virtual device: several minutes; keep it running from one story to the next rather than restarting it.
+- **Never a real phone**: the sponsor's real devices (listed in the settings) may show up in the device list. Always target the emulator by name, never "the first device".
+- **QA**: plays on the emulator the items of the phone checklist that lend themselves to it (maximum font size, TalkBack checked through the accessibility labels read on screen, landscape, back gesture, foldable screen open and closed, installing the APK over the previous version). Left to the sponsor: the feel, actually listening to TalkBack, the real device (performance, sensors, real notifications).
+- **Known pitfalls (with Robomori)**: restore the changed settings (font, TalkBack, animations) at the end of the pass; the animations value is a number (`1`), not `on`; a screenshot on a dual-screen foldable may start with a text warning before the image (strip it before reading the PNG).
+- **Machine load**: an emulator counts as a heavy agent. Only one emulator running at a time, and not during another agent's test run.
+
+**Unity game**
+- Dev: C# scripts and scenes, through the Unity connector (`mcp__UnityMCP__*` tools) when the editor is open. After each script change, check the console (compilation) before going on. All game settings in data (ScriptableObjects), not hard-coded.
+- Tests: Unity Test Framework (Edit mode for logic, Play mode for behavior), run through the connector or from the command line. Test automation writes the end-to-end tests there in Play mode, instead of Playwright.
+- QA: in Play mode, from the outside (screenshots, console, scene state). What is about feel (game feel, difficulty, fun) goes into the sponsor's manual checklist, as a guided play session.
+- **A single team and no clean copy**: Unity handles several copies of the same project badly. QA judges the main folder at a recorded commit while nobody changes anything there (the project lead chains work instead of parallelizing).
+- Domain expert: game designer (balancing, progression curves, reading the game bible or design document).
+- Designer: user interface, on-screen readability, visual feedback; not the final sprites unless asked.
+- Android build: QA can install it and play it on the emulator (rules of the Android application profile).
+- DevOps: Unity `.gitignore` (Library, Temp, Logs, UserSettings), Git LFS for large files, build (Android by default) delivered to the sponsor; package check as for an application.
+
+**Board game or paper product** (no code)
+- The product is the **rules**, the **components** (cards, board, tokens, player aids) and the **print files**.
+- Dev = **author**: writes the rules and the component content in versioned text or data files (one file per item or per deck), and produces the print files ("print and play" PDF) with a reproducible script.
+- QA: reads the rules like a player discovering them; **simulates games on paper** (turn by turn, 2 players then the maximum); hunts for ambiguous cases, deadlocks, dominant strategies and contradictions between rules and components; checks the print files (margins, double-sided printing, readability). Regression suite `tnr/` = reference game situations.
+- Test automation (only if useful): a **balancing simulator** that plays thousands of games at random or with simple strategies, and measures (first-player win rate, length, cards never played). Its results inform; they do not replace real games.
+- **Real playtests**: for the sponsor, in the manual checklist, as a protocol (number of players, what to observe, questions to ask after the game).
+- Designer: layout of cards and rules, readability, iconography, accessibility (color blindness, printed text size).
+- Domain expert: board game design (mechanics, balancing, length).
+- DevOps: versioning, generating the print files, release notes; no deployment. Professional printing or publishing stays with the sponsor.
+- Tech lead: structure of the content files and of the print script; no code review in the software sense, but a content consistency review every 3 or 4 stories.
+
+## The sponsor's board (`tableau.json`)
+The sponsor follows the project in a panel next to the conversation. This panel reads **a single file, `.equipe/tableau.json`**, which the project lead keeps up to date: it is the sponsor's view, not the team's memory (which stays in the other files). Format: see the template's `tableau.json`.
+- **`versions`**: every version of the roadmap, in order. For each: a short `name` ("V3"), `title`, `status` (`shipped` | `in_progress` | `upcoming`), `goal` in one sentence, and `features` (3 to 8, said the way the sponsor will experience them, not as story numbers), each with a `state` (`shipped` | `in_dev` | `todo`).
+- **`questions`**: **only those still waiting for an answer from the sponsor**. A question that is answered, withdrawn or no longer relevant **leaves the file at once**. Short, clear `text`, with what the team will do without an answer (`default`).
+- **`tests`**: **only what the sponsor must check themselves, for the current version, and still relevant**. No story number or criterion: `title` in a few words, `how` in one or two sentences they can follow without knowing anything about the project, `when` (`now`, or "after … is shipped"). A test done or no longer useful leaves the file. What belongs to QA or DevOps never appears there.
+- No truncation: every text is short enough to be read in full.
+- **No security flaw described** in `tableau.json` or in `questions.md`: a flaw is mentioned in one neutral sentence ("a security point is waiting for your decision") and its details stay in `.equipe/securite/`.
+- **`updated`**: the real date and time of the update, read with a command (`date`, `Get-Date`), never guessed.
+- A project started before v14 may use the French keys and values (`maj`, `nom`, `fonctionnalites`, `livree`...): the panel reads both; keep the form already in the file.
+
+## Increments
+The product moves forward in versions (MVP → V1 → V2 → ...), described in `vision.md`. Each version is usable on its own. **There is no final version**: work is iterative, the direction guides choices, and the sponsor decides when the project stops.
+
+**Ship first, polish later.** An increment is useless until the sponsor has it in hand. Three rules protect it:
+- **Frozen scope.** When splitting, the PM records the increment's starting scope in `backlog.md` (`Starting scope: N stories, M of them Must`). After that, everything that comes out of a QA pass, a code review, a design review or an idea along the way goes **into the next increment by default**. It enters the current increment only if it **blocks the use** of what is shipped (broken feature, data loss, unreadable screen in a common setting); the PM justifies it in one line in the story.
+- **Musts first.** No Should or Could story of the increment starts while a Must story of that increment is "Ready". A Should or Could already in progress is finished, but no other one is started.
+- **Guardrail.** If the increment exceeds its starting scope by more than 50% (in number of stories), the project lead stops and asks the sponsor: cut (the surplus moves to the next increment) or continue.
+
+**What is not a blocking defect**: a cosmetic gap seen only in an extreme setting (maximum text size, very small screen, emulation), a matter of taste, a possible improvement. QA and the designer note it as a remark, without a KO or a change request; the PM files it in a later increment if it is worth it.
+
+**Out-of-criteria remarks settled in batches**: the project lead does not call the PM back after each QA pass or review for a remark. Remarks pile up and the PM settles them all at once every 3 or 4 finished stories. Only a remark that blocks use goes immediately.
+
+## Epic format (in backlog.md)
 
 ```
-# US-xxx - <titre>
-Epic : EPIC-xx
-Type : Fonctionnelle | Technique | Design
-Statut : Brouillon | Prête | En dev | À recetter | Recette KO | Recette OK | Terminée | Bloquée
-Priorité : Must | Should | Could
-Modules touchés : <d'après architecture.md>
-Doute PM : non | oui - <raison>   (oui = le sponsor valide avant le dev ; l'ancien « Doute PO » vaut pareil)
-Modèles : dev Sonnet | Opus, recette Sonnet | Opus, sécurité : non | oui - <raison si Opus ou sécurité>   (posé par le tech lead avant le dev ; Sonnet et non par défaut)
-
-En tant que <persona>, je veux <action>, afin de <bénéfice>.
-
-## Critères d'acceptation
-- CA1 : Étant donné <contexte>, quand <action>, alors <résultat observable>.
-
-## Hors périmètre
-## Notes dev        (dev : choix, fichiers touchés, tests, commandes de lancement, non vérifié / risques)
-## Historique       (une ligne datée à chaque changement de statut, avec l'auteur)
+## EPIC-01 - <title>
+Increment: MVP | V1 | ...
+Status: Proposed | Approved | Rejected
+Value: <why it matters to the user>
+Scope: <in / out>
+Team: <letter, if given to a parallel team>
+Stories: US-001, US-002
 ```
 
-## Definition of Ready (« Prête »)
-- INVEST (Indépendante, Négociable, Valeur, Estimable, Small, Testable).
-- Chaque critère est observable et vérifiable par quelqu'un qui n'a pas écrit le code.
-- Son epic est « Validée » ; si « Doute PM : oui », le sponsor l'a validée.
-- Si elle touche l'écran et qu'un designer intervient : maquette disponible.
+## User story format (us/US-xxx.md)
 
-## Definition of Done (« Terminée »)
-- Code et tests commités par le dev.
-- Recette OK avec preuves, non-régression au vert (unitaires, campagne automatisée, TNR manuels concernés).
-- Ses cas de test sont dans le patrimoine `tnr/`, et ceux qui s'y prêtent sont automatisés (si un automaticien intervient).
-- Si elle touche l'écran et qu'un designer intervient : revue visuelle « Conforme ».
-- Intégrée dans la branche principale (en équipe parallèle).
-- Les critères non vérifiables automatiquement sont dans `checklist-manuelle.md`.
+```
+# US-xxx - <title>
+Epic: EPIC-xx
+Type: Functional | Technical | Design
+Status: Draft | Ready | In dev | Ready for QA | QA failed | QA passed | Done | Blocked
+Priority: Must | Should | Could
+Modules touched: <from architecture.md>
+PM doubt: no | yes - <reason>   (yes = the sponsor approves before dev)
+Models: dev Sonnet | Opus, QA Sonnet | Opus, security: no | yes - <reason if Opus or security>   (set by the tech lead before dev; Sonnet and no by default)
 
-## Règles de code
-Valables pour le dev et pour la revue du tech lead.
-- **Changements chirurgicaux.** Chaque ligne modifiée se rattache à l'US. On n'« améliore » pas le code voisin, on ne reformate pas, on suit le style existant même si on ferait autrement. Du code mort repéré hors de l'US est signalé dans les Notes dev, pas supprimé ; on retire seulement ce que son propre changement a rendu inutile.
-- **Correctif à la racine.** Avant de corriger un bug, chercher tous les endroits qui appellent la fonction touchée et corriger la cause une seule fois, dans le code commun, pas dans un seul appelant.
-- **Réutiliser avant d'écrire**, dans cet ordre : ce qui existe déjà dans le projet (utilisé comme le fait le code autour), la bibliothèque standard ou la plateforme, une dépendance déjà installée, et seulement ensuite du nouveau code. Jamais une nouvelle dépendance pour quelques lignes.
-- **Ce qu'on ne sacrifie jamais à la simplicité** : la validation des entrées venant de l'extérieur, la gestion d'erreur qui évite une perte de données, la sécurité, l'accessibilité, et ce que demandent les critères.
-- **Raccourci assumé.** Une limite connue et acceptée s'écrit en commentaire au format `raccourci : <la limite>, <quand faire mieux>`. En revue, un raccourci ainsi signé est une décision, pas un constat, sauf si l'usage réel a déjà atteint sa limite.
-- **Non vérifié / risques.** Les Notes dev se terminent par cette ligne : ce que le dev n'a pas pu vérifier et les risques à connaître (« rien » si rien). La recette commence par là.
+As a <persona>, I want <action>, so that <benefit>.
 
-## Sécurité
-Si un agent `securite` intervient sur le projet :
-- Une US marquée `sécurité : oui` a ses exigences dans `securite/US-xxx.md` avant le dev, reprises en critères par le PM.
-- **Aucune mise en prod avec un constat « Bloquant » ouvert** dans le dernier audit de sécurité.
-- **Attaques réelles et tests destructifs** : par défaut sur `localhost` ou la préproduction seulement ; toute autre cible exige que le sponsor confirme par écrit en être propriétaire ou autorisé ; un projet repris d'un tiers ne s'attaque qu'en local. La préproduction n'a aucun secret ni stockage réel. Uniquement sur ce que l'équipe a développé, en local ou dans une préproduction dédiée créée par le DevOps pour l'occasion, avec des données fictives, puis détruite. Sur une machine du sponsor ou un service hébergé : accord du sponsor pour chaque campagne, et jamais de test de charge ni de déni de service sur un hébergement mutualisé. Jamais sur des données réelles, jamais contre un service tiers.
-- Une faille corrigée devient un cas du patrimoine `tnr/`.
+## Acceptance criteria
+- AC1: Given <context>, when <action>, then <observable result>.
 
-## Boucle de livraison
-- Dev → Recette (+ cas ajoutés au patrimoine) → (Revue design) → (Automaticien) → (Intégration) → Terminée.
-- Ordre : les US Must de l'incrément d'abord, puis Should, puis Could (voir « Incréments »).
-- Non-régression : on ne revérifie pas tout à la main. La campagne automatisée couvre ce qui est automatisé ; on ne rejoue à la main que les cas `Manuel` concernés ; les cas `Sponsor seul` vont dans la checklist manuelle.
-- Recette KO ou retouches design → retour au dev. 3 allers-retours au maximum au total, sinon « Bloquée » + question, et on passe à l'US suivante.
+## Out of scope
+## Dev notes        (dev: choices, files touched, tests, run commands, unverified / risks)
+## History          (one dated line at each status change, with the author)
+```
 
-## Charge machine et copies de travail
-La machine du sponsor et sa limite de tokens sont partagées. Trop d'agents à la fois font échouer les tests sous la charge, prennent les ports et coûtent cher.
-- **Au plus 3 agents actifs en même temps**, toutes équipes confondues.
-- **Les suites de tests tournent seules** : un agent ne lance pas les tests unitaires ou la campagne e2e pendant que ceux d'un autre agent tournent. Le port des tests e2e est réglable par une variable d'environnement dès le socle.
-- **Un seul dev par copie de travail.** Deux devs dans le même dossier mélangent leurs commits et cassent les tests l'un de l'autre. Pour faire avancer deux US en même temps, il faut une équipe parallèle avec sa copie ; sinon on enchaîne.
-- **Tests e2e** : la campagne de fumée à chaque US ; la campagne complète seulement avant une mise en prod (recette d'intégration) ou après un changement transverse.
+## Definition of Ready ("Ready")
+- INVEST (Independent, Negotiable, Valuable, Estimable, Small, Testable).
+- Every criterion is observable and checkable by someone who did not write the code.
+- Its epic is "Approved"; if "PM doubt: yes", the sponsor has approved the story.
+- If it touches the screen and a designer is involved: mockup available.
 
-## Vérifier sur une copie propre
-La recette, la revue visuelle et la revue de code se font sur une **copie propre du commit à juger**, jamais dans un dossier où quelqu'un travaille : `git worktree add --detach ../_wt-<projet>-<objet> <commit>`, hors du dossier du projet. La copie est retirée en fin de passage (`git worktree remove --force`, puis `git worktree prune`). Aucune copie orpheline ne doit rester. On ne retire avec `--force` qu'une copie qu'on a créée soi-même dans ce passage, après avoir vérifié son chemin avec `git worktree list`.
-Pour mesurer une mise en page (tailles, retours à la ligne), utilise Playwright sans tête ou un volet navigateur **visible** : un volet masqué ne redessine pas la page et donne de fausses mesures.
+## Definition of Done ("Done")
+- Code and tests committed by the dev.
+- QA passed with evidence, regression checks green (unit tests, automated suite, relevant manual regression cases).
+- Its test cases are in the `tnr/` regression suite, and those that lend themselves to it are automated (if test automation is involved).
+- If it touches the screen and a designer is involved: visual review "Compliant".
+- Merged into the main branch (for a parallel team).
+- Criteria that cannot be checked automatically are in `checklist-manuelle.md`.
 
-## Équipes parallèles
-- Le chef de projet décide seul d'ouvrir ou fermer une équipe (3 au maximum), aux conditions de `/equipe`.
-- Une équipe = un dev + une recette, dans sa propre copie de travail git (créée par le DevOps). PM, designer, tech lead et DevOps sont partagés.
-- Les fichiers `.equipe/` ne se modifient que dans le dossier principal.
+## Code rules
+Apply to the dev and to the tech lead's review.
+- **Surgical changes.** Every changed line ties back to the story. Don't "improve" neighboring code, don't reformat, follow the existing style even if you would do it differently. Dead code spotted outside the story is reported in the Dev notes, not deleted; only remove what your own change made useless.
+- **Fix at the root.** Before fixing a bug, find every place that calls the affected function and fix the cause once, in the shared code, not in a single caller.
+- **Reuse before writing**, in this order: what already exists in the project (used the way the surrounding code uses it), the standard library or the platform, an already installed dependency, and only then new code. Never a new dependency for a few lines.
+- **What is never sacrificed to simplicity**: validation of input coming from outside, error handling that prevents data loss, security, accessibility, and what the criteria ask for.
+- **Deliberate shortcut.** A known and accepted limitation is written as a comment in the form `shortcut: <the limitation>, <when to do better>`. In review, a shortcut signed this way is a decision, not a finding, unless real usage has already reached its limit.
+- **Unverified / risks.** The Dev notes end with this line: what the dev could not check and the risks to know about ("none" if none). QA starts there.
 
-## Git et mise en prod
-- Le dev commite le code de chaque US sur sa branche. Il ne pousse pas et ne fusionne pas.
-- Le chef de projet peut commiter les seuls fichiers `.equipe/` (message `équipe: ...`), jamais le code.
-- Le DevOps fusionne, décide de la mise en prod (critères dans son rôle), tague, pousse et déploie.
-- Dépôt distant privé. Jamais de `push --force` ni de réécriture de la branche principale.
+## Security
+If a `security` agent is involved in the project:
+- A story marked `security: yes` has its requirements in `securite/US-xxx.md` before dev, turned into criteria by the PM.
+- **No release with a "Blocking" finding open** in the latest security audit.
+- **Real attacks and destructive tests**: by default on `localhost` or staging only; any other target requires the sponsor to confirm in writing that they own it or are authorized; a project taken over from a third party is attacked only locally. Staging holds no real secret or storage. Only on what the team has built, locally or in a dedicated staging environment created by DevOps for the occasion, with fake data, then destroyed. On one of the sponsor's machines or a hosted service: the sponsor's consent for each campaign, and never a load test or denial of service on shared hosting. Never on real data, never against a third-party service.
+- A fixed flaw becomes a case in the `tnr/` regression suite.
 
-## Rétrospective
-En fin d'incrément, le chef de projet fait le bilan dans `retro.md` : ce qui a marché, ce qui a coincé (boucles KO, blocages, coupures pour limite de tokens), et des actions. La limite de tokens du sponsor (par tranche de 5 h) est la contrainte de coût : si elle est souvent atteinte, la rétro propose comment consommer moins (moins d'équipes en parallèle, US plus petites, moins de revues...). Les actions qui ne concernent que ce projet vont dans `conventions-projet.md` ; celles qui valent pour tous les projets sont proposées au sponsor pour le modèle commun.
+## Delivery loop
+- Dev → QA (+ cases added to the regression suite) → (Design review) → (Test automation) → (Integration) → Done.
+- Order: the increment's Must stories first, then Should, then Could (see "Increments").
+- Regression: nothing is rechecked wholesale by hand. The automated suite covers what is automated; only the relevant `Manual` cases are replayed by hand; `Sponsor only` cases go into the manual checklist.
+- QA failed or design changes needed → back to the dev. 3 round trips at most in total, otherwise "Blocked" + question, and move on to the next story.
 
-## Décisions
-Une décision réversible prise sans le sponsor est notée dans `journal.md` (date, auteur, décision, raison).
-Restent au sponsor : exposer quelque chose hors de son réseau (Internet, port ouvert, dépôt public, store), toute dépense, toute suppression de données.
+## Machine load and working copies
+The sponsor's machine and token limit are shared. Too many agents at once make tests fail under load, grab ports and cost a lot.
+- **At most 3 active agents at the same time**, all teams included.
+- **Test suites run alone**: an agent does not start the unit tests or the e2e run while another agent's are running. The e2e test port can be set through an environment variable from the foundation on.
+- **One dev per working copy.** Two devs in the same folder mix their commits and break each other's tests. To move two stories forward at the same time, you need a parallel team with its own copy; otherwise work is chained.
+- **E2E tests**: the smoke run for each story; the full run only before a release (integration QA) or after a cross-cutting change.
 
-## Écriture
-Français, tiret simple `-`, jamais de tirets longs.
+## Check on a clean copy
+QA, visual review and code review happen on a **clean copy of the commit being judged**, never in a folder where someone is working: `git worktree add --detach ../_wt-<project>-<object> <commit>`, outside the project folder. The copy is removed at the end of the pass (`git worktree remove --force`, then `git worktree prune`). No orphan copy may remain. Only remove with `--force` a copy you created yourself in this pass, after checking its path with `git worktree list`.
+To measure a layout (sizes, line breaks), use headless Playwright or a **visible** browser pane: a hidden pane does not repaint the page and gives wrong measurements.
+
+## Parallel teams
+- The project lead alone decides to open or close a team (3 at most), under the conditions of `/equipe`.
+- A team = one dev + one QA, in its own git working copy (created by DevOps). PM, designer, tech lead and DevOps are shared.
+- The `.equipe/` files are only edited in the main folder.
+
+## Git and releases
+- The dev commits each story's code on their branch. They do not push or merge.
+- The project lead may commit only the `.equipe/` files (message `team: ...`), never code.
+- DevOps merges, decides on the release (criteria in their role), tags, pushes and deploys.
+- Private remote repository. Never `push --force` or rewriting the main branch.
+
+## Retrospective
+At the end of an increment, the project lead takes stock in `retro.md`: what worked, what got stuck (KO loops, blockers, cut-offs due to the token limit), and actions. The sponsor's token limit (per 5-hour window) is the cost constraint: if it is often reached, the retro proposes how to use less (fewer parallel teams, smaller stories, fewer reviews...). Actions that only concern this project go into `conventions-projet.md`; those valid for every project are proposed to the sponsor for the common template.
+
+## Decisions
+A reversible decision taken without the sponsor is recorded in `journal.md` (date, author, decision, reason).
+Left to the sponsor: exposing anything outside their network (Internet, open port, public repository, store), any spending, any data deletion.
+
+## Writing
+In the language of the settings (see "Language"). Plain hyphen `-`, never long dashes.

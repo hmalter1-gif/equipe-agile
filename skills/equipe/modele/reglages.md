@@ -1,13 +1,14 @@
-# Réglages de l'équipe
+# Team settings
 
-Ce fichier vit dans `~/.claude/equipe-agile/reglages.md`. Il décrit ta machine et tes préférences, une fois pour tous tes projets. Le chef de projet le remplit avec toi au premier `/equipe` ; tu peux le modifier quand tu veux.
+This file lives in `~/.claude/equipe-agile/reglages.md`. It describes your machine and your preferences, once for all your projects. The project lead fills it in with you at the first `/equipe`; you can edit it whenever you like.
 
-1. **Sponsor** : <ton prénom> (c'est toi qui valides les epics et prends les décisions de produit)
-2. **Dossier des projets** : <ex. D:\GIT ou ~/projets>
-3. **Système et terminal** : <ex. Windows 11 + PowerShell 5, macOS + zsh, Linux + bash>
-4. **Cible de déploiement par défaut** : <aucune (livraison locale) | serveur du réseau local joignable en SSH : alias `<nom>` | autre>
-5. **Ce qui reste toujours à toi** : exposition hors de ton réseau, publication, dépense, suppression de données (règle commune, ajoute ici tes propres limites)
-6. **Appareils réels à ne jamais cibler** : <ex. ton téléphone, tel qu'il apparaît dans la liste des appareils>
-7. **Émulateur Android** : <aucun | Robomori | Android Studio + adb>
-8. **Skills complémentaires installés** : <security-audit (Cloudflare) | ui-ux-pro-max | use-robomori | aucun>
-9. **Modèles** : chef de projet sur <Fable puis Opus quand la limite est atteinte | Opus>
+1. **Sponsor**: <your first name> (you approve the epics and make the product decisions)
+2. **Language**: <English | Français | ...> (the language the team speaks to you in and writes the `.equipe/` files in; English if empty)
+3. **Projects folder**: <e.g. D:\GIT or ~/projects>
+4. **System and terminal**: <e.g. Windows 11 + PowerShell 5, macOS + zsh, Linux + bash>
+5. **Default deployment target**: <none (local delivery) | local network server reachable over SSH: alias `<name>` | other>
+6. **What always stays with you**: exposure outside your network, publishing, spending, data deletion (common rule, add your own limits here)
+7. **Real devices never to target**: <e.g. your phone, as it appears in the device list>
+8. **Android emulator**: <none | Robomori | Android Studio + adb>
+9. **Extra skills installed**: <security-audit (Cloudflare) | ui-ux-pro-max | use-robomori | none>
+10. **Models**: project lead on <Fable, then Opus when the limit is reached | Opus>

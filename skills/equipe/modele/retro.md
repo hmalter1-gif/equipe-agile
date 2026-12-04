@@ -1,16 +1,16 @@
-# Rétrospectives
+# Retrospectives
 
-## Coupures
-Une ligne à chaque reprise après une session interrompue (limite de tokens probable) :
-`AAAA-MM-JJ - où on en était - équipes ouvertes à ce moment`
+## Cut-offs
+One line each time work resumes after an interrupted session (token limit likely):
+`YYYY-MM-DD - where we were - teams open at that moment`
 
-## Rétros
-Format par incrément :
+## Retros
+Format per increment:
 
 ```
-## Rétro <incrément> - AAAA-MM-JJ
-Chiffres : US terminées, allers-retours KO, US bloquées, coupures, équipes utilisées
-Ce qui a marché :
-Ce qui a coincé :
-Actions : <action> - pour ce projet | proposée pour le modèle commun - statut
+## Retro <increment> - YYYY-MM-DD
+Figures: stories done, KO round trips, blocked stories, cut-offs, teams used
+What worked:
+What got stuck:
+Actions: <action> - for this project | proposed for the common template - status
 ```

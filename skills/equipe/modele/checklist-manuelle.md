@@ -1,5 +1,5 @@
-# Checklist de test manuel
+# Manual test checklist
 
-Ce que la recette n'a pas pu vérifier seule. Le sponsor coche après avoir testé.
+What QA could not check alone. The sponsor ticks an item after testing it.
 
-Format : `- [ ] US-xxx CAn - étapes précises - résultat attendu`
+Format: `- [ ] US-xxx ACn - precise steps - expected result`
