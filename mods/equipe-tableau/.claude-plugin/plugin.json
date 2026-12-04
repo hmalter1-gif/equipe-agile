@@ -1,10 +1,10 @@
 {
   "name": "equipe-tableau",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": {
     "name": "Hugo Malterre",
     "url": "https://github.com/hmalter1-gif"
   },
-  "description": "Panneau du mode équipe agile : travail en cours de l'équipe et roadmap par version, lus dans .equipe/ sans appeler le modèle, avec un bouton au-dessus de la zone de saisie.",
+  "description": "Panel for the agile team mode: the team's work in progress and the roadmap by version, read from .equipe/ without calling the model, with a button above the input box. Labels in English or French, following the team's Language setting.",
   "types": "./types/index.d.ts"
 }

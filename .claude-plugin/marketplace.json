@@ -3,17 +3,17 @@
   "owner": {
     "name": "Hugo Malterre"
   },
-  "description": "Mode équipe agile pour Claude Code, en français : un chef de projet et des agents spécialisés.",
+  "description": "Agile team mode for Claude Code: a project lead and specialized agents, speaking your language.",
   "plugins": [
     {
       "name": "equipe-agile",
       "source": "./",
-      "description": "Mode équipe agile : chef de projet + agents spécialisés, en français."
+      "description": "Agile team mode: project lead + specialized agents, in English or your own language."
     },
     {
       "name": "equipe-tableau",
       "source": "./mods/equipe-tableau",
-      "description": "Panneau du mode équipe : travail en cours et roadmap par version, sans coût en tokens."
+      "description": "Team mode panel: work in progress and roadmap by version, at no token cost."
     }
   ]
 }
