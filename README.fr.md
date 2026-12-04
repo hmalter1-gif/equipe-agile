@@ -78,7 +78,7 @@ Au premier lancement, le chef de projet te pose une seule question pour remplir 
 
 ## Le panneau « Équipe » (optionnel)
 
-![Le panneau, onglet Roadmap](docs/panel-roadmap.png)
+<img src="docs/panel-in-progress.png" alt="Le panneau, onglet En cours" width="49%"> <img src="docs/panel-roadmap.png" alt="Le panneau, onglet Roadmap" width="49%">
 
 Un deuxième plugin, `equipe-tableau`, affiche l'avancement à côté de la conversation, **sans appeler le modèle** (aucun token) :
 - **En cours** : la version en cours et sa progression, la dérive de périmètre, les agents au travail, les user stories par statut, et ce qui t'attend (questions encore ouvertes, tests à faire toi-même), en langage simple.
