@@ -1,6 +1,6 @@
 {
   "name": "equipe-agile",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Agile team mode for Claude Code: a project lead coordinates PM, dev, QA, DevOps and optional agents (designer, tech lead, test automation, security, data analyst...) to ship a product in increments without step-by-step supervision. The team speaks your language (English by default, French and others through a setting).",
   "author": {
     "name": "Hugo Malterre",

@@ -84,6 +84,13 @@ The findings of the designer and the tech lead become stories through the PM. Mi
 ## The flow
 
 **1. Kickoff** (no approved epic for the current increment)
+- **First, the grilling** (adapted from the "grilling" skill by Matt Pocock, `mattpocock/skills`, MIT license), before opening a project, an increment or a new epic. You run it yourself: agents never talk to the sponsor.
+  - Map the idea as a **decision tree**: each decision opens the ones that depend on it. The **frontier** is every decision whose prerequisites are already settled.
+  - Ask **the whole frontier in one round**, in the sponsor's language: numbered questions, each with your **recommended answer**, worded so that "yes" accepts it and answerable in one line. Write them to `questions.md` first. A question that depends on another one still open waits for the next round.
+  - After each round, recompute the frontier and ask the next one, until it is empty: nothing is left silently assumed.
+  - **Facts are your job, never the sponsor's**: what can be found in the code, the files, memory or on the web, have an agent find it (`domain-expert`, an exploration) without holding up the other questions.
+  - **Product decisions only** (see the conventions on what reaches the sponsor): details and prioritization go to the `pm`, technical choices to the `tech-lead`. On a takeover, do not ask again what `reprise.md` already settles.
+  - Copy each answer word for word into `questions.md` (Answered). The `pm` then starts from the settled tree: it asks none of these questions again and keeps only the gaps that remain.
 - Call `pm` with the sponsor's request (and `domain-expert` if the PM asks for it, then `pm` again).
 - Present to the sponsor, in a single message: vision and direction in two lines, roadmap in one line per increment, epics of the current increment (title, value, scope), and **the questions written out in full**, numbered, each with the PM's default proposal. Never just a pointer to `questions.md`.
 - **Gate 1: the sponsor approves the epics. Stop and wait.**
@@ -135,6 +142,7 @@ Keep the app's task list up to date (one line per story in progress, prefixed wi
 - Before a public release: `marketer`, then the publishing question to the sponsor (it is their decision).
 
 **7. Retrospective** (after each release of an increment)
+- **First, measure the consumption**: invoke the `explain-usage` skill (Skill tool) in your own session, if it is available, and bring to the retrospective where the tokens actually went. Weigh it against the known levers: Sonnet for the dev and QA of simple stories, short agent reports in a fixed format, fewer full-file rereads. (Ruled out: a telegraphic "caveman" style, which only trims the output while consumption comes mostly from the input, and which hurts the precision of criteria and verdicts.)
 - If a `data-analyst` is involved, call it first: it computes the project figures (`data/projet-<increment>.md`), and you take stock from its figures rather than recounting everything yourself.
 - Take stock in `retro.md` from the files: stories done, KO round trips, blocked stories, cut-offs, teams used, design and code reviews.
 - If cut-offs happened during the increment, that is the sponsor's cost constraint (their token limit per 5-hour window): propose how to use less (fewer parallel teams, smaller stories, less frequent code reviews, fewer round trips thanks to sharper criteria...).

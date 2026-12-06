@@ -61,6 +61,9 @@ const EN = {
   majLe: (t: string) => `updated ${t}`,
   usTerminees: (n: number, total: number) => `${n} of ${total} stories done`,
   usRestantes: (n: number, total: number) => `${n} of ${total} stories left`,
+  fonctionnalites: (n: number, total: number) => `${n} of ${total} features done`,
+  usDeLaVersion: 'User stories of this version',
+  usRestantesCourt: (n: number, total: number) => `${n} left of ${total}`,
   aVenir: 'Upcoming',
   livrees: 'Shipped',
   tags: 'Tagged versions: ',
@@ -108,6 +111,9 @@ const FR: typeof EN = {
   majLe: (t: string) => `mis à jour ${t}`,
   usTerminees: (n: number, total: number) => `${n} US terminées sur ${total}`,
   usRestantes: (n: number, total: number) => `${n} US restantes sur ${total}`,
+  fonctionnalites: (n: number, total: number) => `${n} fonctionnalités faites sur ${total}`,
+  usDeLaVersion: 'User stories de la version',
+  usRestantesCourt: (n: number, total: number) => `${n} restantes sur ${total}`,
   aVenir: 'À venir',
   livrees: 'Livrées',
   tags: 'Versions taguées : ',
@@ -825,8 +831,11 @@ export const register: Register = on => {
         <Box flexDirection="column" gap={1}>
           {titreSection(T.incrementEnCours)}
           <Text weight="semibold">{(() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); return v ? `${v.nom}${v.titre ? ` - ${v.titre}` : ''}` : (s.incrementEnCours !== '' ? s.incrementEnCours : T.inconnu) })()}</Text>
-          {usIncr.length > 0 && <Progress label={T.usRestantes(usIncr.length - finies, usIncr.length)} value={finies} max={usIncr.length} />}
-          {usIncr.length === 0 && (() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); const f = v?.fonctionnalites ?? []; const faites = f.filter(x => x.etat === 'livree').length; return f.length > 0 ? <Progress label={`${faites}/${f.length}`} value={faites} max={f.length} /> : null })()}
+          {/* même unité que la Roadmap : les fonctionnalités de la version, lues dans tableau.json */}
+          {(() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); const fct = v?.fonctionnalites ?? []; const faitesF = fct.filter(x => x.etat === 'livree').length; return fct.length > 0
+            ? <Progress label={T.fonctionnalites(faitesF, fct.length)} value={faitesF} max={fct.length} />
+            : (usIncr.length > 0 ? <Progress label={T.usRestantes(usIncr.length - finies, usIncr.length)} value={finies} max={usIncr.length} /> : null) })()}
+          {usIncr.length > 0 && ligne('usv', T.usDeLaVersion, T.usRestantesCourt(usIncr.length - finies, usIncr.length))}
           {usIncr.length > 0 && ligne('must', T.mustRestantes, String(mustRestantes))}
           {derive !== null && usIncr.length > 0 && ligne('perim', T.perimetre, `${depart} → ${usIncr.length}  ${derive >= 0 ? '+' : ''}${derive} %`, undefined, derive > 50 ? 'warning' : undefined)}
         </Box>
