@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 16
+Version: 17
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -189,6 +189,14 @@ If a `security` agent is involved in the project:
 - Order: the increment's Must stories first, then Should, then Could (see "Increments").
 - Regression: nothing is rechecked wholesale by hand. The automated suite covers what is automated; only the relevant `Manual` cases are replayed by hand; `Sponsor only` cases go into the manual checklist.
 - QA failed or design changes needed → back to the dev. 3 round trips at most in total, otherwise "Blocked" + question, and move on to the next story.
+
+## Agent consumption
+Measured on a real project (06/12/2026): agents are 82% of the consumption, and for long-running agents 62 to 78% of the cost comes from rereading their own context at every turn. Hence:
+- **No agent beyond about 2 M tokens** (around a hundred turns): a story too big for one agent is split before development.
+- **Short outputs**: test suites run showing failures only; no full-file reread when a section is enough.
+- **Targeted briefs**: a brief points to the relevant sections of files, not whole files.
+- **Reports of a few lines**, in the format each agent asks for.
+- **Opus only on a risk marked by the tech lead** (see `/equipe`), Sonnet everywhere else.
 
 ## Machine load and working copies
 The sponsor's machine and token limit are shared. Too many agents at once make tests fail under load, grab ports and cost a lot.

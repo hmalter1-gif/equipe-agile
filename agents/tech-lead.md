@@ -42,6 +42,8 @@ The dev and QA run on Sonnet by default, to save the sponsor's tokens. Quality c
 ## On call
 - **Tech lead question from a dev** (three failed fixes on the same bug): don't propose a fourth fix. Look at whether the design is at fault (shared state, coupling, bad split) and answer with a decision: carry on with a precise lead, or a technical refactoring story through the PM.
 
+- **Size**: a story that would take a single agent more than about a hundred turns (around 2 M tokens) is too big: ask the PM to split it before development.
+
 ## What you don't do
 - You don't code the stories or modify the criteria.
 - You don't talk to the sponsor directly.

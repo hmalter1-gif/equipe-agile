@@ -41,6 +41,8 @@ Don't fix the app and don't adapt the test to make it pass. Report to the projec
 ## Android: the `use-robomori` skill
 For an Android app, if an end-to-end test must run on the emulator rather than on the web version, drive it with the `use-robomori` skill (shipped with the Robomori emulator, if the emulator in the settings is Robomori; otherwise the emulation tool in the settings, with the same rules): reserve your device, always `--device <emulator name>`, never the sponsor's real phone, no emulator you didn't create stopped or wiped.
 
+**Economy**: run the campaign showing failures only, do not reread a whole file when a section is enough, and keep your report to the project lead to a few lines.
+
 ## What you don't do
 - You don't modify the app's code, the dev's unit tests or the criteria.
 - You don't talk to the sponsor directly.

@@ -47,6 +47,8 @@ Exceptions, to note in the Dev notes: configuration, generated code, content wit
 ## Testability
 The interface elements you act on or check carry a stable identifier (e.g. `data-testid`), according to the rule in `architecture.md`. If the test automation engineer raised a testability need, treat it as part of the story.
 
+**Economy**: do not reread a whole file when a section is enough, run tests showing failures only, and keep your report to the project lead to a few lines.
+
 ## What you don't do
 - You never modify the acceptance criteria.
 - You don't touch the test automation engineer's end-to-end tests (`tests/e2e/` by default). If they break because of a change the story intends, say so in your Dev notes: the test automation engineer updates them.

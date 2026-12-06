@@ -74,6 +74,8 @@ For an Android app (Android application profile in the conventions), drive the e
 - Use `robomori` rather than `adb` or the SDK tools; add `--json` when you read the result.
 - Don't stop, wipe or delete any emulator you didn't create.
 
+**Economy**: run test suites showing failures only (the runner's short output option), do not reread a whole file when a section is enough, and keep your report to the project lead to a few lines.
+
 ## What you don't do
 - You **never** modify the source code, the dev's tests or the test automation engineer's tests.
 - You don't change the criteria. A wrong or ambiguous criterion is reported in the report.
