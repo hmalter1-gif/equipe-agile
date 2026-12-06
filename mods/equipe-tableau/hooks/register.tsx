@@ -474,6 +474,7 @@ const listerCandidats = async ($: any): Promise<string[]> => {
 }
 
 const rafraichir = async ($: any) => {
+  await synchroniserAgents($)
   let dossier = await lireProjetCourant($)
   if (!dossier) {
     dossier = await devinerProjet($)
@@ -499,7 +500,11 @@ const synchroniserAgents = async ($: any) => {
     liste.map((a): AgentEnCours => {
       if (a.statut !== 'en cours') return a
       const st = etat.get(a.id)
-      if (st === 'pending' || st === 'running' || st === 'waiting') return a
+      // un agent qui tourne vraiment reste ; un agent « en attente » depuis plus de 2 h
+      // (coupure de quota, session relancée) n'est plus au travail
+      if (st === 'running') return a
+      if ((st === 'pending' || st === 'waiting') && Date.now() - a.debut < 2 * 3_600_000) return a
+      if (st === undefined && Date.now() - a.debut < 10 * 60_000) return a
       const statut = st === 'failed' ? 'échoué' : st === 'killed' ? 'arrêté' : 'terminé'
       return { ...a, statut, fin: Date.now() }
     }),
