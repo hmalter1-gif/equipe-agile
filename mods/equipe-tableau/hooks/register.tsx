@@ -923,8 +923,10 @@ export const register: Register = on => {
               {(s.tableau?.feedback ?? []).map(x => <Text size="footnote" dimColor>{x.texte}{x.devenu ? `  →  ${x.devenu}` : ''}</Text>)}
             </Box>
           )}
+          <Box width="100%" flexDirection="column">
           <Input
             key={`fb-saisie-${saisieFb}`}
+            rows={3}
             placeholder={T.fbAjouter}
             onSubmit={async (valeur: string) => {
               const texte = valeur.trim()
@@ -936,6 +938,7 @@ export const register: Register = on => {
               await rafraichir($)
             }}
           />
+          </Box>
           <Markdown text={`[${T.fbOuvrir}](file:///${s.feedbackChemin.replace(/\\/g, '/')})`} />
         </Box>
 
