@@ -60,6 +60,7 @@ const EN = {
   legende: '✓ done · ⚙ in development · ○ to do',
   majLe: (t: string) => `updated ${t}`,
   usTerminees: (n: number, total: number) => `${n} of ${total} stories done`,
+  usRestantes: (n: number, total: number) => `${n} of ${total} stories left`,
   aVenir: 'Upcoming',
   livrees: 'Shipped',
   tags: 'Tagged versions: ',
@@ -106,6 +107,7 @@ const FR: typeof EN = {
   legende: '✓ fait · ⚙ en développement · ○ à faire',
   majLe: (t: string) => `mis à jour ${t}`,
   usTerminees: (n: number, total: number) => `${n} US terminées sur ${total}`,
+  usRestantes: (n: number, total: number) => `${n} US restantes sur ${total}`,
   aVenir: 'À venir',
   livrees: 'Livrées',
   tags: 'Versions taguées : ',
@@ -800,8 +802,9 @@ export const register: Register = on => {
     const incrEpics = s.epics.filter(ep => s.incrementEnCours !== '' && court(s.incrementEnCours) === court(ep.increment))
     const idsIncr = (s.usParVersion ?? {})[court(s.incrementEnCours)] ?? []
     const usIncr = s.us.filter(u => idsIncr.includes(u.id) || incrEpics.some(ep => ep.id === u.epic || ep.us.includes(u.id)))
-    const finies = usIncr.filter(u => TERMINEE.test(u.statut)).length
-    const mustRestantes = usIncr.filter(u => /Must/i.test(u.priorite) && !TERMINEE.test(u.statut)).length
+    const FAIT = /^(done|terminée|terminee|recette ok|qa passed)\b/i
+    const finies = usIncr.filter(u => FAIT.test(u.statut.trim())).length
+    const mustRestantes = usIncr.filter(u => /Must/i.test(u.priorite) && !FAIT.test(u.statut.trim())).length
     const actifs = liste.filter(a => a.statut === 'en cours')
     const recents = liste.filter(a => a.statut !== 'en cours').slice(-5).reverse()
     const depart = (s.perimetreDepart.match(/\d+/) ?? [''])[0]
@@ -822,7 +825,7 @@ export const register: Register = on => {
         <Box flexDirection="column" gap={1}>
           {titreSection(T.incrementEnCours)}
           <Text weight="semibold">{(() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); return v ? `${v.nom}${v.titre ? ` - ${v.titre}` : ''}` : (s.incrementEnCours !== '' ? s.incrementEnCours : T.inconnu) })()}</Text>
-          {usIncr.length > 0 && <Progress label={T.usTerminees(finies, usIncr.length)} value={finies} max={usIncr.length} />}
+          {usIncr.length > 0 && <Progress label={T.usRestantes(usIncr.length - finies, usIncr.length)} value={finies} max={usIncr.length} />}
           {usIncr.length === 0 && (() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); const f = v?.fonctionnalites ?? []; const faites = f.filter(x => x.etat === 'livree').length; return f.length > 0 ? <Progress label={`${faites}/${f.length}`} value={faites} max={f.length} /> : null })()}
           {usIncr.length > 0 && ligne('must', T.mustRestantes, String(mustRestantes))}
           {derive !== null && usIncr.length > 0 && ligne('perim', T.perimetre, `${depart} → ${usIncr.length}  ${derive >= 0 ? '+' : ''}${derive} %`, undefined, derive > 50 ? 'warning' : undefined)}
