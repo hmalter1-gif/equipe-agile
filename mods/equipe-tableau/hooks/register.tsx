@@ -80,6 +80,7 @@ const EN = {
   aucune: 'None',
   pourToi: 'For you',
   fbEnAttente: 'Pending feedback',
+  fbTitre: 'User feedback for upcoming versions',
   fbAjouter: 'Add feedback…',
   fbOuvrir: 'Open the file',
   fbDernierTri: 'Last triage',
@@ -134,6 +135,7 @@ const FR: typeof EN = {
   aucune: 'Aucune',
   pourToi: 'Pour toi',
   fbEnAttente: 'Feedbacks en attente',
+  fbTitre: 'Feedback utilisateurs pour prochaines versions',
   fbAjouter: 'Ajouter un retour…',
   fbOuvrir: 'Ouvrir le fichier',
   fbDernierTri: 'Dernier tri',
@@ -951,7 +953,7 @@ export const register: Register = on => {
               <Text size="footnote" dimColor>{T.devine}</Text>
             </Box>
           )}
-          {ligne('fba', 'App feedback', '', '§fba')}
+          {ligne('fba', T.fbTitre, '', '§fba')}
           {ouvert === '§fba' && (
             <Box flexDirection="column" paddingLeft={3} gap={1}>
               <Box width="100%" flexDirection="column">
