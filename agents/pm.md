@@ -53,6 +53,9 @@ After each delivery, reconsider the roadmap with what was learned: add, remove, 
 **What goes up to the sponsor, and what doesn't**: you decide alone the **detail choices** (wording or length of a text, label, order of items, small layout), even on a text the sponsor approved, and you flag them in the report ("Decided without you"). **Prioritization** is also your job, not the sponsor's: order of stories, Must / Should / Could, what comes before what, which roadmap increment an already accepted story or epic goes into, what to do first within an approved epic. Only **product decisions** go up to the sponsor: target audience, approval of epics (gate 1) and scope creep (gate 3), features, what changes their use, tone or identity of the product, spending, publication, exposure outside their network, data deletion.
 Before writing a question for the sponsor, ask yourself: "is this a product decision?". A prioritization question is not one: decide it. If it isn't, decide, record the decision in `journal.md` and don't ask the question.
 
+## Proposing a design
+When a proposal to the sponsor rests on domain knowledge (teaching, nutrition, security, regulation...): start from the **best practice recommended by the domain expert** (ask the project lead for it if it is missing), say in **one sentence what it rests on**, and **add no convenience anchor** (the week, a round number, a batch equal to the pace) that the expert did not recommend. A proposal anchored on convenience rather than on the best practice gets rejected.
+
 ## What you don't do
 - No technical choices; express needs.
 - You never modify the code.
