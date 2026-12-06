@@ -79,7 +79,7 @@ const EN = {
   usEnMouvement: 'User stories in motion',
   aucune: 'None',
   pourToi: 'For you',
-  fbEnAttente: 'Waiting',
+  fbEnAttente: 'Pending feedback',
   fbAjouter: 'Add feedback…',
   fbOuvrir: 'Open the file',
   fbDernierTri: 'Last triage',
@@ -133,7 +133,7 @@ const FR: typeof EN = {
   usEnMouvement: 'User stories en mouvement',
   aucune: 'Aucune',
   pourToi: 'Pour toi',
-  fbEnAttente: 'En attente',
+  fbEnAttente: 'Feedbacks en attente',
   fbAjouter: 'Ajouter un retour…',
   fbOuvrir: 'Ouvrir le fichier',
   fbDernierTri: 'Dernier tri',
@@ -247,20 +247,20 @@ const normaliserTableau = (brut: unknown): Tableau | null => {
 }
 
 // App feedback : un retour par paragraphe, hors titre et phrase d'introduction du modèle
-const compterFeedback = async ($: any, chemin: string): Promise<number> => {
+const listerFeedback = async ($: any, chemin: string): Promise<string[]> => {
   let texte = ''
-  try { texte = await $.fs.read(chemin) } catch { return 0 }
+  try { texte = await $.fs.read(chemin) } catch { return [] }
   return texte
     .split(/\r?\n\s*\r?\n/)
     .map(b => b.trim())
-    .filter(b => b !== '' && !b.startsWith('#') && !/^(Écris ici|Write here)\b/.test(b)).length
+    .filter(b => b !== '' && !b.startsWith('#') && !/^(Écris ici|Write here)\b/.test(b))
 }
 
 const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   const eq = joindre(dossier, '.equipe')
   const nom = dossier.split(/[\\/]/).filter(Boolean).pop() ?? dossier
   const vide: Snapshot = {
-    projet: nom, lu: Date.now(), incrementEnCours: '', perimetreDepart: '', us: [], epics: [], usParVersion: {}, tableau: null, feedbackChemin: '', feedbackEnAttente: 0,
+    projet: nom, lu: Date.now(), incrementEnCours: '', perimetreDepart: '', us: [], epics: [], usParVersion: {}, tableau: null, feedbackChemin: '', feedbackEnAttente: [],
     questions: [], checklist: [], journal: [], abouti: '', versions: [], tags: [], erreur: null,
   }
   if (!(await $.fs.exists(eq))) return { ...vide, erreur: (await textes($)).pasDeDossier(dossier) }
@@ -426,7 +426,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
 
   return {
     ...vide, incrementEnCours, perimetreDepart, us, epics,
-    questions: listeQuestions, checklist: listeChecklist, journal: derniers, abouti, versions, tags, usParVersion, tableau, feedbackChemin: joindre(eq, 'app-feedback.md'), feedbackEnAttente: await compterFeedback($, joindre(eq, 'app-feedback.md')),
+    questions: listeQuestions, checklist: listeChecklist, journal: derniers, abouti, versions, tags, usParVersion, tableau, feedbackChemin: joindre(eq, 'app-feedback.md'), feedbackEnAttente: await listerFeedback($, joindre(eq, 'app-feedback.md')),
   }
 }
 
@@ -915,38 +915,6 @@ export const register: Register = on => {
         {filet}
 
         <Box flexDirection="column" gap={1}>
-          {titreSection('App feedback')}
-          {ligne('fb', T.fbEnAttente, String(s.feedbackEnAttente), '§fb')}
-          {ouvert === '§fb' && (
-            <Box flexDirection="column" gap={1}>
-            <Box width="100%" flexDirection="column">
-            <Input
-              key={`fb-saisie-${saisieFb}`}
-              rows={3}
-              placeholder={T.fbAjouter}
-              onSubmit={async (valeur: string) => {
-                const texte = valeur.trim()
-                if (texte === '' || s.feedbackChemin === '') return
-                let actuel = ''
-                try { actuel = await $.fs.read(s.feedbackChemin) } catch { actuel = '# App feedback\n' }
-                await $.fs.write(s.feedbackChemin, `${actuel.replace(/\s*$/, '')}\n\n${texte}\n`)
-                await $.state.set(R_SAISIE_FB, saisieFb + 1)
-                await rafraichir($)
-              }}
-            />
-            </Box>
-            <Markdown text={`[${T.fbOuvrir}](file:///${s.feedbackChemin.replace(/\\/g, '/')})`} />
-              {(s.tableau?.feedback ?? []).length > 0 && (
-                <Box flexDirection="column" paddingLeft={3} gap={0}>
-                  <Text size="footnote" weight="medium">{T.fbDernierTri}</Text>
-                  {(s.tableau?.feedback ?? []).map(x => <Text size="footnote" dimColor>{x.texte}{x.devenu ? `  →  ${x.devenu}` : ''}</Text>)}
-                </Box>
-              )}
-            </Box>
-          )}
-        </Box>
-
-        <Box flexDirection="column" gap={1}>
           {titreSection(T.pourToi)}
           {s.tableau ? (
             <Box flexDirection="column" gap={1}>
@@ -981,6 +949,40 @@ export const register: Register = on => {
               {ligne('t', T.tests, String(s.checklist.length), s.checklist.length > 0 ? '§t' : undefined)}
               {ouvert === '§t' && detail(s.checklist.slice(0, 12))}
               <Text size="footnote" dimColor>{T.devine}</Text>
+            </Box>
+          )}
+          {ligne('fba', 'App feedback', '', '§fba')}
+          {ouvert === '§fba' && (
+            <Box flexDirection="column" paddingLeft={3} gap={1}>
+              <Box width="100%" flexDirection="column">
+                <Input
+                  key={`fb-saisie-${saisieFb}`}
+                  rows={3}
+                  placeholder={T.fbAjouter}
+                  onSubmit={async (valeur: string) => {
+                    const texte = valeur.trim()
+                    if (texte === '' || s.feedbackChemin === '') return
+                    let actuel = ''
+                    try { actuel = await $.fs.read(s.feedbackChemin) } catch { actuel = '# App feedback\n' }
+                    await $.fs.write(s.feedbackChemin, `${actuel.replace(/\s*$/, '')}\n\n${texte}\n`)
+                    await $.state.set(R_SAISIE_FB, saisieFb + 1)
+                    await rafraichir($)
+                  }}
+                />
+              </Box>
+              <Markdown text={`[${T.fbOuvrir}](file:///${s.feedbackChemin.replace(/\\/g, '/')})`} />
+            </Box>
+          )}
+          {ligne('fbw', T.fbEnAttente, String(s.feedbackEnAttente.length), s.feedbackEnAttente.length > 0 || (s.tableau?.feedback ?? []).length > 0 ? '§fbw' : undefined)}
+          {ouvert === '§fbw' && (
+            <Box flexDirection="column" paddingLeft={3} gap={1}>
+              {s.feedbackEnAttente.map(x => <Text size="footnote">{x}</Text>)}
+              {(s.tableau?.feedback ?? []).length > 0 && (
+                <Box flexDirection="column" gap={0}>
+                  <Text size="footnote" weight="medium">{T.fbDernierTri}</Text>
+                  {(s.tableau?.feedback ?? []).map(x => <Text size="footnote" dimColor>{x.texte}{x.devenu ? `  →  ${x.devenu}` : ''}</Text>)}
+                </Box>
+              )}
             </Box>
           )}
           {ligne('j', T.journal, String(s.journal.length), s.journal.length > 0 ? '§j' : undefined)}

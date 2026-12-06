@@ -57,7 +57,7 @@ export type Snapshot = {
   usParVersion: Record<string, string[]>
   tableau: Tableau | null
   feedbackChemin: string
-  feedbackEnAttente: number
+  feedbackEnAttente: string[]
   erreur: string | null
 }
 
