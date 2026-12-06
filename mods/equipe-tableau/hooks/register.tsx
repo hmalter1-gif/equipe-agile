@@ -916,30 +916,34 @@ export const register: Register = on => {
 
         <Box flexDirection="column" gap={1}>
           {titreSection('App feedback')}
-          {ligne('fb', T.fbEnAttente, String(s.feedbackEnAttente), (s.tableau?.feedback ?? []).length > 0 ? '§fb' : undefined)}
+          {ligne('fb', T.fbEnAttente, String(s.feedbackEnAttente), '§fb')}
           {ouvert === '§fb' && (
-            <Box flexDirection="column" paddingLeft={3} gap={0}>
-              <Text size="footnote" weight="medium">{T.fbDernierTri}</Text>
-              {(s.tableau?.feedback ?? []).map(x => <Text size="footnote" dimColor>{x.texte}{x.devenu ? `  →  ${x.devenu}` : ''}</Text>)}
+            <Box flexDirection="column" gap={1}>
+            <Box width="100%" flexDirection="column">
+            <Input
+              key={`fb-saisie-${saisieFb}`}
+              rows={3}
+              placeholder={T.fbAjouter}
+              onSubmit={async (valeur: string) => {
+                const texte = valeur.trim()
+                if (texte === '' || s.feedbackChemin === '') return
+                let actuel = ''
+                try { actuel = await $.fs.read(s.feedbackChemin) } catch { actuel = '# App feedback\n' }
+                await $.fs.write(s.feedbackChemin, `${actuel.replace(/\s*$/, '')}\n\n${texte}\n`)
+                await $.state.set(R_SAISIE_FB, saisieFb + 1)
+                await rafraichir($)
+              }}
+            />
+            </Box>
+            <Markdown text={`[${T.fbOuvrir}](file:///${s.feedbackChemin.replace(/\\/g, '/')})`} />
+              {(s.tableau?.feedback ?? []).length > 0 && (
+                <Box flexDirection="column" paddingLeft={3} gap={0}>
+                  <Text size="footnote" weight="medium">{T.fbDernierTri}</Text>
+                  {(s.tableau?.feedback ?? []).map(x => <Text size="footnote" dimColor>{x.texte}{x.devenu ? `  →  ${x.devenu}` : ''}</Text>)}
+                </Box>
+              )}
             </Box>
           )}
-          <Box width="100%" flexDirection="column">
-          <Input
-            key={`fb-saisie-${saisieFb}`}
-            rows={3}
-            placeholder={T.fbAjouter}
-            onSubmit={async (valeur: string) => {
-              const texte = valeur.trim()
-              if (texte === '' || s.feedbackChemin === '') return
-              let actuel = ''
-              try { actuel = await $.fs.read(s.feedbackChemin) } catch { actuel = '# App feedback\n' }
-              await $.fs.write(s.feedbackChemin, `${actuel.replace(/\s*$/, '')}\n\n${texte}\n`)
-              await $.state.set(R_SAISIE_FB, saisieFb + 1)
-              await rafraichir($)
-            }}
-          />
-          </Box>
-          <Markdown text={`[${T.fbOuvrir}](file:///${s.feedbackChemin.replace(/\\/g, '/')})`} />
         </Box>
 
         <Box flexDirection="column" gap={1}>
