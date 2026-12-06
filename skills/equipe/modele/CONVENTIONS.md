@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 15
+Version: 16
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -213,6 +213,8 @@ To measure a layout (sizes, line breaks), use headless Playwright or a **visible
 - Private remote repository. Never `push --force` or rewriting the main branch.
 
 ## Retrospective
+**Always a "Consumption" section in the retrospective**: before writing it, the project lead runs `explain-usage` (the `anthropic-skills:explain-usage` skill, or `/explain-usage` typed by the sponsor) and writes down where the tokens actually went (share of messages, agents, file rereads), then one or two quantified levers to consume less. A retrospective without this section is incomplete.
+
 At the end of an increment, the project lead takes stock in `retro.md`: what worked, what got stuck (KO loops, blockers, cut-offs due to the token limit), and actions. The sponsor's token limit (per 5-hour window) is the cost constraint: if it is often reached, the retro proposes how to use less (fewer parallel teams, smaller stories, fewer reviews...). Actions that only concern this project go into `conventions-projet.md`; those valid for every project are proposed to the sponsor for the common template.
 
 ## Decisions
