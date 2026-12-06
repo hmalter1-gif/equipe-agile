@@ -8,14 +8,29 @@
       "status": "in_progress",
       "goal": "One sentence: what the sponsor will be able to do at the end of this version that they cannot do today.",
       "features": [
-        { "title": "A feature, said the way the sponsor will experience it", "state": "todo" }
+        {
+          "title": "A feature, said the way the sponsor will experience it",
+          "state": "todo",
+          "stories": [
+            "US-001",
+            "US-002"
+          ]
+        }
       ]
     }
   ],
   "questions": [
-    { "num": 1, "text": "The question in one or two simple sentences.", "default": "What the team will do without an answer." }
+    {
+      "num": 1,
+      "text": "The question in one or two simple sentences.",
+      "default": "What the team will do without an answer."
+    }
   ],
   "tests": [
-    { "title": "What to check, in a few words", "how": "What to do, in one or two sentences, without jargon.", "when": "now" }
+    {
+      "title": "What to check, in a few words",
+      "how": "What to do, in one or two sentences, without jargon.",
+      "when": "now"
+    }
   ]
 }

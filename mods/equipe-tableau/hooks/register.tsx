@@ -158,6 +158,7 @@ const R_VUE = { plugin: 'equipe-tableau', key: 'vue' } as const
 const R_SNAPSHOT = { plugin: 'equipe-tableau', key: 'snapshot' } as const
 const R_CANDIDATS = { plugin: 'equipe-tableau', key: 'candidats' } as const
 const R_DEPLIE = { plugin: 'equipe-tableau', key: 'deplie' } as const
+const R_DEPLIE_F = { plugin: 'equipe-tableau', key: 'deplieF' } as const
 
 
 const lireProjetCourant = async ($: any): Promise<string | null> => (await $.state.get(R_PROJET)).value ?? null
@@ -222,7 +223,7 @@ const normaliserTableau = (brut: unknown): Tableau | null => {
         objectif: txt(v, 'goal', 'objectif'),
         fonctionnalites: liste(v.features ?? v.fonctionnalites)
           .filter(f => typeof (f.title ?? f.titre) === 'string')
-          .map(f => ({ titre: txt(f, 'title', 'titre') as string, etat: etatFonction(txt(f, 'state', 'etat')) })),
+          .map(f => ({ titre: txt(f, 'title', 'titre') as string, etat: etatFonction(txt(f, 'state', 'etat')), us: ((Array.isArray(f.stories) ? f.stories : Array.isArray(f.us) ? f.us : []) as unknown[]).filter(x => typeof x === 'string') as string[] })),
       })),
     questions: liste(t.questions)
       .filter(q => typeof (q.text ?? q.texte) === 'string')
@@ -703,6 +704,7 @@ export const register: Register = on => {
       const tv = s.tableau.versions
       const iconeV = (st?: string) => (st === 'livree' ? '✓' : st === 'en_cours' ? '●' : '○')
       const iconeF = (et?: string) => (et === 'livree' ? '✓' : et === 'en_dev' ? '⚙' : '○')
+      const deplieF: string | null = (await $.state.get(R_DEPLIE_F)).value ?? null
       const blocVersion = (v: (typeof tv)[number], ouverte: boolean) => {
         const f = v.fonctionnalites ?? []
         const faites = f.filter(x => x.etat === 'livree').length
@@ -712,7 +714,30 @@ export const register: Register = on => {
             {ouverte && (
               <Box flexDirection="column" paddingLeft={3} gap={0}>
                 {v.objectif && <Text size="footnote" dimColor>{v.objectif}</Text>}
-                {f.map(x => <Text size="footnote">{iconeF(x.etat)}  {x.titre}</Text>)}
+                {f.map(x => {
+                  const cle = `${v.nom}::${x.titre}`
+                  const ids = x.us ?? []
+                  if (ids.length === 0) return <Text size="footnote">{iconeF(x.etat)}  {x.titre}</Text>
+                  const lesUs = ids.map(id => s.us.find(u => u.id === id) ?? { id, titre: '', statut: '' })
+                  const faitesUs = lesUs.filter(u => /^(done|terminée|terminee|recette ok|qa passed)\b/i.test(u.statut.trim())).length
+                  const ouverteF = deplieF === cle
+                  return (
+                    <Box flexDirection="column" gap={0}>
+                      <Button key={`f:${cle}`} plain onPress={() => $.state.set(R_DEPLIE_F, ouverteF ? null : cle)}>
+                        <Text size="footnote">{iconeF(x.etat)}  {x.titre}</Text> <Text size="footnote" dimColor>{faitesUs}/{ids.length} US {ouverteF ? '▾' : '›'}</Text>
+                      </Button>
+                      {ouverteF && (
+                        <Box flexDirection="column" paddingLeft={4} gap={0}>
+                          {lesUs.map(u => {
+                            const st = u.statut.trim()
+                            const ic = /^(done|terminée|terminee|recette ok|qa passed)\b/i.test(st) ? '✓' : /^(en dev|in dev|à recetter|ready for qa|recette ko|qa failed)/i.test(st) ? '⚙' : '○'
+                            return <Text size="footnote" dimColor>{ic}  {u.id}{u.titre ? ` · ${u.titre}` : ''}</Text>
+                          })}
+                        </Box>
+                      )}
+                    </Box>
+                  )
+                })}
               </Box>
             )}
           </Box>

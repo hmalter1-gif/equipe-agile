@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 14
+Version: 15
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -100,7 +100,7 @@ The project's profile is written at the top of `conventions-projet.md` (`Profile
 
 ## The sponsor's board (`tableau.json`)
 The sponsor follows the project in a panel next to the conversation. This panel reads **a single file, `.equipe/tableau.json`**, which the project lead keeps up to date: it is the sponsor's view, not the team's memory (which stays in the other files). Format: see the template's `tableau.json`.
-- **`versions`**: every version of the roadmap, in order. For each: a short `name` ("V3"), `title`, `status` (`shipped` | `in_progress` | `upcoming`), `goal` in one sentence, and `features` (3 to 8, said the way the sponsor will experience them, not as story numbers), each with a `state` (`shipped` | `in_dev` | `todo`).
+- **`versions`**: every version of the roadmap, in order. For each: a short `name` ("V3"), `title`, `status` (`shipped` | `in_progress` | `upcoming`), `goal` in one sentence, and `features` (3 to 8, said the way the sponsor will experience them, not as story numbers), each with a `state` (`shipped` | `in_dev` | `todo`). Each feature also lists **its user stories** (`stories`: `["US-021", "US-022"]`), so the sponsor can see, under each feature, the stories it is made of.
 - **`questions`**: **only those still waiting for an answer from the sponsor**. A question that is answered, withdrawn or no longer relevant **leaves the file at once**. Short, clear `text`, with what the team will do without an answer (`default`).
 - **`tests`**: **only what the sponsor must check themselves, for the current version, and still relevant**. No story number or criterion: `title` in a few words, `how` in one or two sentences they can follow without knowing anything about the project, `when` (`now`, or "after … is shipped"). A test done or no longer useful leaves the file. What belongs to QA or DevOps never appears there.
 - No truncation: every text is short enough to be read in full.
