@@ -79,6 +79,10 @@ const EN = {
   usEnMouvement: 'User stories in motion',
   aucune: 'None',
   pourToi: 'For you',
+  fbEnAttente: 'Waiting',
+  fbAjouter: 'Add feedback…',
+  fbOuvrir: 'Open the file',
+  fbDernierTri: 'Last triage',
   questionsAttente: 'Questions waiting for your answer',
   sansReponse: 'Without an answer: ',
   tests: 'Tests to do yourself',
@@ -129,6 +133,10 @@ const FR: typeof EN = {
   usEnMouvement: 'User stories en mouvement',
   aucune: 'Aucune',
   pourToi: 'Pour toi',
+  fbEnAttente: 'En attente',
+  fbAjouter: 'Ajouter un retour…',
+  fbOuvrir: 'Ouvrir le fichier',
+  fbDernierTri: 'Dernier tri',
   questionsAttente: 'Questions qui attendent ta réponse',
   sansReponse: 'Sans réponse : ',
   tests: 'Tests à faire toi-même',
@@ -159,6 +167,7 @@ const R_SNAPSHOT = { plugin: 'equipe-tableau', key: 'snapshot' } as const
 const R_CANDIDATS = { plugin: 'equipe-tableau', key: 'candidats' } as const
 const R_DEPLIE = { plugin: 'equipe-tableau', key: 'deplie' } as const
 const R_DEPLIE_F = { plugin: 'equipe-tableau', key: 'deplieF' } as const
+const R_SAISIE_FB = { plugin: 'equipe-tableau', key: 'saisieFb' } as const
 
 
 const lireProjetCourant = async ($: any): Promise<string | null> => (await $.state.get(R_PROJET)).value ?? null
@@ -231,14 +240,27 @@ const normaliserTableau = (brut: unknown): Tableau | null => {
     tests: liste(t.tests)
       .filter(x => typeof (x.title ?? x.titre) === 'string')
       .map(x => ({ titre: txt(x, 'title', 'titre') as string, comment: txt(x, 'how', 'comment'), quand: quandTest(txt(x, 'when', 'quand')) })),
+    feedback: liste(t.feedback)
+      .filter(x => typeof (x.text ?? x.texte) === 'string')
+      .map(x => ({ texte: txt(x, 'text', 'texte') as string, devenu: txt(x, 'outcome', 'devenu') })),
   }
+}
+
+// App feedback : un retour par paragraphe, hors titre et phrase d'introduction du modèle
+const compterFeedback = async ($: any, chemin: string): Promise<number> => {
+  let texte = ''
+  try { texte = await $.fs.read(chemin) } catch { return 0 }
+  return texte
+    .split(/\r?\n\s*\r?\n/)
+    .map(b => b.trim())
+    .filter(b => b !== '' && !b.startsWith('#') && !/^(Écris ici|Write here)\b/.test(b)).length
 }
 
 const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   const eq = joindre(dossier, '.equipe')
   const nom = dossier.split(/[\\/]/).filter(Boolean).pop() ?? dossier
   const vide: Snapshot = {
-    projet: nom, lu: Date.now(), incrementEnCours: '', perimetreDepart: '', us: [], epics: [], usParVersion: {}, tableau: null,
+    projet: nom, lu: Date.now(), incrementEnCours: '', perimetreDepart: '', us: [], epics: [], usParVersion: {}, tableau: null, feedbackChemin: '', feedbackEnAttente: 0,
     questions: [], checklist: [], journal: [], abouti: '', versions: [], tags: [], erreur: null,
   }
   if (!(await $.fs.exists(eq))) return { ...vide, erreur: (await textes($)).pasDeDossier(dossier) }
@@ -404,7 +426,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
 
   return {
     ...vide, incrementEnCours, perimetreDepart, us, epics,
-    questions: listeQuestions, checklist: listeChecklist, journal: derniers, abouti, versions, tags, usParVersion, tableau,
+    questions: listeQuestions, checklist: listeChecklist, journal: derniers, abouti, versions, tags, usParVersion, tableau, feedbackChemin: joindre(eq, 'app-feedback.md'), feedbackEnAttente: await compterFeedback($, joindre(eq, 'app-feedback.md')),
   }
 }
 
@@ -636,7 +658,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Progress } = $.ui.resolve(e)
+    const { Box, Text, Button, Progress, Input, Markdown } = $.ui.resolve(e)
     const T = await textes($)
     const ago = (ms: number) => depuis(ms, T.jours)
     const s = await lireSnapshot($)
@@ -841,6 +863,7 @@ export const register: Register = on => {
     const FAIT = /^(done|terminée|terminee|recette ok|qa passed)\b/i
     const finies = usIncr.filter(u => FAIT.test(u.statut.trim())).length
     const mustRestantes = usIncr.filter(u => /Must/i.test(u.priorite) && !FAIT.test(u.statut.trim())).length
+    const saisieFb: number = (await $.state.get(R_SAISIE_FB)).value ?? 0
     const actifs = liste.filter(a => a.statut === 'en cours')
     const recents = liste.filter(a => a.statut !== 'en cours').slice(-5).reverse()
     const depart = (s.perimetreDepart.match(/\d+/) ?? [''])[0]
@@ -890,6 +913,31 @@ export const register: Register = on => {
           ))}
         </Box>
         {filet}
+
+        <Box flexDirection="column" gap={1}>
+          {titreSection('App feedback')}
+          {ligne('fb', T.fbEnAttente, String(s.feedbackEnAttente), (s.tableau?.feedback ?? []).length > 0 ? '§fb' : undefined)}
+          {ouvert === '§fb' && (
+            <Box flexDirection="column" paddingLeft={3} gap={0}>
+              <Text size="footnote" weight="medium">{T.fbDernierTri}</Text>
+              {(s.tableau?.feedback ?? []).map(x => <Text size="footnote" dimColor>{x.texte}{x.devenu ? `  →  ${x.devenu}` : ''}</Text>)}
+            </Box>
+          )}
+          <Input
+            key={`fb-saisie-${saisieFb}`}
+            placeholder={T.fbAjouter}
+            onSubmit={async (valeur: string) => {
+              const texte = valeur.trim()
+              if (texte === '' || s.feedbackChemin === '') return
+              let actuel = ''
+              try { actuel = await $.fs.read(s.feedbackChemin) } catch { actuel = '# App feedback\n' }
+              await $.fs.write(s.feedbackChemin, `${actuel.replace(/\s*$/, '')}\n\n${texte}\n`)
+              await $.state.set(R_SAISIE_FB, saisieFb + 1)
+              await rafraichir($)
+            }}
+          />
+          <Markdown text={`[${T.fbOuvrir}](file:///${s.feedbackChemin.replace(/\\/g, '/')})`} />
+        </Box>
 
         <Box flexDirection="column" gap={1}>
           {titreSection(T.pourToi)}

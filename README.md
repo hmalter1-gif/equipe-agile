@@ -86,7 +86,9 @@ A second plugin, `equipe-tableau`, shows progress next to the conversation, **wi
 - **In progress**: the current version and its progress, scope creep, the agents at work, the user stories by status, and what is waiting for you (questions still open, tests to do yourself), in plain language.
 - **Roadmap**: the shipped, current and upcoming versions, each with its features (✓ done, ⚙ in development, ○ to do).
 
-It reads `.equipe/tableau.json`, which the project lead keeps up to date. Its labels follow the `Language` setting (English and French). What it reads, and only locally: the project's `.equipe/` files, the git tags, your settings file and the history of the current conversation (to find the thread's project). **It writes no file and sends nothing anywhere.** Open it with the "▣ Team panel" button above the input box, or with `/roadmap`.
+It reads `.equipe/tableau.json`, which the project lead keeps up to date. Its labels follow the `Language` setting (English and French). What it reads, and only locally: the project's `.equipe/` files, the git tags, your settings file and the history of the current conversation (to find the thread's project). **It sends nothing anywhere, and writes to a single file: `.equipe/app-feedback.md`, when you add feedback from the panel.**
+
+**App feedback**: while the team builds the next version, note what you notice in the versions already shipped, from the panel or in `.equipe/app-feedback.md`. The team never reads this inbox during development; it picks it up when the current version ships, archives it and turns each item into a story, a question or a reasoned no. Open it with the "▣ Team panel" button above the input box, or with `/roadmap`.
 
 ```
 /plugin install equipe-tableau@equipe-agile-marketplace

@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 17
+Version: 18
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -107,6 +107,13 @@ The sponsor follows the project in a panel next to the conversation. This panel 
 - **No security flaw described** in `tableau.json` or in `questions.md`: a flaw is mentioned in one neutral sentence ("a security point is waiting for your decision") and its details stay in `.equipe/securite/`.
 - **`updated`**: the real date and time of the update, read with a command (`date`, `Get-Date`), never guessed.
 - A project started before v14 may use the French keys and values (`maj`, `nom`, `fonctionnalites`, `livree`...): the panel reads both; keep the form already in the file.
+
+## App feedback
+What the sponsor notices while using versions already shipped (a defect, an annoyance, an idea), while the team builds the next one.
+- **The inbox**: `.equipe/app-feedback.md`. The sponsor writes freely in it, one item per paragraph, directly or from the panel.
+- **During development, the team never reads it**: neither the agents nor the project lead open this file, so the current version stays on course. For anything urgent, the sponsor says it directly in the thread.
+- **At the right moment**: when the current version ships, before scoping the next one. The project lead moves the whole content to `.equipe/app-feedback/YYYY-MM-DD.md` (archive, nothing is deleted) and empties the inbox, then the `pm` triages each item: a story for a version (which one), a question for the sponsor, or discarded (with the reason).
+- **Follow-up**: the result of the last triage goes into `tableau.json`, key `feedback`: `[{ "text": "...", "outcome": "US-150 (V5)" }]`.
 
 ## Increments
 The product moves forward in versions (MVP → V1 → V2 → ...), described in `vision.md`. Each version is usable on its own. **There is no final version**: work is iterative, the direction guides choices, and the sponsor decides when the project stops.

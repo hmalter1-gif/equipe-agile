@@ -38,6 +38,7 @@ export type Tableau = {
   versions?: { nom: string; titre?: string; statut?: string; objectif?: string; fonctionnalites?: { titre: string; etat?: string; us?: string[] }[] }[]
   questions?: { num?: number | string; texte: string; defaut?: string }[]
   tests?: { titre: string; comment?: string; quand?: string }[]
+  feedback?: { texte: string; devenu?: string }[]
 }
 
 export type Snapshot = {
@@ -55,6 +56,8 @@ export type Snapshot = {
   tags: string[]
   usParVersion: Record<string, string[]>
   tableau: Tableau | null
+  feedbackChemin: string
+  feedbackEnAttente: number
   erreur: string | null
 }
 
@@ -68,6 +71,7 @@ declare module 'claude-code' {
       candidats: string[]
       deplie: string | null
       deplieF: string | null
+      saisieFb: number
     }
   }
 }

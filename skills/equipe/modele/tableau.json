@@ -32,5 +32,11 @@
       "how": "What to do, in one or two sentences, without jargon.",
       "when": "now"
     }
+  ],
+  "feedback": [
+    {
+      "text": "An item picked up at the last triage",
+      "outcome": "US-150 (V5)"
+    }
   ]
 }
