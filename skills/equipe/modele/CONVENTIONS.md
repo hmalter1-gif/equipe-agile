@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 22
+Version: 23
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -73,7 +73,7 @@ The project's profile is written at the top of `conventions-projet.md` (`Profile
 
 *Android application: running QA on an emulator*
 - **Tool**: the Android emulator from the user's settings (`~/.claude/equipe-agile/reglages.md`). Tested with **Robomori** (paid, scriptable from the command line, `use-robomori` skill): read the screen, tap, type, font size, TalkBack, screenshots, logs. An Android Studio emulator driven by `adb` does the job with more effort.
-- **Image**: prefer a stable, proven Android image (Android 15 / API 35 was one in late 2026) over the newest default, which may boot-loop. First boot of a virtual device: several minutes; keep it running from one story to the next rather than restarting it.
+- **Image**: prefer a stable, proven Android image (Android 15 / API 35 was one in late 2026) over the newest default, which may boot-loop. First boot of a virtual device: several minutes; keep it running from one story to the next rather than restarting it. To check an older Android version, the team installs that image through the official SDK manager without asking.
 - **Never a real phone**: the sponsor's real devices (listed in the settings) may show up in the device list. Always target the emulator by name, never "the first device".
 - **QA**: plays on the emulator the items of the phone checklist that lend themselves to it (maximum font size, TalkBack checked through the accessibility labels read on screen, landscape, back gesture, foldable screen open and closed, installing the APK over the previous version). Left to the sponsor: the feel, actually listening to TalkBack, the real device (performance, sensors, real notifications).
 - **Known pitfalls (with Robomori)**: restore the changed settings (font, TalkBack, animations) at the end of the pass; the animations value is a number (`1`), not `on`; a screenshot on a dual-screen foldable may start with a text warning before the image (strip it before reading the PNG).
@@ -258,6 +258,7 @@ The art direction (`design.md`, at the top) starts from the product's world, not
 ## Decisions
 A reversible decision taken without the sponsor is recorded in `journal.md` (date, author, decision, reason).
 Left to the sponsor: exposing anything outside their network (Internet, open port, public repository, store), any spending, any data deletion.
+**Installing a free development tool from its official source** (Android system image, SDK, package, test browser), even a large one, is the team's decision: it installs it, notes it in `journal.md` and does not ask the sponsor. It asks only if the disk is out of space. Third-party data whose licence matters (corpora, fonts, images) is not a tool: the PM decides.
 
 ## Writing
 In the language of the settings (see "Language"). Plain hyphen `-`, never long dashes.
