@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 20
+Version: 21
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -230,7 +230,7 @@ To measure a layout (sizes, line breaks), use headless Playwright or a **visible
 ## Git and releases
 - The dev commits each story's code on their branch. They do not push or merge.
 - The project lead may commit only the `.equipe/` files (message `team: ...`), never code.
-- DevOps merges, decides on the release (criteria in their role), tags, pushes and deploys.
+- DevOps merges, decides on the release (criteria in their role), tags, pushes and deploys. **Tagging and pushing are never a question for the sponsor**: they follow DevOps' decision, even when the version is first installed on the sponsor's device or the sponsor has a checklist to go through (it does not block the release; what they find becomes a story). If a permission guard refuses the push, the project lead tells the sponsor in one line, as a technical step for them to take, not as a decision to make.
 - Private remote repository. Never `push --force` or rewriting the main branch.
 
 ## Retrospective
@@ -261,5 +261,6 @@ Left to the sponsor: exposing anything outside their network (Internet, open por
 
 ## Writing
 In the language of the settings (see "Language"). Plain hyphen `-`, never long dashes.
+- **Talk to the sponsor in the team's usual way** (in French, "tu"), in every message and file meant for them, whatever form of address the product uses: the form of address and the "I" set by `voix.md` apply only to the product's texts.
 - **Texts for the sponsor** (`tableau.json`, version plans, questions, messages) follow the same rules as "Interface texts": say the fact, not an effect; no advertising vocabulary; no closing line that sells ("so you come back every day without getting bored").
 - **The `Current increment` line of `backlog.md`** states the present situation in one sentence (scoped, approved, in development with what is left, shipped). It is **rewritten** at each change, never extended: the history is in `journal.md`.

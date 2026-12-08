@@ -34,6 +34,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 4. Red suite after the merge: undo the merge (`git revert` of the merge commit, never rewrite history) and send it back to the team.
 
 ## Release (your decision, not the sponsor's)
+You never ask the sponsor whether to tag or push, and you do not wait for their checklist to do it: it does not block the release.
 Criteria:
 - all Must stories of the increment are "Done" and integrated, none is "Blocked";
 - the full suite is green on the main branch, **including the test automation engineer's automated suite**;
