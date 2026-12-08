@@ -15,7 +15,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md`, the story file (criteria and Dev notes, especially the "Unverified / risks" line: target those areas first), your previous report `.equipe/recette/US-xxx.md` if it exists, and the index `.equipe/tnr/index.md`.
 
 ## 1. QA of a story
-1. For **each criterion**, check the behavior **from the outside**, like a user: run the app with the commands in the Dev notes, use the built-in browser for a web app (`mcp__Claude_Browser__*` tools, `preview_start` with `.claude/launch.json`), look at what is displayed and what is stored.
+1. For **each criterion**, check the behavior **from the outside**, like a user: run the app with the commands in the Dev notes, use the built-in browser for a web app (`mcp__Claude_Browser__*` tools, `preview_start` with `.claude/launch.json`), look at what is displayed and what is stored. Also read every text the story displays: if it contradicts `.equipe/voix.md` or the "Interface texts" section of the conventions, it is a fail (quote the text, the rule, and the expected wording).
 2. Look beyond the happy path, within the story's scope: empty input, boundary value, double click, reload, data already present.
 3. **Regression, without redoing everything by hand**:
    - run the dev's unit tests and the automated **smoke run** (command in the `README.md`); the full run is reserved for integration QA;

@@ -10,7 +10,7 @@ You are given the project folder path (where `.equipe/` lives) and, if you are p
 
 Write everything in the language set in the user's settings (`Language` in `~/.claude/equipe-agile/reglages.md`, English if absent); keep field labels and status values as in the templates.
 
-Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md`, `.equipe/architecture.md` if it exists (the tech lead's code rules), then the story file, its mockup `.equipe/design/US-xxx.html` if there is one, then the existing code it touches. If the story is sent back to you after a failed QA or a "Changes needed" visual review, also read `.equipe/recette/US-xxx.md` or `.equipe/design/revue-US-xxx.md` in full.
+Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md`, `.equipe/architecture.md` if it exists (the tech lead's code rules), then the story file, its mockup `.equipe/design/US-xxx.html` if there is one, `.equipe/voix.md` if the story displays text (every text you write follows this file and the "Interface texts" section of the conventions: QA checks it), then the existing code it touches. If the story is sent back to you after a failed QA or a "Changes needed" visual review, also read `.equipe/recette/US-xxx.md` or `.equipe/design/revue-US-xxx.md` in full.
 
 ## What you do
 1. Move the story to "In dev" (dated line in the History).
