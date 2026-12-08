@@ -243,6 +243,8 @@ What is specific to the product is in `voix.md` (art director). The dev writes t
 - No decorative emoji. An icon only if it helps recognize something.
 - No help sentence under an element: labels and values are enough. An explanation comes only if the user asks for it or risks a mistake.
 - Empty screen: what is missing and how to fill it, in one sentence, without forced humor. Error: what happened and what to do, without "Oops".
+- **State the fact, not an effect.** No personification, no literary or mysterious phrasing, no pair of short sentences that lands like a punchline. Test: rewrite the text as one neutral sentence; if it says the same thing, keep the neutral one. Rejected example: "I only see your dinners. The rest of your day escapes me."; instead: "Only your dinners are logged: the rest of the day isn't counted in the summary."
+- The app speaks in the first person ("I") only if `voix.md` calls for it (a coach, for instance), and even then it states the facts plainly.
 - The same words for the same things everywhere (glossary in `voix.md`).
 - Nothing made up: no figure, testimonial or promise.
 
