@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 21
+Version: 22
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -174,7 +174,7 @@ As a <persona>, I want <action>, so that <benefit>.
 
 ## Definition of Done ("Done")
 - Code and tests committed by the dev.
-- QA passed with evidence, regression checks green (unit tests, automated suite, relevant manual regression cases).
+- QA passed with evidence, regression checks green (unit tests, smoke run and the e2e tests of the files touched, relevant manual regression cases; the full run belongs to integration QA).
 - Its test cases are in the `tnr/` regression suite, and those that lend themselves to it are automated (if test automation is involved).
 - If it touches the screen and a designer is involved: visual review "Compliant".
 - Its displayed texts follow `voix.md` and the "Interface texts" section (checked by QA).
@@ -219,7 +219,7 @@ The sponsor's machine and token limit are shared. Too many agents at once make t
 - **E2E tests**: the smoke run for each story; the full run only before a release (integration QA) or after a cross-cutting change.
 
 ## Check on a clean copy
-QA, visual review and code review happen on a **clean copy of the commit being judged**, never in a folder where someone is working: `git worktree add --detach ../_wt-<project>-<object> <commit>`, outside the project folder. The copy is removed at the end of the pass (`git worktree remove --force`, then `git worktree prune`). No orphan copy may remain. Only remove with `--force` a copy you created yourself in this pass, after checking its path with `git worktree list`.
+QA, visual review and code review happen on a **clean copy of the commit being judged**, never in a folder where someone is working: `git worktree add --detach ../_wt-<project>-<object> <commit>`, outside the project folder. QA keeps its copy from one pass to the next on the same story: it moves it to the new commit (`git checkout --detach <commit>`) and reinstalls dependencies only if the lockfile changed. The copy is removed after the last pass (story passed, or review finished): `git worktree remove --force`, then `git worktree prune`. **Before removing a copy**, check with `git status --short -- .equipe/app-feedback.md` whether the inbox was modified there (without opening it): if so, append what was written to the inbox of the main folder (`git diff` of that file, added lines only), otherwise a note from the sponsor would be lost. No orphan copy may remain. Only remove with `--force` a copy you created yourself in this pass, after checking its path with `git worktree list`.
 To measure a layout (sizes, line breaks), use headless Playwright or a **visible** browser pane: a hidden pane does not repaint the page and gives wrong measurements.
 
 ## Parallel teams

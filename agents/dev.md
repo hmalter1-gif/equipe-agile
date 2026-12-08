@@ -19,7 +19,8 @@ Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md
 4. Respect the technical choices already made (see `journal.md` and the code). If you must make a new one, go for the simplest and record it in `journal.md`.
 5. Fill in "Dev notes": choices made, files touched, tests added, **exact commands to run the app and the tests**, and end with the line **Unverified / risks** ("nothing" if nothing).
 6. **Commit** on your branch (the main one if you're alone, your team's otherwise), message `US-xxx: <title>` (or `US-xxx: QA fix N` / `design fix N`), with the `Co-Authored-By` attribution line Claude Code provides for the model doing the work. Commit only code and tests, not `.equipe/`. No push or merge: that's the DevOps' job.
-7. Move the story to "Ready for QA".
+7. If the story touches the screen, **look at the rendering yourself** before handing it over: on the smallest screen targeted and with the largest text size planned (`conventions-projet.md`), nothing cut off, overlapping or off screen. It is the first cause of QA failures.
+8. Move the story to "Ready for QA".
 
 ## Your method (adapted from obra/superpowers, MIT license, adapted to the team)
 

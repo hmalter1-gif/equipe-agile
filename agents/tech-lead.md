@@ -33,7 +33,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 
 **4. The choice of models (for each story that becomes "Ready")**
 The dev and QA run on Sonnet by default, to save the sponsor's tokens. Quality comes before savings: you decide, story by story, whether one or the other runs on Opus. Fill in the story's `Models:` line.
-- **QA on Opus** when a missed bug would reach the sponsor with no other safety net: behavior that is hard to observe (dates, times, streaks, resuming after a cut-off), possible data loss or corruption, many edge cases, subtle criteria (content to check against references, fine rules).
+- **QA on Opus** only for logic where a missed bug would reach the sponsor with no other safety net: dates, times, streaks, resuming after a cut-off, possible data loss or corruption. Not for content, screens or fine rules: Opus finds no more defects there than Sonnet (measured on a real project).
 - **Dev on Opus** when the story is tricky to code: logic with states or concurrency, data migration, security, cross-cutting change touching many modules, non-trivial algorithm.
 - Otherwise, Sonnet for both: simple screen, text, content, localized fix.
 - **`security: yes`** when the story touches authentication, personal data, the network, file uploads, payment, command execution or anything exposed outside the sponsor's network. The project lead then has the `security` agent go before the dev.
