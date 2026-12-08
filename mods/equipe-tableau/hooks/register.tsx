@@ -212,7 +212,22 @@ const lire = async ($: any, chemin: string): Promise<string> => {
 // and normalized to the internal shape.
 const texteSur = (v: unknown): string | undefined => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : undefined)
 const statutVersion = (v?: string) => (v === 'shipped' ? 'livree' : v === 'in_progress' ? 'en_cours' : v === 'upcoming' ? 'a_venir' : v)
-const etatFonction = (v?: string) => (v === 'shipped' || v === 'done' ? 'livree' : v === 'in_dev' ? 'en_dev' : v === 'todo' ? 'a_faire' : v)
+const etatFonction = (v?: string) => (v === 'shipped' || v === 'done' ? 'livree' : v === 'finished' ? 'faite' : v === 'in_dev' ? 'en_dev' : v === 'todo' ? 'a_faire' : v)
+// a finished story, and the real state of a feature: "livree" if the team wrote it,
+// otherwise derived from its stories (all done = finished, one started = in dev), whatever state is written
+const US_FINIE = /^(done|terminée|terminee|recette ok|qa passed)\b/i
+const US_COMMENCEE = /^(en dev|in dev|à recetter|ready for qa|recette ko|qa failed)/i
+const etatFonctionnalite = (f: { etat?: string; us?: string[] }, lesUs: { id: string; statut: string }[]): string | undefined => {
+  if (f.etat === 'livree') return 'livree'
+  const ids = f.us ?? []
+  if (ids.length === 0) return f.etat
+  const st = ids.map(id => (lesUs.find(u => u.id === id)?.statut ?? '').trim())
+  if (st.every(x => US_FINIE.test(x))) return 'faite'
+  if (st.some(x => US_FINIE.test(x) || US_COMMENCEE.test(x))) return 'en_dev'
+  return f.etat === 'en_dev' ? 'en_dev' : 'a_faire'
+}
+const fonctionnaliteFaite = (f: { etat?: string; us?: string[] }, lesUs: { id: string; statut: string }[]) =>
+  ['livree', 'faite'].includes(etatFonctionnalite(f, lesUs) ?? '')
 const quandTest = (v?: string) => (v === undefined || /^(now|maintenant)$/i.test(v) ? 'maintenant' : v)
 const normaliserTableau = (brut: unknown): Tableau | null => {
   if (!brut || typeof brut !== 'object' || Array.isArray(brut)) return null
@@ -358,7 +373,15 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
     if (!titre) continue
     const v = nomDe(titre[1] ?? '')
     if (!/^(mvp|v\d[\d.]*|abouti)$/.test(v)) continue
-    for (const id of bloc.match(/US-\d+/g) ?? []) ajouter(v, id)
+    // if the section has a table of stories, only its rows count: the prose also mentions
+    // stories that were abandoned or moved elsewhere; an abandoned story never counts
+    const lignesTableau = bloc.split(/\r?\n/).filter(l => /^\s*\|/.test(l) && /US-\d+/.test(l))
+    const source = lignesTableau.length > 0 ? lignesTableau.join('\n') : bloc
+    for (const id of source.match(/US-\d+/g) ?? []) {
+      const u = us.find(x => x.id === id)
+      if (u && /^(abandonn|abandoned|dropped)/i.test(u.statut.trim())) continue
+      ajouter(v, id)
+    }
   }
 
   // Unticked manual checklist: only what belongs to the sponsor, for the current increment:
@@ -732,11 +755,11 @@ export const register: Register = on => {
     if (onglet === 'roadmap' && s.tableau?.versions && s.tableau.versions.length > 0) {
       const tv = s.tableau.versions
       const iconeV = (st?: string) => (st === 'livree' ? '✓' : st === 'en_cours' ? '●' : '○')
-      const iconeF = (et?: string) => (et === 'livree' ? '✓' : et === 'en_dev' ? '⚙' : '○')
+      const iconeF = (x: { etat?: string; us?: string[] }) => { const et = etatFonctionnalite(x, s.us); return et === 'livree' || et === 'faite' ? '✓' : et === 'en_dev' ? '⚙' : '○' }
       const deplieF: string | null = (await $.state.get(R_DEPLIE_F)).value ?? null
       const blocVersion = (v: (typeof tv)[number], ouverte: boolean) => {
         const f = v.fonctionnalites ?? []
-        const faites = f.filter(x => x.etat === 'livree').length
+        const faites = f.filter(x => fonctionnaliteFaite(x, s.us)).length
         return (
           <Box flexDirection="column" gap={0}>
             {ligne(`tv:${v.nom}`, `${iconeV(v.statut)}  ${v.nom}${v.titre ? ` - ${v.titre}` : ''}`, f.length > 0 ? `${faites}/${f.length}` : '', `tv:${v.nom}`)}
@@ -746,14 +769,14 @@ export const register: Register = on => {
                 {f.map(x => {
                   const cle = `${v.nom}::${x.titre}`
                   const ids = x.us ?? []
-                  if (ids.length === 0) return <Text size="footnote">{iconeF(x.etat)}  {x.titre}</Text>
+                  if (ids.length === 0) return <Text size="footnote">{iconeF(x)}  {x.titre}</Text>
                   const lesUs = ids.map(id => s.us.find(u => u.id === id) ?? { id, titre: '', statut: '' })
                   const faitesUs = lesUs.filter(u => /^(done|terminée|terminee|recette ok|qa passed)\b/i.test(u.statut.trim())).length
                   const ouverteF = deplieF === cle
                   return (
                     <Box flexDirection="column" gap={0}>
                       <Button key={`f:${cle}`} plain onPress={() => $.state.set(R_DEPLIE_F, ouverteF ? null : cle)}>
-                        <Text size="footnote">{iconeF(x.etat)}  {x.titre}</Text> <Text size="footnote" dimColor>{faitesUs}/{ids.length} US {ouverteF ? '▾' : '›'}</Text>
+                        <Text size="footnote">{iconeF(x)}  {x.titre}</Text> <Text size="footnote" dimColor>{faitesUs}/{ids.length} US {ouverteF ? '▾' : '›'}</Text>
                       </Button>
                       {ouverteF && (
                         <Box flexDirection="column" paddingLeft={4} gap={0}>
@@ -887,7 +910,7 @@ export const register: Register = on => {
           {titreSection(T.incrementEnCours)}
           <Text weight="semibold">{(() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); return v ? `${v.nom}${v.titre ? ` - ${v.titre}` : ''}` : (s.incrementEnCours !== '' ? s.incrementEnCours : T.inconnu) })()}</Text>
           {/* même unité que la Roadmap : les fonctionnalités de la version, lues dans tableau.json */}
-          {(() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); const fct = v?.fonctionnalites ?? []; const faitesF = fct.filter(x => x.etat === 'livree').length; return fct.length > 0
+          {(() => { const v = s.tableau?.versions?.find(x => x.statut === 'en_cours'); const fct = v?.fonctionnalites ?? []; const faitesF = fct.filter(x => fonctionnaliteFaite(x, s.us)).length; return fct.length > 0
             ? <Progress label={T.fonctionnalites(faitesF, fct.length)} value={faitesF} max={fct.length} />
             : (usIncr.length > 0 ? <Progress label={T.usRestantes(usIncr.length - finies, usIncr.length)} value={finies} max={usIncr.length} /> : null) })()}
           {usIncr.length > 0 && ligne('usv', T.usDeLaVersion, T.usRestantesCourt(usIncr.length - finies, usIncr.length))}

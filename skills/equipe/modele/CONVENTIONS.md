@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 19
+Version: 20
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -102,7 +102,10 @@ The project's profile is written at the top of `conventions-projet.md` (`Profile
 
 ## The sponsor's board (`tableau.json`)
 The sponsor follows the project in a panel next to the conversation. This panel reads **a single file, `.equipe/tableau.json`**, which the project lead keeps up to date: it is the sponsor's view, not the team's memory (which stays in the other files). Format: see the template's `tableau.json`.
-- **`versions`**: every version of the roadmap, in order. For each: a short `name` ("V3"), `title`, `status` (`shipped` | `in_progress` | `upcoming`), `goal` in one sentence, and `features` (3 to 8, said the way the sponsor will experience them, not as story numbers), each with a `state` (`shipped` | `in_dev` | `todo`). Each feature also lists **its user stories** (`stories`: `["US-021", "US-022"]`), so the sponsor can see, under each feature, the stories it is made of.
+- **`versions`**: every version of the roadmap, in order. For each: a short `name` ("V3"), `title`, `status` (`shipped` | `in_progress` | `upcoming`), `goal` in one sentence, and `features` (3 to 8, said the way the sponsor will experience them, not as story numbers), each with a `state` and **its user stories** (`stories`: `["US-021", "US-022"]`), so the sponsor can see, under each feature, the stories it is made of.
+- **A feature's `state`**, never any other value, always derived from its stories: `todo` (no story started), `in_dev` (at least one story started or done), `finished` (all its stories done, version not shipped yet), `shipped` (its version is shipped). The project lead recomputes it whenever a story changes status.
+- **Every story of the current increment sits under a feature**, and only one. A story entering the increment is filed under a feature (or a new one) in the same turn; a story leaving it is removed from its list.
+- **`goal` and titles** follow the "Writing" section: what the version brings, with no catchphrase and no selling "so that ...".
 - **`questions`**: **only those still waiting for an answer from the sponsor**. A question that is answered, withdrawn or no longer relevant **leaves the file at once**. Short, clear `text`, with what the team will do without an answer (`default`).
 - **`tests`**: **only what the sponsor must check themselves, for the current version, and still relevant**. No story number or criterion: `title` in a few words, `how` in one or two sentences they can follow without knowing anything about the project, `when` (`now`, or "after … is shipped"). A test done or no longer useful leaves the file. What belongs to QA or DevOps never appears there.
 - No truncation: every text is short enough to be read in full.
@@ -121,7 +124,7 @@ What the sponsor notices while using versions already shipped (a defect, an anno
 The product moves forward in versions (MVP → V1 → V2 → ...), described in `vision.md`. Each version is usable on its own. **There is no final version**: work is iterative, the direction guides choices, and the sponsor decides when the project stops.
 
 **Ship first, polish later.** An increment is useless until the sponsor has it in hand. Three rules protect it:
-- **Frozen scope.** When splitting, the PM records the increment's starting scope in `backlog.md` (`Starting scope: N stories, M of them Must`). After that, everything that comes out of a QA pass, a code review, a design review or an idea along the way goes **into the next increment by default**. It enters the current increment only if it **blocks the use** of what is shipped (broken feature, data loss, unreadable screen in a common setting); the PM justifies it in one line in the story.
+- **Frozen scope.** When splitting, the PM records the increment's starting scope in `backlog.md` (`Starting scope: N stories, M of them Must`), which never changes, and a single line `Current scope: N stories, M of them Must (date)`, **rewritten** at each addition or removal, never stacked: the history of additions goes in `journal.md`. The increment's stories are **the rows of the table in its section** of `backlog.md` (that is what the sponsor's panel counts); a story abandoned or moved elsewhere leaves the table, the prose may still mention it. After that, everything that comes out of a QA pass, a code review, a design review or an idea along the way goes **into the next increment by default**. It enters the current increment only if it **blocks the use** of what is shipped (broken feature, data loss, unreadable screen in a common setting); the PM justifies it in one line in the story.
 - **Musts first.** No Should or Could story of the increment starts while a Must story of that increment is "Ready". A Should or Could already in progress is finished, but no other one is started.
 - **Guardrail.** If the increment exceeds its starting scope by more than 50% (in number of stories), the project lead stops and asks the sponsor: cut (the surplus moves to the next increment) or continue.
 
@@ -258,3 +261,5 @@ Left to the sponsor: exposing anything outside their network (Internet, open por
 
 ## Writing
 In the language of the settings (see "Language"). Plain hyphen `-`, never long dashes.
+- **Texts for the sponsor** (`tableau.json`, version plans, questions, messages) follow the same rules as "Interface texts": say the fact, not an effect; no advertising vocabulary; no closing line that sells ("so you come back every day without getting bored").
+- **The `Current increment` line of `backlog.md`** states the present situation in one sentence (scoped, approved, in development with what is left, shipped). It is **rewritten** at each change, never extended: the history is in `journal.md`.
