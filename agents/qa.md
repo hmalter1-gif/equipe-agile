@@ -16,6 +16,7 @@ Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md
 
 ## 1. QA of a story
 1. For **each criterion**, check the behavior **from the outside**, like a user: run the app with the commands in the Dev notes, use the built-in browser for a web app (`mcp__Claude_Browser__*` tools, `preview_start` with `.claude/launch.json`), look at what is displayed and what is stored. Also read every text the story displays: if it contradicts `.equipe/voix.md` or the "Interface texts" section of the conventions, it is a fail (quote the text, the rule, and the expected wording).
+Apply the newcomer test to every new or changed text the user reads (conventions, "Interface texts"): a text that fails it, or a visible "provisional" text, is a fail; state that the fix goes to the writer.
 2. Look beyond the happy path, within the story's scope: empty input, boundary value, double click, reload, data already present.
 3. **Regression, without redoing everything by hand**:
    - run the dev's unit tests, the automated **smoke run** (command in the `README.md`) and the e2e tests of the files the story touches; never the full run, which is reserved for integration QA;

@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 23
+Version: 25
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -23,7 +23,8 @@ The team (project lead and agents) speaks to the sponsor and writes the `.equipe
 
 | Role | Trigger |
 |---|---|
-| Art director (`art-director`, Fable, shared) | Product with a user interface or visible material: at the foundation, before the style guide, **decides** the art direction (`design.md`) and the voice of the texts (`voix.md`); as a catch-up, the voice only; visual redesign only at the sponsor's request |
+| Art director (`art-director`, Fable, shared) | Product with a user interface or visible material: at the foundation, before the style guide, **decides** the art direction (`design.md`); visual redesign only at the sponsor's request |
+| Writer (`writer`, Fable, shared) | Product with texts the user reads: `voix.md` at the foundation (or as a catch-up), then every text that explains the product or a new idea (first launch, new instruction, empty screen, notification, store listing, messages to testers), a "provisional" text in a mockup before the dev, and a text rejected by QA |
 | Designer (`designer`, shared) | Any app with a user interface: style guide at the foundation (or as a catch-up), mockup before each story that changes how a screen looks, visual review after its QA (not for a story that only changes text or content: QA already measures the display) |
 | Test automation (`test-automation`, shared) | Any app with a user interface, once the foundation is stable: after each QA pass, automates the regression cases that lend themselves to it and maintains the automated suite |
 | Tech lead (`tech-lead`, shared) | Architecture at the foundation; code review every 3 or 4 finished stories; opinion before a team is opened |
@@ -34,7 +35,7 @@ The team (project lead and agents) speaks to the sponsor and writes the `.equipe
 
 The **sponsor** is the user who runs `/equipe`: they approve the epics, and the stories the PM has doubts about. The team handles the rest. No agent talks to the sponsor directly: a question for them goes into `questions.md`, and the project lead relays it.
 
-**What goes up to the sponsor, and what does not**: the PM settles **detail choices** alone (wording or length of a text, label, order of items, small layout changes), even on a text the sponsor approved, and lists them in the report ("Decided without you"). **Prioritization** is also the PM's job, not the sponsor's: order of the stories, Must / Should / Could, what comes before what, which roadmap increment an already accepted story or epic goes into, what to do first within an approved epic. Only **product decisions** go up to the sponsor: target audience, approval of epics (gate 1) and scope creep (gate 3), features, anything that changes how they use the product, identity of the product (name, positioning), spending, publishing, exposure outside their network, deleting data. The art direction and the interface voice don't go up: the art director decides them (it doesn't offer options) and the project lead lists them under "Decided without you".
+**What goes up to the sponsor, and what does not**: the PM settles **detail choices** alone (wording or length of a text, label, order of items, small layout changes), even on a text the sponsor approved, and lists them in the report ("Decided without you"). **Prioritization** is also the PM's job, not the sponsor's: order of the stories, Must / Should / Could, what comes before what, which roadmap increment an already accepted story or epic goes into, what to do first within an approved epic. Only **product decisions** go up to the sponsor: target audience, approval of epics (gate 1) and scope creep (gate 3), features, anything that changes how they use the product, identity of the product (name, positioning), spending, publishing, exposure outside their network, deleting data. The art direction and the interface voice don't go up: the art director and the writer decide them (they don't offer options) and the project lead lists them under "Decided without you".
 
 **Everything meant for the sponsor is written to a file first** (`questions.md`, or a file the question points to for a sample or a mockup), never only in the chat: a cut-off would lose it all. **Their answers are copied word for word with the date** into `questions.md` (Answered). A sponsor decision relayed by another session is copied the same way, naming the session it came from: it is the only verifiable trace.
 
@@ -55,7 +56,7 @@ The **sponsor** is the user who runs `/equipe`: they approve the epics, and the 
   us/US-001.md           one user story per file
   recette/US-001.md      QA reports; integration-vX.Y.Z.md before a release
   tnr/                   regression suite: one file per feature, index.md (QA; Execution column updated by test automation)
-  voix.md                voice of the interface texts (art director)
+  voix.md                voice of the interface texts (writer)
   design.md, design/     art direction (art director), style guide, mockups, audits, visual reviews (designer)
   architecture.md, revues/  architecture and code reviews (tech lead)
   domaine/               domain expert research
@@ -239,7 +240,7 @@ To measure a layout (sizes, line breaks), use headless Playwright or a **visible
 At the end of an increment, the project lead takes stock in `retro.md`: what worked, what got stuck (KO loops, blockers, cut-offs due to the token limit), and actions. The sponsor's token limit (per 5-hour window) is the cost constraint: if it is often reached, the retro proposes how to use less (fewer parallel teams, smaller stories, fewer reviews...). Actions that only concern this project go into `conventions-projet.md`; those valid for every project are proposed to the sponsor for the common template.
 
 ## Interface texts
-What is specific to the product is in `voix.md` (art director). The dev writes the texts following it, the designer's mockups use the real texts, QA checks them (a text that contradicts `voix.md` or these rules is a fail). An AI's default style is that of a LinkedIn post: that is what we avoid. These rules apply in every language.
+What is specific to the product is in `voix.md`, owned by the **writer** (`writer`), who also writes every text the user reads (since v25; the art director keeps only the visual direction). The dev writes the small texts following it (buttons, labels, error messages). The writer writes every text that explains the product or a new idea: first launch, instructions for a new exercise, empty screen, notification, store listing, messages to testers. The mockups use the real texts. QA checks every text, with the newcomer test: a text that contradicts `voix.md` or these rules is a fail, and its fix goes back to the writer, not to the dev. An AI's default style is that of a LinkedIn post: that is what we avoid. These rules apply in every language.
 - An interface text informs or lets you act. A button says what will happen ("Save the meal"), not an emotion ("Let's go!").
 - No reflex congratulations or encouragement ("Great job!", "Awesome!", "Keep it up"), no exclamation marks, unless `voix.md` calls for them.
 - No ad or LinkedIn vocabulary: discover, boost, unlock, transform, supercharge, revolutionize, in just a few clicks, your companion, your ally, the ultimate tool, powerful, amazing, seamless, your journey.
@@ -249,11 +250,19 @@ What is specific to the product is in `voix.md` (art director). The dev writes t
 - **State the fact, not an effect.** No personification, no literary or mysterious phrasing, no pair of short sentences that lands like a punchline. Test: rewrite the text as one neutral sentence; if it says the same thing, keep the neutral one. Rejected example: "I only see your dinners. The rest of your day escapes me."; instead: "Only your dinners are logged: the rest of the day isn't counted in the summary."
 - The app speaks in the first person ("I") only if `voix.md` calls for it (a coach, for instance), and even then it states the facts plainly.
 - A title or label names what is under it, not a relationship with the app, even for a coach: "Your preferences", not "What I remember about you".
+- **The newcomer test.** Every sentence is understood by someone from the target audience who opens the product for the first time and sees only this screen: no name the team gave to a part of the product ("the toolbox", "the weekly round-up") unless it is shown at the same moment, no abstract phrase ("the right answer", "this gap"); say what the person sees, does or gets.
+- **Provisional texts.** A mockup (art director, designer) uses the writer's texts if they exist; otherwise, each text in it is marked "provisional". The dev never codes a provisional text: the project lead calls the writer first. A provisional text visible in the app is a QA fail.
 - The same words for the same things everywhere (glossary in `voix.md`).
 - Nothing made up: no figure, testimonial or promise.
 
 ## Visual identity
 The art direction (`design.md`, at the top) starts from the product's world, not from a style "for this type of app". The designer turns it into a style guide without redoing it. **The default style** is ruled out unless the art direction explicitly chooses it, with a reason drawn from the world: purple, indigo or blue gradients; frosted glass; rounded cards with shadows for everything; Inter, Roboto or the system font by default; emojis instead of icons; large centered headline and subtitle like a landing page; pills and badges everywhere; white background with a purple accent.
+
+## The product promise
+The promise is what the product says it does, for whom and against what problem. It shows up everywhere: `vision.md`, store listing, landing page, first launch, messages to testers. A wrong promise gets copied from agent to agent without anyone rereading it. Three rules (from a real incident: a PM inference, never approved by the sponsor, ended up as the store listing's hook and the first-launch screen):
+- **Sourced.** In `vision.md`, each sentence of "for whom", "the problem" and "what makes the product useful" cites its source: the sponsor's words (short quote or answer number) or a domain expert's notes. What the PM infers on its own is marked "PM hypothesis" and goes to the sponsor as a question; a hypothesis is never the basis of a public text.
+- **Reread in full at each change of direction.** When the sponsor changes what the product is about, the PM rereads every section of `vision.md`, then `voix.md` and the existing public texts, and fixes or reports everything that contradicts the decision, not only the section touched.
+- **Approved in one sentence before it goes out.** Before a public text or a first launch goes out (store, page, intro, message to testers), the project lead shows the sponsor **the promise alone, in one sentence**, and waits for their OK; handing over a text to copy is not approval. The approved promise is recorded in `journal.md` with the sponsor's sentence: it is asked again only if it changes (change of direction, new audience). In the brief of an agent that writes or draws the promise, the project lead quotes the sponsor's words, not a rewording.
 
 ## Decisions
 A reversible decision taken without the sponsor is recorded in `journal.md` (date, author, decision, reason).

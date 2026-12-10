@@ -20,7 +20,8 @@ The starting idea: stop supervising Claude step by step, in front of the screen,
 | QA | `qa` | Sonnet (Opus if a missed bug would slip through to you) | Always: checks from the outside, maintains the regression suite |
 | DevOps and release | `devops` | Sonnet | Always: git, integration, release decision, deployment |
 | Tech lead | `tech-lead` | Opus | Architecture, code reviews, choice of models per story |
-| Art director | `art-director` | Fable | Start of a product with a user interface: decides its visual direction and the voice of its texts, so it doesn't look like an AI's default style |
+| Art director | `art-director` | Fable | Start of a product with a user interface: decides its visual direction, so it doesn't look like an AI's default style |
+| Writer | `writer` | Fable | Product with texts the user reads: owns the voice and writes every text that explains the product, so a newcomer understands it at once |
 | Designer | `designer` | Fable to create, Sonnet to check | Product with a user interface |
 | Test automation | `test-automation` | Sonnet | Black-box end-to-end tests |
 | Security | `security` | Opus | Personal data, network, exposure: audit before each release, with the right to block it |

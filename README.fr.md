@@ -18,7 +18,8 @@ L'idée de départ : arrêter de superviser Claude étape par étape, devant l'�
 | Recette | `qa` | Sonnet (Opus si un bug raté filerait jusqu'à toi) | Toujours : vérifie de l'extérieur, tient le patrimoine de non-régression |
 | DevOps et release | `devops` | Sonnet | Toujours : git, intégration, décision de mise en prod, déploiement |
 | Tech lead | `tech-lead` | Opus | Architecture, revues de code, choix des modèles par US |
-| Directeur artistique | `art-director` | Fable | Début d'un produit avec une interface : décide de sa direction visuelle et de la voix de ses textes, pour qu'il ne ressemble pas au style par défaut d'une IA |
+| Directeur artistique | `art-director` | Fable | Début d'un produit avec une interface : décide de sa direction visuelle, pour qu'il ne ressemble pas au style par défaut d'une IA |
+| Rédacteur | `writer` | Fable | Produit avec des textes lus par l'utilisateur : tient la voix et écrit chaque texte qui explique le produit, pour qu'un nouveau venu comprenne du premier coup |
 | Designer | `designer` | Fable pour créer, Sonnet pour vérifier | Produit avec une interface |
 | Automaticien | `test-automation` | Sonnet | Tests de bout en bout en boîte noire |
 | Sécurité | `security` | Opus | Données personnelles, réseau, exposition : audit avant chaque mise en prod, avec droit de blocage |

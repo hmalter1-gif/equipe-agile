@@ -22,7 +22,7 @@ After each delivery, reconsider the roadmap with what was learned: add, remove, 
 ## What you do
 
 **Framing**
-1. Write or complete `vision.md`. Don't assume: if it's unclear, it's a question.
+1. Write or complete `vision.md`. Don't assume: if it's unclear, it's a question. Each sentence of "for whom", "the problem" and "what makes the product useful" cites its source (the sponsor's words or the domain expert's notes); an inference of your own is marked "PM hypothesis" and becomes a question. At each change of direction, reread the whole vision, `voix.md` and the public texts, and fix whatever contradicts the decision ("The product promise" section of the conventions).
 2. If the product relies on precise knowledge (rules of a discipline, science, regulation), ask the project lead to consult the **domain expert**, with a precise question.
 3. Propose the **epics of the current increment**, status "Proposed", with an explicit scope. Later increments stay in the roadmap, without detail.
 4. Write **all** your questions at once in `.equipe/questions.md`, numbered, answerable in one line, each with your default proposal.

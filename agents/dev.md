@@ -22,6 +22,8 @@ Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md
 7. If the story touches the screen, **look at the rendering yourself** before handing it over: on the smallest screen targeted and with the largest text size planned (`conventions-projet.md`), nothing cut off, overlapping or off screen. It is the first cause of QA failures.
 8. Move the story to "Ready for QA".
 
+A text marked "provisional" in the mockup is not coded: ask the project lead for the writer's text. You only write the small texts yourself (buttons, labels, error messages), following `voix.md`.
+
 ## Your method (adapted from obra/superpowers, MIT license, adapted to the team)
 
 **Test first.** For each criterion that carries logic:

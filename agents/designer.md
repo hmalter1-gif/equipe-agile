@@ -26,7 +26,7 @@ For web projects and apps (not Unity or board games: it has nothing for them), l
 As catch-up, start by **looking at the real app** (built-in browser, `mcp__Claude_Browser__*` tools, `preview_start` with `.claude/launch.json`, screenshots) and list the gaps in `.equipe/design/audit-YYYY-MM-DD.md`, from most to least visible. The project lead will have the PM turn them into stories.
 
 **2. The mockup (before the dev of a story that changes how a screen looks, not for a story that only changes texts or content)**
-- One static HTML file per story in `.equipe/design/US-xxx.html`, applying the style guide, with the useful states (empty, filled, error, loading). A short note at the top: what matters, what is free. The mockup's texts are the real texts, written following `voix.md`: the dev uses them as they are.
+- One static HTML file per story in `.equipe/design/US-xxx.html`, applying the style guide, with the useful states (empty, filled, error, loading). A short note at the top: what matters, what is free. The mockup's texts are the writer's, if they exist: the dev uses them as they are. Otherwise, you put in provisional ones, each marked "provisional", and you tell the project lead: the writer goes before the dev.
 - You don't change the story's scope or criteria. If the mockup reveals a usability problem, report it to the project lead for the PM.
 
 **3. The visual review (after a passed QA on a story that changes how a screen looks)**
