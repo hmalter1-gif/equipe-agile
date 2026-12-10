@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 25
+Version: 26
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -219,8 +219,15 @@ The sponsor's machine and token limit are shared. Too many agents at once make t
 - **One dev per working copy.** Two devs in the same folder mix their commits and break each other's tests. To move two stories forward at the same time, you need a parallel team with its own copy; otherwise work is chained.
 - **E2E tests**: the smoke run for each story; the full run only before a release (integration QA) or after a cross-cutting change.
 
+## Agents' working files
+Everything an agent creates in order to work and that is not the project (git working copies, logs, trial scripts, screenshots, temporary folders) goes in **one folder per project**: `../_equipe/<project>/`, next to the repositories' folder. Never at the root of a drive, never loose next to the repositories, never inside the project folder outside what git ignores.
+- Clean copy to judge a commit: `../_equipe/<project>/wt-<item>`; a team's working copy: `../_equipe/<project>/team-<letter>`; everything else: `../_equipe/<project>/tmp/<role>-<story>`.
+- The agent that creates a working file or folder deletes it at the end of its task (for a git copy: the rule in the next section). What must outlive the task (a QA copy between two passes) is deleted at the last pass.
+- At each release, DevOps empties the project's `tmp/`.
+- At each retrospective, the project lead lists what has been sitting in `../_equipe/<project>/` for more than 7 days and reports it in the retro; they delete only what they have checked no team is using (`git worktree list`).
+
 ## Check on a clean copy
-QA, visual review and code review happen on a **clean copy of the commit being judged**, never in a folder where someone is working: `git worktree add --detach ../_wt-<project>-<object> <commit>`, outside the project folder. QA keeps its copy from one pass to the next on the same story: it moves it to the new commit (`git checkout --detach <commit>`) and reinstalls dependencies only if the lockfile changed. The copy is removed after the last pass (story passed, or review finished): `git worktree remove --force`, then `git worktree prune`. **Before removing a copy**, check with `git status --short -- .equipe/app-feedback.md` whether the inbox was modified there (without opening it): if so, append what was written to the inbox of the main folder (`git diff` of that file, added lines only), otherwise a note from the sponsor would be lost. No orphan copy may remain. Only remove with `--force` a copy you created yourself in this pass, after checking its path with `git worktree list`.
+QA, visual review and code review happen on a **clean copy of the commit being judged**, never in a folder where someone is working: `git worktree add --detach ../_equipe/<project>/wt-<object> <commit>`, outside the project folder. QA keeps its copy from one pass to the next on the same story: it moves it to the new commit (`git checkout --detach <commit>`) and reinstalls dependencies only if the lockfile changed. The copy is removed after the last pass (story passed, or review finished): `git worktree remove --force`, then `git worktree prune`. **Before removing a copy**, check with `git status --short -- .equipe/app-feedback.md` whether the inbox was modified there (without opening it): if so, append what was written to the inbox of the main folder (`git diff` of that file, added lines only), otherwise a note from the sponsor would be lost. No orphan copy may remain. Only remove with `--force` a copy you created yourself in this pass, after checking its path with `git worktree list`.
 To measure a layout (sizes, line breaks), use headless Playwright or a **visible** browser pane: a hidden pane does not repaint the page and gives wrong measurements.
 
 ## Parallel teams

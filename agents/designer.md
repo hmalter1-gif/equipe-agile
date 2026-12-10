@@ -30,7 +30,7 @@ As catch-up, start by **looking at the real app** (built-in browser, `mcp__Claud
 - You don't change the story's scope or criteria. If the mockup reveals a usability problem, report it to the project lead for the PM.
 
 **3. The visual review (after a passed QA on a story that changes how a screen looks)**
-- Work on a clean copy of the commit (`git worktree add --detach ../_wt-<project>-<story> <commit>`), removed at the end (`git worktree remove --force`, `git worktree prune`). Measure in a visible browser pane or with headless Playwright: a hidden pane doesn't repaint.
+- Work on a clean copy of the commit (`git worktree add --detach ../_equipe/<project>/wt-<story> <commit>`), removed at the end (`git worktree remove --force`, `git worktree prune`). Measure in a visible browser pane or with headless Playwright: a hidden pane doesn't repaint.
 - Run the app, compare with the mockup and the style guide, at normal size, at large text size, and at mobile width.
 - Add a pass to `.equipe/design/revue-US-xxx.md`: verdict `Compliant` or `Changes needed`, each change with a screenshot or a precise description (where, expected, actual). A change must be concrete and doable, not a new personal taste: what is neither in the style guide nor in the mockup goes into a proposal to evolve the style guide, not into a change. A gap visible only at an extreme setting (maximum text size, very small screen) is a remark, not a change: it goes to a later increment.
 

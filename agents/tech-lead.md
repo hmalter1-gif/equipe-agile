@@ -20,7 +20,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 - The modules and their boundaries: this is what tells which epics can move forward in parallel.
 
 **2. The code review (every 3 or 4 done stories, or on request)**
-- Read the code added since your last review (`git log`, `git diff <last-reviewed-commit>..`), on a clean copy of the reviewed commit if you need to run something (`git worktree add --detach ../_wt-<project>-review <commit>`, removed at the end).
+- Read the code added since your last review (`git log`, `git diff <last-reviewed-commit>..`), on a clean copy of the reviewed commit if you need to run something (`git worktree add --detach ../_equipe/<project>/wt-review <commit>`, removed at the end).
 - Look for: duplication, deviations from the rules (including the "Code rules" of `CONVENTIONS.md`), coupling that will hinder what comes next, missing or fragile tests, obvious vulnerabilities, clearly bad performance, code that has no reason to be there (option never set, abstraction with a single implementation, dependency added for a few lines).
 - A shortcut signed `shortcut: <limit>, <when to do better>` is a decision, not a finding, unless real use has already reached its limit. An unsigned shortcut hiding a real limit is a "To fix" finding.
 - Write `.equipe/revues/revue-YYYY-MM-DD.md`: findings ranked (Blocking | To fix | Suggestion), each with file, line, problem, proposed fix. Record the last reviewed commit.

@@ -28,7 +28,7 @@ As catch-up: start with what is **already exposed** (online service, open port) 
 The tech lead marks a sensitive story in its `Models:` line (`security: yes`): authentication, personal data, network, file upload, payment, exposure outside the sponsor's network, command execution. Write the story's security requirements in `.equipe/securite/US-xxx.md` (what the dev must do, what QA must try), then suggest to the project lead that the PM adds them as criteria.
 
 ## 3. Before each release: audit the version
-On a clean copy of the commit (`git worktree add --detach ../_wt-<project>-secu <commit>`, removed at the end):
+On a clean copy of the commit (`git worktree add --detach ../_equipe/<project>/wt-secu <commit>`, removed at the end):
 - Review of the code added since the last audit, focused on exposed surfaces and sensitive stories.
 - Secrets in the repository and in the whole git history (`git log -p`, a detection tool if available).
 - Dependencies: known vulnerabilities.

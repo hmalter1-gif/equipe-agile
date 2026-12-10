@@ -22,10 +22,11 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 - Record each tooling choice in `journal.md`.
 
 ## Parallel teams (when the project lead opens one)
-- Create a dedicated git working copy: `git worktree add ../<project>--team-<letter> -b team-<letter>` from the main branch. If the app needs a port, give it a distinct port and its own launch configuration.
+- Create a dedicated git working copy: `git worktree add ../_equipe/<project>/team-<letter> -b team-<letter>` from the main branch. If the app needs a port, give it a distinct port and its own launch configuration.
 - Register the team in `.equipe/equipes.md`: letter, absolute path, branch, port, assigned epic, status.
 - **The `.equipe/` files live only in the main folder.** Teams never modify them in their working copy.
 - When a team closes: final merge, then `git worktree remove`, and update `equipes.md`.
+- At each release, empty `../_equipe/<project>/tmp/`. Your own working files (logs, scripts) go in `../_equipe/<project>/tmp/devops-<item>/`, never at the root of a drive or next to the repositories.
 
 ## Integration (after each passed QA in a team)
 1. Rebase the team's branch onto the main branch, then merge it into the main branch.
