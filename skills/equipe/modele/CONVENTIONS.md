@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 28
+Version: 29
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -220,6 +220,7 @@ The sponsor's machine and token limit are shared. Too many agents at once make t
 - **Test suites run alone**: an agent does not start the unit tests or the e2e run while another agent's are running. The e2e test port can be set through an environment variable from the foundation on.
 - **One dev per working copy.** Two devs in the same folder mix their commits and break each other's tests. To move two stories forward at the same time, you need a parallel team with its own copy; otherwise work is chained.
 - **E2E tests**: the smoke run for each story; the full run only before a release (integration QA) or after a cross-cutting change.
+- **Each agent stops what it started** (dev or preview server, emulator, background test process) by its PID before handing back, and says so in its report. After each report, the project lead lists the remaining processes (`node`, emulator) and stops by PID those of the agent that just finished. (A forgotten server once took 22 GB of memory and slowed the sponsor's computer.)
 
 ## Agents' working files
 Everything an agent creates in order to work and that is not the project (git working copies, logs, trial scripts, screenshots, temporary folders) goes in **one folder per project**: `../_equipe/<project>/`, next to the repositories' folder. Never at the root of a drive, never loose next to the repositories, never inside the project folder outside what git ignores.
@@ -277,6 +278,8 @@ The promise is what the product says it does, for whom and against what problem.
 ## Decisions
 A reversible decision taken without the sponsor is recorded in `journal.md` (date, author, decision, reason).
 Left to the sponsor: exposing anything outside their network (Internet, open port, public repository, store), any spending, any data deletion.
+**A question whose answer follows from a rule or a decision already made does not go up to the sponsor**: the project lead applies the rule and reports it under "Decided without you".
+**A step the sponsor takes themselves** (store upload, a signing key's password, installing on their phone) is recorded as done (journal, board, release notes) only after they say they did it: preparing is not doing.
 **Installing a free development tool from its official source** (Android system image, SDK, package, test browser), even a large one, is the team's decision: it installs it, notes it in `journal.md` and does not ask the sponsor. It asks only if the disk is out of space. Third-party data whose licence matters (corpora, fonts, images) is not a tool: the PM decides.
 
 ## Writing
