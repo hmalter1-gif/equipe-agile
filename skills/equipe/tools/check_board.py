@@ -1,0 +1,129 @@
+"""Check that the sponsor's board (.equipe/tableau.json) follows the backlog.
+
+Usage: python -I check_board.py <project folder>
+Exit code 0 if everything matches, 1 if there is a gap (list printed), 2 if a file is missing.
+
+Checks, for the current version:
+- every story in the story table of the version's section in backlog.md (except abandoned
+  ones) is filed under exactly one feature of tableau.json;
+- every story filed under a feature is in that backlog table;
+- each feature's state matches its stories' statuses.
+An increment not split yet (no story table in its section) has nothing to file: skipped.
+Reads English keys (current_version, features, stories, state) and the French keys of
+older projects (version_en_cours, fonctionnalites, us, etat), and statuses in both languages.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+STORY = re.compile(r"US-\d+[a-z]?")
+DONE = re.compile(r"^(done|terminée|terminee|recette ok|qa passed)\b", re.I)
+STARTED = re.compile(r"^(en dev|in dev|à recetter|a recetter|ready for qa|recette ko|qa failed)", re.I)
+ABANDONED = re.compile(r"^(abandonn|écart|ecart|abandoned|dropped|discarded)", re.I)
+# internal form: the French values; English ones are mapped onto them
+STATES = {"todo": "a_faire", "in_dev": "en_dev", "finished": "faite", "shipped": "livree", "done": "livree"}
+NAMES = {"a_faire": "todo", "en_dev": "in_dev", "faite": "finished", "livree": "shipped"}
+
+
+def key(d, *names, default=None):
+    for n in names:
+        if n in d:
+            return d[n]
+    return default
+
+
+def story_status(eq: Path, sid: str) -> str:
+    for folder in ("us", "stories"):
+        f = eq / folder / f"{sid}.md"
+        if f.exists():
+            m = re.search(r"^(?:Status|Statut)\s*:\s*(.+)$", f.read_text(encoding="utf-8"), re.M)
+            return re.sub(r"[*_`]", "", m.group(1)).strip() if m else ""
+    return ""
+
+
+def version_section(backlog: str, name: str) -> str:
+    for block in re.split(r"\n(?=## )", backlog):
+        m = re.match(r"## (?!EPIC-)(\S+)", block)
+        if m and m.group(1).lower() == name.lower():
+            return block
+    return ""
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(__doc__)
+        return 2
+    eq = Path(sys.argv[1]) / ".equipe"
+    try:
+        board = json.loads((eq / "tableau.json").read_text(encoding="utf-8"))
+        backlog = (eq / "backlog.md").read_text(encoding="utf-8")
+    except (OSError, ValueError) as e:
+        print(f"Cannot read: {e}")
+        return 2
+
+    name = key(board, "current_version", "version_en_cours", default="")
+    versions = key(board, "versions", default=[])
+    v = next((x for x in versions if key(x, "name", "nom") == name), None)
+    if v is None:
+        print(f'tableau.json: the current version "{name}" is not in versions.')
+        return 1
+    # the panel shows feature states in the file's own language
+    english = "features" in v or "current_version" in board
+
+    block = version_section(backlog, name)
+    if not block:
+        print(f'backlog.md: no "## {name}" section.')
+        return 1
+    rows = [l for l in block.splitlines() if l.lstrip().startswith("|") and STORY.search(l)]
+    # no story table: the increment is not split yet, nothing to file
+    split = bool(rows)
+    statuses = {}
+    expected = []
+    for sid in dict.fromkeys(STORY.findall("\n".join(rows))):
+        statuses[sid] = story_status(eq, sid)
+        if not ABANDONED.match(statuses[sid]):
+            expected.append(sid)
+
+    gaps = []
+    filed = {}
+    for f in key(v, "features", "fonctionnalites", default=[]):
+        title = key(f, "title", "titre", default="?")
+        ids = key(f, "stories", "us", default=[]) or []
+        for sid in ids:
+            filed.setdefault(sid, []).append(title)
+            statuses.setdefault(sid, story_status(eq, sid))
+        written = key(f, "state", "etat", default="")
+        state = STATES.get(written, written)
+        if state != "livree" and ids:
+            st = [statuses[s] for s in ids if not ABANDONED.match(statuses[s])]
+            if st and all(DONE.match(x) for x in st):
+                wanted = "faite"
+            elif any(DONE.match(x) or STARTED.match(x) for x in st):
+                wanted = "en_dev"
+            else:
+                wanted = "a_faire"
+            if state != wanted:
+                shown = NAMES[wanted] if english else wanted
+                gaps.append(f'"{title}": state {written or "(empty)"}, expected {shown} from its stories.')
+
+    for sid in expected:
+        if sid not in filed:
+            gaps.append(f"{sid} is in increment {name} (backlog) but under no feature.")
+        elif len(filed[sid]) > 1:
+            gaps.append(f"{sid} is filed under several features: {', '.join(filed[sid])}.")
+    for sid, titles in filed.items():
+        if split and sid not in expected and not ABANDONED.match(statuses.get(sid, "")):
+            gaps.append(f'{sid} is under "{titles[0]}" but not in the {name} table of the backlog.')
+
+    if gaps:
+        print(f"tableau.json is behind the backlog ({len(gaps)} gap(s)):")
+        for g in gaps:
+            print(f"- {g}")
+        return 1
+    print(f"tableau.json is up to date for {name}: {len(expected)} stories, all filed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

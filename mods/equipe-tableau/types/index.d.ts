@@ -55,6 +55,7 @@ export type Snapshot = {
   versions: Version[]
   tags: string[]
   usParVersion: Record<string, string[]>
+  usTableauParVersion?: Record<string, string[]>
   tableau: Tableau | null
   feedbackChemin: string
   feedbackEnAttente: string[]

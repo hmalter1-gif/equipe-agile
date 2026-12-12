@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 26
+Version: 27
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -106,7 +106,8 @@ The sponsor follows the project in a panel next to the conversation. This panel 
 - **`versions`**: every version of the roadmap, in order. For each: a short `name` ("V3"), `title`, `status` (`shipped` | `in_progress` | `upcoming`), `goal` in one sentence, and `features` (3 to 8, said the way the sponsor will experience them, not as story numbers), each with a `state` and **its user stories** (`stories`: `["US-021", "US-022"]`), so the sponsor can see, under each feature, the stories it is made of.
 - **A feature's `state`**, never any other value, always derived from its stories: `todo` (no story started), `in_dev` (at least one story started or done), `finished` (all its stories done, version not shipped yet), `shipped` (its version is shipped). The project lead recomputes it whenever a story changes status.
 - **Every story of the current increment sits under a feature**, and only one. A story entering the increment is filed under a feature (or a new one) in the same turn; a story leaving it is removed from its list.
-- **`goal` and titles** follow the "Writing" section: what the version brings, with no catchphrase and no selling "so that ...".
+- **Automatic check**: after each return of the `pm`, the `dev` or `qa`, and before each report to the sponsor, the project lead runs the skill's checker, `python -I <skill folder>/tools/check_board.py <project folder>` (exact command in the skill). It checks that every story in the increment's table in `backlog.md` sits under one feature only, that no feature keeps a story that left, and that each `state` follows the statuses. If it reports a gap, the project lead fixes `tableau.json` before doing anything else. The panel also shows, as a warning, the stories of the version filed under no feature (incident on a real project: three stories entered the increment but never showed on the sponsor's board, who thought it was another version).
+- **`goal` and titles** follow the "Writing" section: what the version brings, with no catchphrase and no selling "so that ...". A sponsor decision that changes a version's goal or its way of shipping (for example a single delivery instead of several) updates `goal` in the same turn.
 - **`questions`**: **only those still waiting for an answer from the sponsor**. A question that is answered, withdrawn or no longer relevant **leaves the file at once**. Short, clear `text`, with what the team will do without an answer (`default`).
 - **`tests`**: **only what the sponsor must check themselves, for the current version, and still relevant**. No story number or criterion: `title` in a few words, `how` in one or two sentences they can follow without knowing anything about the project, `when` (`now`, or "after … is shipped"). A test done or no longer useful leaves the file. What belongs to QA or DevOps never appears there.
 - No truncation: every text is short enough to be read in full.

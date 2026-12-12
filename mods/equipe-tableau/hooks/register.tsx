@@ -63,6 +63,7 @@ const EN = {
   usRestantes: (n: number, total: number) => `${n} of ${total} stories left`,
   fonctionnalites: (n: number, total: number) => `${n} of ${total} features done`,
   usDeLaVersion: 'User stories of this version',
+  nonRangees: (_n: number) => 'Under no feature: ',
   usRestantesCourt: (n: number, total: number) => `${n} left of ${total}`,
   aVenir: 'Upcoming',
   livrees: 'Shipped',
@@ -118,6 +119,7 @@ const FR: typeof EN = {
   usRestantes: (n: number, total: number) => `${n} US restantes sur ${total}`,
   fonctionnalites: (n: number, total: number) => `${n} fonctionnalités faites sur ${total}`,
   usDeLaVersion: 'User stories de la version',
+  nonRangees: (n: number) => (n === 1 ? 'Non rangée : ' : 'Non rangées : '),
   usRestantesCourt: (n: number, total: number) => `${n} restantes sur ${total}`,
   aVenir: 'À venir',
   livrees: 'Livrées',
@@ -277,7 +279,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   const eq = joindre(dossier, '.equipe')
   const nom = dossier.split(/[\\/]/).filter(Boolean).pop() ?? dossier
   const vide: Snapshot = {
-    projet: nom, lu: Date.now(), incrementEnCours: '', perimetreDepart: '', us: [], epics: [], usParVersion: {}, tableau: null, feedbackChemin: '', feedbackEnAttente: [],
+    projet: nom, lu: Date.now(), incrementEnCours: '', perimetreDepart: '', us: [], epics: [], usParVersion: {}, usTableauParVersion: {}, tableau: null, feedbackChemin: '', feedbackEnAttente: [],
     questions: [], checklist: [], journal: [], abouti: '', versions: [], tags: [], erreur: null,
   }
   if (!(await $.fs.exists(eq))) return { ...vide, erreur: (await textes($)).pasDeDossier(dossier) }
@@ -359,6 +361,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   // whose title starts with the version name ("## V4.1 - ...")
   const nomDe = (t: string) => (t.trim().split(/[\s(]+/)[0] ?? '').toLowerCase()
   const usParVersion: Record<string, string[]> = {}
+  const usTableauParVersion: Record<string, string[]> = {}  // only the rows of the section's story table
   const ajouter = (v: string, id: string) => {
     if (v === '') return
     const l = (usParVersion[v] ??= [])
@@ -377,10 +380,11 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
     // stories that were abandoned or moved elsewhere; an abandoned story never counts
     const lignesTableau = bloc.split(/\r?\n/).filter(l => /^\s*\|/.test(l) && /US-\d+/.test(l))
     const source = lignesTableau.length > 0 ? lignesTableau.join('\n') : bloc
-    for (const id of source.match(/US-\d+/g) ?? []) {
+    for (const id of source.match(/US-\d+[a-z]?/g) ?? []) {
       const u = us.find(x => x.id === id)
-      if (u && /^(abandonn|abandoned|dropped)/i.test(u.statut.trim())) continue
+      if (u && /^(abandonn|abandoned|dropped|discarded|écart|ecart)/i.test(u.statut.trim())) continue
       ajouter(v, id)
+      if (lignesTableau.length > 0) { const t = (usTableauParVersion[v] ??= []); if (!t.includes(id)) t.push(id) }
     }
   }
 
@@ -451,7 +455,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
 
   return {
     ...vide, incrementEnCours, perimetreDepart, us, epics,
-    questions: listeQuestions, checklist: listeChecklist, journal: derniers, abouti, versions, tags, usParVersion, tableau, feedbackChemin: joindre(eq, 'app-feedback.md'), feedbackEnAttente: await listerFeedback($, joindre(eq, 'app-feedback.md')),
+    questions: listeQuestions, checklist: listeChecklist, journal: derniers, abouti, versions, tags, usParVersion, usTableauParVersion, tableau, feedbackChemin: joindre(eq, 'app-feedback.md'), feedbackEnAttente: await listerFeedback($, joindre(eq, 'app-feedback.md')),
   }
 }
 
@@ -790,6 +794,13 @@ export const register: Register = on => {
                     </Box>
                   )
                 })}
+                {(() => {
+                  // stories of the version (backlog) filed under no feature: the board is behind
+                  const rangees = new Set(f.flatMap(x => x.us ?? []))
+                  const orphelines = ((s.usTableauParVersion ?? {})[court(v.nom)] ?? []).filter(id => !rangees.has(id))
+                  if (v.statut === 'livree' || orphelines.length === 0) return null
+                  return <Text size="footnote" color="warning">⚠  {T.nonRangees(orphelines.length)}{orphelines.join(', ')}</Text>
+                })()}
               </Box>
             )}
           </Box>
