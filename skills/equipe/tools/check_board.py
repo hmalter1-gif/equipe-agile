@@ -50,6 +50,40 @@ def version_section(backlog: str, name: str) -> str:
     return ""
 
 
+ONLY_ID = re.compile(r"^\**\s*(US-\d+[a-z]?)\s*\**$")
+SEPARATOR = re.compile(r"^\s*\|[\s:|-]+\|?\s*$")
+
+
+def cells(line: str) -> list:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def stories_in_table(block: str) -> list:
+    """Stories of the table rows, read from the "US"/"Story" column only (not stories cited in other columns)."""
+    ids = []
+    column = None
+    lines = block.splitlines()
+    for i, line in enumerate(lines):
+        if not line.lstrip().startswith("|"):
+            column = None
+            continue
+        nxt = lines[i + 1] if i + 1 < len(lines) else ""
+        if SEPARATOR.match(nxt) and "-" in nxt:
+            names = [c.lower() for c in cells(line)]
+            column = next((k for k, n in enumerate(names) if n in ("us", "story", "stories", "user story")), None)
+            continue
+        if SEPARATOR.match(line):
+            continue
+        cs = cells(line)
+        if column is not None and column < len(cs):
+            m = ONLY_ID.match(cs[column])
+        else:
+            m = next((ONLY_ID.match(c) for c in cs if ONLY_ID.match(c)), None)
+        if m and m.group(1) not in ids:
+            ids.append(m.group(1))
+    return ids
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -75,12 +109,12 @@ def main() -> int:
     if not block:
         print(f'backlog.md: no "## {name}" section.')
         return 1
-    rows = [l for l in block.splitlines() if l.lstrip().startswith("|") and STORY.search(l)]
+    table_ids = stories_in_table(block)
     # no story table: the increment is not split yet, nothing to file
-    split = bool(rows)
+    split = bool(table_ids)
     statuses = {}
     expected = []
-    for sid in dict.fromkeys(STORY.findall("\n".join(rows))):
+    for sid in table_ids:
         statuses[sid] = story_status(eq, sid)
         if not ABANDONED.match(statuses[sid]):
             expected.append(sid)

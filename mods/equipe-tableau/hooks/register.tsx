@@ -378,13 +378,31 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
     if (!/^(mvp|v\d[\d.]*|abouti)$/.test(v)) continue
     // if the section has a table of stories, only its rows count: the prose also mentions
     // stories that were abandoned or moved elsewhere; an abandoned story never counts
-    const lignesTableau = bloc.split(/\r?\n/).filter(l => /^\s*\|/.test(l) && /US-\d+/.test(l))
-    const source = lignesTableau.length > 0 ? lignesTableau.join('\n') : bloc
-    for (const id of source.match(/US-\d+[a-z]?/g) ?? []) {
+    // in a table, only the "US"/"Story" column counts: other columns ("Waits for"...) cite other stories
+    const idsTableau: string[] = []
+    const lignesB = bloc.split(/\r?\n/)
+    const separateur = (l: string) => /^\s*\|[\s:|-]+\|?\s*$/.test(l) && l.includes('-')
+    const cellules = (l: string) => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim())
+    const seulId = (c: string) => c.match(/^\**\s*(US-\d+[a-z]?)\s*\**$/)?.[1]
+    let colonne: number | null = null
+    lignesB.forEach((l, i) => {
+      if (!/^\s*\|/.test(l)) { colonne = null; return }
+      if (separateur(lignesB[i + 1] ?? '')) {
+        const k = cellules(l).findIndex(c => /^(us|story|stories|user story)$/i.test(c))
+        colonne = k >= 0 ? k : null
+        return
+      }
+      if (separateur(l)) return
+      const cs = cellules(l)
+      const id = colonne !== null && colonne < cs.length ? seulId(cs[colonne] ?? '') : cs.map(seulId).find(x => x)
+      if (id && !idsTableau.includes(id)) idsTableau.push(id)
+    })
+    const source = idsTableau.length > 0 ? idsTableau : (bloc.match(/US-\d+[a-z]?/g) ?? [])
+    for (const id of source) {
       const u = us.find(x => x.id === id)
       if (u && /^(abandonn|abandoned|dropped|discarded|écart|ecart)/i.test(u.statut.trim())) continue
       ajouter(v, id)
-      if (lignesTableau.length > 0) { const t = (usTableauParVersion[v] ??= []); if (!t.includes(id)) t.push(id) }
+      if (idsTableau.length > 0) { const t = (usTableauParVersion[v] ??= []); if (!t.includes(id)) t.push(id) }
     }
   }
 
