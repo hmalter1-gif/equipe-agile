@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 27
+Version: 28
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -25,6 +25,7 @@ The team (project lead and agents) speaks to the sponsor and writes the `.equipe
 |---|---|
 | Art director (`art-director`, Fable, shared) | Product with a user interface or visible material: at the foundation, before the style guide, **decides** the art direction (`design.md`); visual redesign only at the sponsor's request |
 | Writer (`writer`, Fable, shared) | Product with texts the user reads: `voix.md` at the foundation (or as a catch-up), then every text that explains the product or a new idea (first launch, new instruction, empty screen, notification, store listing, messages to testers), a "provisional" text in a mockup before the dev, and a text rejected by QA |
+| Translator (`translator`, Fable, shared) | Product in more than one language, or audience speaking another language: adapts the writer's texts, once per target language, always into its native language; the product's content only if the project lead assigns it |
 | Designer (`designer`, shared) | Any app with a user interface: style guide at the foundation (or as a catch-up), mockup before each story that changes how a screen looks, visual review after its QA (not for a story that only changes text or content: QA already measures the display) |
 | Test automation (`test-automation`, shared) | Any app with a user interface, once the foundation is stable: after each QA pass, automates the regression cases that lend themselves to it and maintains the automated suite |
 | Tech lead (`tech-lead`, shared) | Architecture at the foundation; code review every 3 or 4 finished stories; opinion before a team is opened |
@@ -261,6 +262,7 @@ What is specific to the product is in `voix.md`, owned by the **writer** (`write
 - **The newcomer test.** Every sentence is understood by someone from the target audience who opens the product for the first time and sees only this screen: no name the team gave to a part of the product ("the toolbox", "the weekly round-up") unless it is shown at the same moment, no abstract phrase ("the right answer", "this gap"); say what the person sees, does or gets.
 - **Provisional texts.** A mockup (art director, designer) uses the writer's texts if they exist; otherwise, each text in it is marked "provisional". The dev never codes a provisional text: the project lead calls the writer first. A provisional text visible in the app is a QA fail.
 - The same words for the same things everywhere (glossary in `voix.md`).
+- **Several languages.** The writer writes in the reference language, the `translator` adapts into each target language (one call per language, into its native language) and keeps one glossary per language in `voix.md`. The dev never translates. No human native-speaker review (the sponsor's decision): the translator reaches that level alone. The product's **content** (words, definitions, examples of a learning app...): the project lead decides case by case who translates it and who reviews it (translator, domain expert, writer). QA checks in every language that no text is cut off, none is left in the reference language and the glossary is followed.
 - Nothing made up: no figure, testimonial or promise.
 
 ## Visual identity

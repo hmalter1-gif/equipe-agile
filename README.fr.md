@@ -20,6 +20,7 @@ L'idée de départ : arrêter de superviser Claude étape par étape, devant l'�
 | Tech lead | `tech-lead` | Opus | Architecture, revues de code, choix des modèles par US |
 | Directeur artistique | `art-director` | Fable | Début d'un produit avec une interface : décide de sa direction visuelle, pour qu'il ne ressemble pas au style par défaut d'une IA |
 | Rédacteur | `writer` | Fable | Produit avec des textes lus par l'utilisateur : tient la voix et écrit chaque texte qui explique le produit, pour qu'un nouveau venu comprenne du premier coup |
+| Traducteur | `translator` | Fable | Produit en plus d'une langue : adapte les textes du rédacteur dans chaque langue cible, toujours vers sa langue maternelle |
 | Designer | `designer` | Fable pour créer, Sonnet pour vérifier | Produit avec une interface |
 | Automaticien | `test-automation` | Sonnet | Tests de bout en bout en boîte noire |
 | Sécurité | `security` | Opus | Données personnelles, réseau, exposition : audit avant chaque mise en prod, avec droit de blocage |
