@@ -105,6 +105,7 @@ Ce mode consomme beaucoup de tokens : plusieurs agents, des recettes, des revues
 
 - Les règles des agents (pas de `push --force`, accord avant toute exposition sur Internet, attaques bornées, pas de suppression de données) sont des **instructions, pas des contrôles techniques**. Un agent qui dérive, ou qui lit une page web piégée, n'a pas d'autre filet que tes permissions.
 - Ne lance pas `/equipe` en mode de permissions contourné. Garde une confirmation sur `git push`, `ssh`, `gh repo` et tes commandes de déploiement (règles « ask » dans ton `settings.json`).
+- Le plugin installe quelques garde-fous automatiques (hooks de Claude Code, Python 3 requis, aucun token dépensé) : dans un projet `/equipe`, ils refusent un changement de branche dans le dossier principal du projet, un agent de production tant que la dernière version livrée n'a pas sa rétro ou pour une US d'une version à venir, et empêchent le chef de projet de rendre la main tant que le tableau ne suit pas le backlog ou que la rétro manque.
 - Pour désactiver tout déploiement automatique, laisse la cible de déploiement à « aucune » dans tes réglages.
 - L'agent sécurité n'attaque que ce que tu possèdes : par défaut `localhost` ou une préproduction jetable, et toute autre cible exige ta confirmation écrite que tu en es propriétaire ou autorisé.
 

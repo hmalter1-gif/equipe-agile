@@ -12,5 +12,7 @@ Format per increment:
 Figures: stories done, KO round trips, blocked stories, cut-offs, teams used
 What worked:
 What got stuck:
+Answers to open questions:
 Actions: <action> - for this project | proposed for the common template - status
+Consumption: by role, where the tokens went
 ```

@@ -1,0 +1,48 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" prompt 2>/dev/null || python -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" prompt",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" bash 2>/dev/null || python -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" bash",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" agent 2>/dev/null || python -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" agent",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" stop 2>/dev/null || python -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

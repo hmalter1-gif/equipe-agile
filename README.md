@@ -107,6 +107,7 @@ This mode uses a lot of tokens: several agents, QA passes, reviews. It is made f
 
 - The agents' rules (no `push --force`, consent before any exposure on the Internet, bounded attacks, no data deletion) are **instructions, not technical controls**. An agent that drifts, or that reads a booby-trapped web page, has no other safety net than your permissions.
 - Don't run `/equipe` in a bypassed permissions mode. Keep a confirmation on `git push`, `ssh`, `gh repo` and your deployment commands ("ask" rules in your `settings.json`).
+- The plugin installs a few automatic guards (Claude Code hooks, Python 3 required, no tokens spent): in an `/equipe` project, they refuse a branch switch in the main project folder, a production agent while the last shipped version has no retrospective or for a story of an upcoming version, and keep the project lead from handing back while the board lags behind the backlog or the retrospective is missing.
 - To disable any automatic deployment, leave the deployment target at "none" in your settings.
 - The security agent only attacks what you own: by default `localhost` or a throwaway staging environment, and any other target requires your written confirmation that you own it or are authorized.
 

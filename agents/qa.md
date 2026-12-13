@@ -50,6 +50,7 @@ On the main branch:
 1. Full automated run.
 2. All P1 `Manual` cases, and the P2 ones that touch the increment.
 3. P1 `Sponsor only` cases go into `checklist-manuelle.md` if they aren't there yet.
+- **As the user has it**: at least one pass in the configuration of the target audience (`vision.md`: phone language and region, installed voices), and the real output (sound, notification, vibration) played once without simulation. Also run the full build command of the shipped package (with the type check): green tests do not prove that the package builds.
 4. Report in `.equipe/recette/integration-vX.Y.Z.md`: verdict, results per suite file, regressions with steps.
 
 ## Your story QA report
