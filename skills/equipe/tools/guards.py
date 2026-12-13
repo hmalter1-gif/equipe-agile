@@ -120,9 +120,10 @@ def backlog_sections(project: Path) -> dict:
 
 
 def separate_versions(project: Path) -> list:
-    """A version that appeared on the board while the current version is not shipped must come from a
-    request from the sponsor quoted in the journal (a line with the version's name, the word "sponsor" and a
-    quote mark)."""
+    """A separate version (inserted before the version that followed the current one, or named as a
+    sub-version of the current one) that appeared on the board while the current version is not shipped
+    must come from a request from the sponsor quoted in the journal (a line with the version's name,
+    the word "sponsor" and a quote mark)."""
     eq = project / ".equipe"
     board = json.loads((eq / "tableau.json").read_text(encoding="utf-8"))
     versions = cb.key(board, "versions", default=[])
@@ -137,7 +138,13 @@ def separate_versions(project: Path) -> list:
     gaps = []
     if snapshot:
         previous = snapshot.get("current", "")
-        new = [n for n in names if n not in snapshot.get("names", [])]
+        old = snapshot.get("names", [])
+        # the version that followed the current one: a version inserted before it is "separate";
+        # a version added further down the roadmap is the PM's normal work
+        after = old[old.index(previous) + 1:] if previous in old else []
+        following = next((n for n in after if n in names), None)
+        new = [n for n in names if n not in old and
+               ((following and names.index(n) < names.index(following)) or (previous and n.startswith(previous)))]
         if new and status.get(previous) not in ("shipped", "livree"):
             try:
                 journal = (eq / "journal.md").read_text(encoding="utf-8")
