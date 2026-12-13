@@ -10,8 +10,9 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   retrospective of the last shipped version is missing, and an agent whose description cites a story
   of an upcoming version.
 - stop (Stop): in a linked project lead session, keeps the lead from handing back while the board,
-  the retrospective or the order of versions has a gap; if it has already blocked once, lets it
-  through and warns the sponsor.
+  the retrospective or the order of versions has a gap (including a version created while the current
+  version is not shipped, with no request from the sponsor quoted in the journal); if it has already
+  blocked once, lets it through and warns the sponsor.
 
 Each rule applies only from the template version that created it (the "Version:" line of the
 project's CONVENTIONS.md): a project changes rules at its kickoff, not in the middle of a version.
@@ -29,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_board as cb  # noqa: E402
 
 SESSIONS = Path(os.environ.get("EQUIPE_SESSIONS") or Path.home() / ".claude" / "equipe-sessions.json")
+SNAPSHOTS = Path(os.environ.get("EQUIPE_VERSIONS") or Path.home() / ".claude" / "equipe-versions.json")
 V_BOARD, V_RETRO = 27, 31
 FIXED_LIST_START = "2026-12-13"
 PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation",
@@ -117,6 +119,45 @@ def backlog_sections(project: Path) -> dict:
     return where
 
 
+def separate_versions(project: Path) -> list:
+    """A version that appeared on the board while the current version is not shipped must come from a
+    request from the sponsor quoted in the journal (a line with the version's name, the word "sponsor" and a
+    quote mark)."""
+    eq = project / ".equipe"
+    board = json.loads((eq / "tableau.json").read_text(encoding="utf-8"))
+    versions = cb.key(board, "versions", default=[])
+    names = [cb.key(v, "name", "nom") for v in versions]
+    status = {cb.key(v, "name", "nom"): cb.key(v, "status", "statut") for v in versions}
+    try:
+        snapshots = json.loads(SNAPSHOTS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        snapshots = {}
+    k = str(project.resolve())
+    snapshot = snapshots.get(k)
+    gaps = []
+    if snapshot:
+        previous = snapshot.get("current", "")
+        new = [n for n in names if n not in snapshot.get("names", [])]
+        if new and status.get(previous) not in ("shipped", "livree"):
+            try:
+                journal = (eq / "journal.md").read_text(encoding="utf-8")
+            except OSError:
+                journal = ""
+            lines = [l for l in journal.splitlines()
+                     if re.search(r"\bsponsor", l, re.I) and any(q in l for q in ('"', "\u201c", "\u00ab"))]
+            for n in new:
+                if not any(token(n).search(l) for l in lines):
+                    gaps.append(f"Version {n} was created while {previous} is not shipped. A separate version is "
+                                "created only at the sponsor's request: quote their request in the journal (a line "
+                                f"with \"sponsor\", their words in quotes and the name {n}), or file this work "
+                                "in the current or the next version (conventions, \"One version at a time\").")
+    if not gaps:
+        snapshots[k] = {"current": cb.key(board, "current_version", "version_en_cours", default=""), "names": names}
+        SNAPSHOTS.parent.mkdir(parents=True, exist_ok=True)
+        SNAPSHOTS.write_text(json.dumps(snapshots, ensure_ascii=False, indent=1), encoding="utf-8")
+    return gaps
+
+
 def stop_gaps(project: Path) -> list:
     v = template_version(project)
     gaps = []
@@ -128,6 +169,7 @@ def stop_gaps(project: Path) -> list:
         if code == 1:
             gaps.append(buffer.getvalue().strip())
     if v >= V_RETRO:
+        gaps += separate_versions(project)
         name, missing = retro_state(project)
         if missing == "absent":
             gaps.append(f"Version {name} is shipped and its retrospective is not in retro.md: run it now "

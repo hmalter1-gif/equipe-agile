@@ -1,4 +1,3 @@
 # App feedback
 
-Write here, one item per paragraph, what you notice while using the app. The team only reads this file when the current version ships.
-
+Feedback waiting for triage, added by the project lead from the thread: date - source - the sponsor's text word for word, then one line on the screenshot.

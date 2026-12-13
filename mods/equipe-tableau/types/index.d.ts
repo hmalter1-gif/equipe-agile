@@ -39,6 +39,7 @@ export type Tableau = {
   questions?: { num?: number | string; texte: string; defaut?: string }[]
   tests?: { titre: string; comment?: string; quand?: string }[]
   feedback?: { texte: string; devenu?: string }[]
+  message_testeurs?: { version?: string; texte: string; envoye?: boolean } | null
 }
 
 export type Snapshot = {

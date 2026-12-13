@@ -81,10 +81,11 @@ const EN = {
   aucune: 'None',
   pourToi: 'For you',
   fbEnAttente: 'Pending feedback',
-  fbTitre: 'User feedback for upcoming versions',
-  fbAjouter: 'Add feedback…',
-  fbOuvrir: 'Open the file',
-  fbDernierTri: 'Last triage',
+  fbTraites: 'Feedback handled',
+  mtTitre: 'Message to testers',
+  mtEnvoye: 'sent',
+  mtAEnvoyer: 'to send',
+  copier: 'Copy',
   questionsAttente: 'Questions waiting for your answer',
   sansReponse: 'Without an answer: ',
   tests: 'Tests to do yourself',
@@ -136,11 +137,12 @@ const FR: typeof EN = {
   usEnMouvement: 'User stories en mouvement',
   aucune: 'Aucune',
   pourToi: 'Pour toi',
-  fbEnAttente: 'Feedbacks en attente',
-  fbTitre: 'Feedback utilisateurs pour prochaines versions',
-  fbAjouter: 'Ajouter un retour…',
-  fbOuvrir: 'Ouvrir le fichier',
-  fbDernierTri: 'Dernier tri',
+  fbEnAttente: 'Retours en attente',
+  fbTraites: 'Retours traités',
+  mtTitre: 'Message aux testeurs',
+  mtEnvoye: 'envoyé',
+  mtAEnvoyer: 'à envoyer',
+  copier: 'Copier',
   questionsAttente: 'Questions qui attendent ta réponse',
   sansReponse: 'Sans réponse : ',
   tests: 'Tests à faire toi-même',
@@ -171,7 +173,6 @@ const R_SNAPSHOT = { plugin: 'equipe-tableau', key: 'snapshot' } as const
 const R_CANDIDATS = { plugin: 'equipe-tableau', key: 'candidats' } as const
 const R_DEPLIE = { plugin: 'equipe-tableau', key: 'deplie' } as const
 const R_DEPLIE_F = { plugin: 'equipe-tableau', key: 'deplieF' } as const
-const R_SAISIE_FB = { plugin: 'equipe-tableau', key: 'saisieFb' } as const
 
 
 const lireProjetCourant = async ($: any): Promise<string | null> => (await $.state.get(R_PROJET)).value ?? null
@@ -262,6 +263,12 @@ const normaliserTableau = (brut: unknown): Tableau | null => {
     feedback: liste(t.feedback)
       .filter(x => typeof (x.text ?? x.texte) === 'string')
       .map(x => ({ texte: txt(x, 'text', 'texte') as string, devenu: txt(x, 'outcome', 'devenu') })),
+    message_testeurs: ((mt: unknown) => {
+      if (!mt || typeof mt !== 'object') return null
+      const m = mt as Record<string, unknown>
+      const texte = txt(m, 'text', 'texte')
+      return texte === undefined ? null : { version: txt(m, 'version'), texte, envoye: (m.sent ?? m.envoye) === true }
+    })(t.tester_message ?? t.message_testeurs),
   }
 }
 
@@ -272,7 +279,7 @@ const listerFeedback = async ($: any, chemin: string): Promise<string[]> => {
   return texte
     .split(/\r?\n\s*\r?\n/)
     .map(b => b.trim())
-    .filter(b => b !== '' && !b.startsWith('#') && !/^(Écris ici|Write here)\b/.test(b))
+    .filter(b => b !== '' && !b.startsWith('#') && !/^(Écris ici|Write here|Retours en attente de tri|Feedback waiting)\b/.test(b))
 }
 
 const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
@@ -705,7 +712,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Progress, Input, Markdown } = $.ui.resolve(e)
+    const { Box, Text, Button, Progress } = $.ui.resolve(e)
     const T = await textes($)
     const ago = (ms: number) => depuis(ms, T.jours)
     const s = await lireSnapshot($)
@@ -917,7 +924,6 @@ export const register: Register = on => {
     const FAIT = /^(done|terminée|terminee|recette ok|qa passed)\b/i
     const finies = usIncr.filter(u => FAIT.test(u.statut.trim())).length
     const mustRestantes = usIncr.filter(u => /Must/i.test(u.priorite) && !FAIT.test(u.statut.trim())).length
-    const saisieFb: number = (await $.state.get(R_SAISIE_FB)).value ?? 0
     const actifs = liste.filter(a => a.statut === 'en cours')
     const recents = liste.filter(a => a.statut !== 'en cours').slice(-5).reverse()
     const depart = (s.perimetreDepart.match(/\d+/) ?? [''])[0]
@@ -1005,38 +1011,23 @@ export const register: Register = on => {
               <Text size="footnote" dimColor>{T.devine}</Text>
             </Box>
           )}
-          {ligne('fba', T.fbTitre, '', '§fba')}
-          {ouvert === '§fba' && (
-            <Box flexDirection="column" paddingLeft={3} gap={1}>
-              <Box width="100%" flexDirection="column">
-                <Input
-                  key={`fb-saisie-${saisieFb}`}
-                  rows={3}
-                  placeholder={T.fbAjouter}
-                  onSubmit={async (valeur: string) => {
-                    const texte = valeur.trim()
-                    if (texte === '' || s.feedbackChemin === '') return
-                    let actuel = ''
-                    try { actuel = await $.fs.read(s.feedbackChemin) } catch { actuel = '# App feedback\n' }
-                    await $.fs.write(s.feedbackChemin, `${actuel.replace(/\s*$/, '')}\n\n${texte}\n`)
-                    await $.state.set(R_SAISIE_FB, saisieFb + 1)
-                    await rafraichir($)
-                  }}
-                />
-              </Box>
-              <Markdown text={`[${T.fbOuvrir}](file:///${s.feedbackChemin.replace(/\\/g, '/')})`} />
-            </Box>
-          )}
-          {ligne('fbw', T.fbEnAttente, String(s.feedbackEnAttente.length), s.feedbackEnAttente.length > 0 || (s.tableau?.feedback ?? []).length > 0 ? '§fbw' : undefined)}
+          {ligne('fbw', T.fbEnAttente, String(s.feedbackEnAttente.length), s.feedbackEnAttente.length > 0 ? '§fbw' : undefined)}
           {ouvert === '§fbw' && (
             <Box flexDirection="column" paddingLeft={3} gap={1}>
               {s.feedbackEnAttente.map(x => <Text size="footnote">{x}</Text>)}
-              {(s.tableau?.feedback ?? []).length > 0 && (
-                <Box flexDirection="column" gap={0}>
-                  <Text size="footnote" weight="medium">{T.fbDernierTri}</Text>
-                  {(s.tableau?.feedback ?? []).map(x => <Text size="footnote" dimColor>{x.texte}{x.devenu ? `  →  ${x.devenu}` : ''}</Text>)}
-                </Box>
-              )}
+            </Box>
+          )}
+          {ligne('fbt', T.fbTraites, String((s.tableau?.feedback ?? []).length), (s.tableau?.feedback ?? []).length > 0 ? '§fbt' : undefined)}
+          {ouvert === '§fbt' && (
+            <Box flexDirection="column" paddingLeft={3} gap={0}>
+              {(s.tableau?.feedback ?? []).map(x => <Text size="footnote">{x.texte}{x.devenu ? `  →  ${x.devenu}` : '  →  ?'}</Text>)}
+            </Box>
+          )}
+          {s.tableau?.message_testeurs && ligne('mt', T.mtTitre, `${s.tableau.message_testeurs.version ?? ''} ${s.tableau.message_testeurs.envoye ? T.mtEnvoye : T.mtAEnvoyer}`.trim(), '§mt', s.tableau.message_testeurs.envoye ? undefined : 'warning')}
+          {ouvert === '§mt' && s.tableau?.message_testeurs && (
+            <Box flexDirection="column" paddingLeft={3} gap={1}>
+              <Text size="footnote">{s.tableau.message_testeurs.texte}</Text>
+              <Button key="mt-copier" variant="secondary" onPress={(press: any) => $.ui.copy({ text: s.tableau?.message_testeurs?.texte ?? '', surface: press.surface })}>{T.copier}</Button>
             </Box>
           )}
           {ligne('j', T.journal, String(s.journal.length), s.journal.length > 0 ? '§j' : undefined)}
