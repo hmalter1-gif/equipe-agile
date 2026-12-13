@@ -11,8 +11,9 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   of an upcoming version.
 - stop (Stop): in a linked project lead session, keeps the lead from handing back while the board,
   the retrospective or the order of versions has a gap (including a version created while the current
-  version is not shipped, with no request from the sponsor quoted in the journal); if it has already
-  blocked once, lets it through and warns the sponsor.
+  version is not shipped, or born at kickoff right after the new current version to hold a remainder,
+  with no request from the sponsor quoted in the journal); if it has already blocked once, lets it
+  through and warns the sponsor.
 
 Each rule applies only from the template version that created it (the "Version:" line of the
 project's CONVENTIONS.md): a project changes rules at its kickoff, not in the middle of a version.
@@ -31,7 +32,7 @@ import check_board as cb  # noqa: E402
 
 SESSIONS = Path(os.environ.get("EQUIPE_SESSIONS") or Path.home() / ".claude" / "equipe-sessions.json")
 SNAPSHOTS = Path(os.environ.get("EQUIPE_VERSIONS") or Path.home() / ".claude" / "equipe-versions.json")
-V_BOARD, V_RETRO = 27, 31
+V_BOARD, V_RETRO, V_REMAINDER = 27, 31, 32
 FIXED_LIST_START = "2026-12-13"
 PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation",
               "art-director", "marketer", "domain-expert",
@@ -119,16 +120,29 @@ def backlog_sections(project: Path) -> dict:
     return where
 
 
-def separate_versions(project: Path) -> list:
-    """A separate version (inserted before the version that followed the current one, or named as a
-    sub-version of the current one) that appeared on the board while the current version is not shipped
-    must come from a request from the sponsor quoted in the journal (a line with the version's name,
-    the word "sponsor" and a quote mark)."""
+def quotes_sponsor(line: str, name: str) -> bool:
+    """The line cites the sponsor and the version's name is in their words, inside quotes
+    ("V6.4" or "6.4")."""
+    if not re.search(r"\bsponsor", line, re.I):
+        return False
+    base = re.sub(r"^[Vv](?=\d)", "", name)
+    pattern = re.compile(rf"(?<![\w.])(?:[Vv]\s?)?{re.escape(base)}(?![\w]|\.\d)", re.I)
+    quotes = [a or b or c for a, b, c in re.findall("\u00ab([^\u00bb]*)\u00bb|\"([^\"]*)\"|\u201c([^\u201d]*)\u201d", line)]
+    return any(pattern.search(q) for q in quotes)
+
+
+def separate_versions(project: Path, v: int = V_RETRO) -> list:
+    """A separate version must come from a request from the sponsor quoted in the journal (a line with the
+    word "sponsor" and their words in quotes, the version's name inside the quotes). Separate: a version
+    that appeared while the current version is not shipped, inserted before the version that followed the
+    current one or named as a sub-version of it; and (v32) a version that appeared right after the new
+    current version, before the next step of the roadmap, to hold a remainder at kickoff."""
     eq = project / ".equipe"
     board = json.loads((eq / "tableau.json").read_text(encoding="utf-8"))
     versions = cb.key(board, "versions", default=[])
-    names = [cb.key(v, "name", "nom") for v in versions]
-    status = {cb.key(v, "name", "nom"): cb.key(v, "status", "statut") for v in versions}
+    names = [cb.key(v_, "name", "nom") for v_ in versions]
+    status = {cb.key(v_, "name", "nom"): cb.key(v_, "status", "statut") for v_ in versions}
+    current = cb.key(board, "current_version", "version_en_cours", default="")
     try:
         snapshots = json.loads(SNAPSHOTS.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -139,27 +153,43 @@ def separate_versions(project: Path) -> list:
     if snapshot:
         previous = snapshot.get("current", "")
         old = snapshot.get("names", [])
-        # the version that followed the current one: a version inserted before it is "separate";
-        # a version added further down the roadmap is the PM's normal work
-        after = old[old.index(previous) + 1:] if previous in old else []
-        following = next((n for n in after if n in names), None)
-        new = [n for n in names if n not in old and
-               ((following and names.index(n) < names.index(following)) or (previous and n.startswith(previous)))]
-        if new and status.get(previous) not in ("shipped", "livree"):
-            try:
-                journal = (eq / "journal.md").read_text(encoding="utf-8")
-            except OSError:
-                journal = ""
-            lines = [l for l in journal.splitlines()
-                     if re.search(r"\bsponsor", l, re.I) and any(q in l for q in ('"', "\u201c", "\u00ab"))]
-            for n in new:
-                if not any(token(n).search(l) for l in lines):
+
+        def before_the_next(start: str) -> list:
+            # new versions inserted between `start` and the version that already followed it;
+            # a version added further down the roadmap is the PM's normal work
+            if start not in old or start not in names:
+                return []
+            following = next((n for n in old[old.index(start) + 1:] if n in names), None)
+            end = names.index(following) if following else len(names)
+            return [n for n in names[names.index(start) + 1:end] if n not in old]
+
+        try:
+            journal = (eq / "journal.md").read_text(encoding="utf-8")
+        except OSError:
+            journal = ""
+        lines = journal.splitlines()
+        seen = set()
+        if status.get(previous) not in ("shipped", "livree"):
+            new = before_the_next(previous) + [n for n in names if n not in old and previous
+                                               and n.startswith(previous)]
+            for n in dict.fromkeys(new):
+                seen.add(n)
+                if not any(quotes_sponsor(l, n) for l in lines):
                     gaps.append(f"Version {n} was created while {previous} is not shipped. A separate version is "
                                 "created only at the sponsor's request: quote their request in the journal (a line "
-                                f"with \"sponsor\", their words in quotes and the name {n}), or file this work "
-                                "in the current or the next version (conventions, \"One version at a time\").")
+                                f"with \"sponsor\" and their words in quotes, with the name {n} inside the quotes), "
+                                "or file this work in the current version or the backlog (conventions, \"One version "
+                                "at a time\").")
+        if v >= V_REMAINDER and current != previous:
+            for n in before_the_next(current):
+                if n not in seen and not any(quotes_sponsor(l, n) for l in lines):
+                    gaps.append(f"Version {n} appeared right after {current}, at kickoff. A remainder does not create "
+                                "a version: what serves the objective goes into the current version, the rest waits "
+                                "in the backlog without a version. Or quote the sponsor's request in the journal (a "
+                                f"line with \"sponsor\" and their words in quotes, with the name {n} inside the "
+                                "quotes) (conventions, \"The remainder waits without a version\").")
     if not gaps:
-        snapshots[k] = {"current": cb.key(board, "current_version", "version_en_cours", default=""), "names": names}
+        snapshots[k] = {"current": current, "names": names}
         SNAPSHOTS.parent.mkdir(parents=True, exist_ok=True)
         SNAPSHOTS.write_text(json.dumps(snapshots, ensure_ascii=False, indent=1), encoding="utf-8")
     return gaps
@@ -176,7 +206,7 @@ def stop_gaps(project: Path) -> list:
         if code == 1:
             gaps.append(buffer.getvalue().strip())
     if v >= V_RETRO:
-        gaps += separate_versions(project)
+        gaps += separate_versions(project, v)
         name, missing = retro_state(project)
         if missing == "absent":
             gaps.append(f"Version {name} is shipped and its retrospective is not in retro.md: run it now "

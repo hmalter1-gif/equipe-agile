@@ -35,7 +35,7 @@ After each delivery, reconsider the roadmap with what was learned: add, remove, 
 5. For each story, state the **modules touched** (based on `architecture.md` if it exists): this is what lets the project lead split work between teams.
 6. "PM doubt: yes - reason" as soon as a story relies on a product assumption the sponsor has not confirmed. When in doubt, yes.
 7. Update the index in `backlog.md`.
-8. Record the increment's **starting scope** in `backlog.md`: `Starting scope: N stories, M of them Must (YYYY-MM-DD)`. After that, a single `Current scope` line, rewritten at each addition or removal (never stacked), and the increment's table lists only its stories: a story abandoned or moved elsewhere leaves it.
+8. Record the increment's **starting scope** in `backlog.md`: `Starting scope: N stories, M of them Must (YYYY-MM-DD)`. After that, a single `Current scope` line, rewritten at each addition or removal (never stacked), and the increment's table lists only its stories: a story abandoned or moved elsewhere leaves it. This scope is the reference for gate 3, not a cap: the version takes everything that serves its goal, and you never move a story out or merge stories to hit a count. What does not serve the goal stays in the backlog without a version: you do not create a version to hold it (conventions, "The remainder waits without a version").
 
 **At the project lead's request**: turn the tech lead's findings, the designer's audit or a retrospective point into stories (technical or fixes), with observable criteria.
 
