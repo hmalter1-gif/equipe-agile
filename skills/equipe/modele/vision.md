@@ -10,6 +10,6 @@ The direction that guides choices: where the product is heading, and what it wil
 
 ## Roadmap
 
-| Increment | Goal | Epics | Status |
+| Version | Goal | Success sign | Status |
 |---|---|---|---|
 | MVP | | | Upcoming |

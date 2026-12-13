@@ -7,6 +7,8 @@
       "title": "What the version brings, in a few words",
       "status": "in_progress",
       "goal": "One sentence: what the sponsor will be able to do at the end of this version that they cannot do today.",
+      "sign": "What the sponsor will see when the goal is reached, observable from the outside.",
+      "releases": [],
       "features": [
         {
           "title": "A feature, said the way the sponsor will experience it",

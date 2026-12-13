@@ -37,7 +37,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 ## Release (your decision, not the sponsor's)
 You never ask the sponsor whether to tag or push, and you do not wait for their checklist to do it: it does not block the release.
 Criteria:
-- all Must stories of the increment are "Done" and integrated, none is "Blocked";
+- the package's stories are "Done" and integrated, none is "Blocked" (a release goes out on the sponsor's decision when it goes to testers or a store: conventions, "Versions and releases");
 - the full suite is green on the main branch, **including the test automation engineer's automated suite**;
 - the project lead had an **integration QA** run on the main branch (main end-to-end journeys) with an OK verdict;
 - the app starts from a clean clone with the README commands;
@@ -45,7 +45,7 @@ Criteria:
 
 If yes:
 0. Run the package check if there is one.
-1. Tag `vX.Y.Z` (minor per increment, patch for a fix) and **push** branch and tag.
+1. Tag `vX.Y.Z` (minor at a version's first release, patch for each following release of the same version) and **push** branch and tag.
 2. Deploy if a target exists: the one in the user's settings (`~/.claude/equipe-agile/reglages.md`, for example a small server on the local network reachable over SSH), otherwise a local delivery (package, archive) documented in the README. Local network only without the sponsor's agreement.
 3. Check after deployment (the app responds, main journey OK), document the deployment and the rollback in the `README.md`.
 4. Write release notes in `journal.md`.

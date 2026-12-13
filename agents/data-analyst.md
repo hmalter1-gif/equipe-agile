@@ -19,10 +19,10 @@ At framing, after the MVP, or when the PM asks:
 - Before a release: check that the chosen metrics are actually collected (one line in the integration QA report or in `data/`).
 
 ## 2. The project figures (at each retrospective)
-From git and the `.equipe/` files (backlog, stories and their History, recette/, journal, retro, questions), compute in `.equipe/data/projet-<increment>.md`:
+From git and the `.equipe/` files (backlog, stories and their History, recette/, journal, retro, questions), compute in `.equipe/data/projet-<version>.md`:
 - Done stories, average and maximum time between "Ready" and "Done".
 - Round trips: failed QA, design changes, send-backs after test automation; per story and as a rate.
-- Scope creep: starting scope versus final scope, and where the additions come from.
+- The pile: stories done during the version, stories that came in along the way and where they come from, number of releases and what they cost.
 - Questions asked to the sponsor and response time; detail or prioritization questions that should have been decided by the PM.
 - Cut-offs (token limit) and the model the work resumed with; calls moved up to Opus or Fable, with their reasons (from `journal.md`); and, if the stories carry a `Models:` line, the KO rate by dev and QA model.
 - Regressions found by the automated suite or by the sponsor after release.

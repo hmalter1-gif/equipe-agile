@@ -36,7 +36,7 @@ Optional agents are only called when their trigger is met.
 
 - **The coordinator doesn't create.** The project lead assigns, checks and relays; it writes no code, no spec, no mockup.
 - **Agile, for real.** Epics, INVEST user stories, Given / when / then criteria, Definition of Ready and Definition of Done, successive versions, and no final version: a direction guides the choices, and the product improves version after version.
-- **Ship first, polish later.** An increment's scope is frozen when it is split; whatever comes up along the way goes to the next increment. Musts before Shoulds. If the increment grows by more than 50%, the team stops and you decide.
+- **A version is a goal, a release is a package.** A version is a roadmap step, defined by its goal and a success sign you can see. The PM keeps a single ordered pile: whatever comes up along the way takes its place in it, and only what breaks use jumps to the top. Releases to testers go out as often as needed, without creating a version. Only you create a version, and you confirm when its goal is reached.
 - **Independent QA.** It never receives the dev's opinion, judges on a clean copy of the commit, and proves every verdict.
 - **Nothing to redo by hand.** QA maintains a regression suite; test automation automates what lends itself to it.
 - **Evidence before claims.** An agent only writes "green" or "fixed" with the command's output in front of it, and the project lead checks in git.
@@ -86,7 +86,7 @@ On first launch, the project lead asks you a single question to fill in your set
 <img src="docs/panel-in-progress.png" alt="The panel, In progress tab" width="49%"> <img src="docs/panel-roadmap.png" alt="The panel, Roadmap tab" width="49%">
 
 A second plugin, `equipe-tableau`, shows progress next to the conversation, **without calling the model** (no tokens):
-- **In progress**: the current version and its progress, scope creep, the agents at work, the user stories by status, and what is waiting for you (questions still open, tests to do yourself), in plain language.
+- **In progress**: the current version, its goal, its success sign and its releases, the agents at work, the user stories by status, and what is waiting for you (questions still open, tests to do yourself), in plain language.
 - **Roadmap**: the shipped, current and upcoming versions, each with its features (✓ done, ⚙ in development, ○ to do).
 
 It reads `.equipe/tableau.json`, which the project lead keeps up to date. Its labels follow the `Language` setting (English and French). What it reads, and only locally: the project's `.equipe/` files, the git tags, your settings file and the history of the current conversation (to find the thread's project). **It sends nothing anywhere, and writes to a single file: `.equipe/app-feedback.md`, when you add feedback from the panel.**

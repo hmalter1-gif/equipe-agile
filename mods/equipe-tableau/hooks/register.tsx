@@ -69,10 +69,12 @@ const EN = {
   livrees: 'Shipped',
   tags: 'Tagged versions: ',
   pasDeRoadmap: 'No roadmap table in vision.md.',
-  incrementEnCours: 'Current increment',
+  incrementEnCours: 'Current version',
   inconnu: 'Unknown',
-  mustRestantes: 'Musts left',
-  perimetre: 'Scope (start → today)',
+  objectif: 'Goal',
+  signe: 'Success sign',
+  envois: 'Releases',
+  envoisVal: (n: number, paquet?: string, date?: string) => `${n}${paquet ? `, last ${paquet}` : ''}${date ? ` (${date})` : ''}`,
   equipe: 'Team',
   agents: 'Agents at work',
   depuis: (t: string) => `for ${t}`,
@@ -126,10 +128,12 @@ const FR: typeof EN = {
   livrees: 'Livrées',
   tags: 'Versions taguées : ',
   pasDeRoadmap: 'Pas de tableau de roadmap dans vision.md.',
-  incrementEnCours: 'Incrément en cours',
+  incrementEnCours: 'Version en cours',
   inconnu: 'Inconnu',
-  mustRestantes: 'Must restantes',
-  perimetre: 'Périmètre (départ → aujourd\'hui)',
+  objectif: 'Objectif',
+  signe: 'Signe d\'atteinte',
+  envois: 'Envois',
+  envoisVal: (n: number, paquet?: string, date?: string) => `${n}${paquet ? `, dernier ${paquet}` : ''}${date ? ` (${date})` : ''}`,
   equipe: 'Équipe',
   agents: 'Agents au travail',
   depuis: (t: string) => `depuis ${t}`,
@@ -250,6 +254,8 @@ const normaliserTableau = (brut: unknown): Tableau | null => {
         titre: txt(v, 'title', 'titre'),
         statut: statutVersion(txt(v, 'status', 'statut')),
         objectif: txt(v, 'goal', 'objectif'),
+        signe: txt(v, 'sign', 'signe'),
+        envois: liste(v.releases ?? v.envois).map(e => ({ paquet: txt(e, 'package', 'paquet'), date: txt(e, 'date'), contenu: txt(e, 'content', 'contenu') })),
         fonctionnalites: liste(v.features ?? v.fonctionnalites)
           .filter(f => typeof (f.title ?? f.titre) === 'string')
           .map(f => ({ titre: txt(f, 'title', 'titre') as string, etat: etatFonction(txt(f, 'state', 'etat')), us: ((Array.isArray(f.stories) ? f.stories : Array.isArray(f.us) ? f.us : []) as unknown[]).filter(x => typeof x === 'string') as string[] })),
@@ -286,7 +292,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   const eq = joindre(dossier, '.equipe')
   const nom = dossier.split(/[\\/]/).filter(Boolean).pop() ?? dossier
   const vide: Snapshot = {
-    projet: nom, lu: Date.now(), incrementEnCours: '', perimetreDepart: '', us: [], epics: [], usParVersion: {}, usTableauParVersion: {}, tableau: null, feedbackChemin: '', feedbackEnAttente: [],
+    projet: nom, lu: Date.now(), incrementEnCours: '', us: [], epics: [], usParVersion: {}, usTableauParVersion: {}, tableau: null, feedbackChemin: '', feedbackEnAttente: [],
     questions: [], checklist: [], journal: [], abouti: '', versions: [], tags: [], erreur: null,
   }
   if (!(await $.fs.exists(eq))) return { ...vide, erreur: (await textes($)).pasDeDossier(dossier) }
@@ -307,11 +313,9 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
     lire($, joindre(eq, 'journal.md')),
   ])
 
-  // Current increment and starting scope (English or French labels)
-  const inc = backlog.match(/(?:Current increment|Incrément en cours)\s*:\s*\*\*([^*]+)\*\*/i)
-  const incrementEnCours = inc ? (inc[1] ?? '').trim() : sansMarkdown(champ(backlog, 'Current increment|Incrément en cours')).slice(0, 120)
-  const per = backlog.match(/(?:Starting scope|Périmètre de départ)[^:]*:\s*([^\n(]+)/i)
-  const perimetreDepart = per ? sansMarkdown((per[1] ?? '')).replace(/\*+$/, '').trim() : ''
+  // Current version (former name: Current increment), English or French labels
+  const inc = backlog.match(/(?:Current version|Current increment|Version en cours|Incrément en cours)\s*:\s*\*\*([^*]+)\*\*/i)
+  const incrementEnCours = inc ? (inc[1] ?? '').trim() : sansMarkdown(champ(backlog, 'Current version|Current increment|Version en cours|Incrément en cours')).slice(0, 120)
 
   // Epics
   const epics: EpicResume[] = []
@@ -479,7 +483,7 @@ const lireProjet = async ($: any, dossier: string): Promise<Snapshot> => {
   tags.sort((a, b) => cle(a).localeCompare(cle(b)))
 
   return {
-    ...vide, incrementEnCours, perimetreDepart, us, epics,
+    ...vide, incrementEnCours, us, epics,
     questions: listeQuestions, checklist: listeChecklist, journal: derniers, abouti, versions, tags, usParVersion, usTableauParVersion, tableau, feedbackChemin: joindre(eq, 'app-feedback.md'), feedbackEnAttente: await listerFeedback($, joindre(eq, 'app-feedback.md')),
   }
 }
@@ -795,6 +799,7 @@ export const register: Register = on => {
             {ouverte && (
               <Box flexDirection="column" paddingLeft={3} gap={0}>
                 {v.objectif && <Text size="footnote" dimColor>{v.objectif}</Text>}
+                {v.signe && <Text size="footnote" dimColor>{`${T.signe}: ${v.signe}`}</Text>}
                 {f.map(x => {
                   const cle = `${v.nom}::${x.titre}`
                   const ids = x.us ?? []
@@ -923,11 +928,11 @@ export const register: Register = on => {
     const usIncr = s.us.filter(u => idsIncr.includes(u.id) || incrEpics.some(ep => ep.id === u.epic || ep.us.includes(u.id)))
     const FAIT = /^(done|terminée|terminee|recette ok|qa passed)\b/i
     const finies = usIncr.filter(u => FAIT.test(u.statut.trim())).length
-    const mustRestantes = usIncr.filter(u => /Must/i.test(u.priorite) && !FAIT.test(u.statut.trim())).length
     const actifs = liste.filter(a => a.statut === 'en cours')
     const recents = liste.filter(a => a.statut !== 'en cours').slice(-5).reverse()
-    const depart = (s.perimetreDepart.match(/\d+/) ?? [''])[0]
-    const derive = depart !== '' && Number(depart) > 0 ? Math.round(((usIncr.length - Number(depart)) / Number(depart)) * 100) : null
+    const vEnCours = s.tableau?.versions?.find(x => x.statut === 'en_cours')
+    const envois = vEnCours?.envois ?? []
+    const dernierEnvoi = envois[envois.length - 1]
     const lots = STATUTS
       .map(({ cle, re }) => ({ cle, st: T.statuts[cle], lot: s.us.filter(u => re.test(u.statut)) }))
       .filter(x => x.lot.length > 0)
@@ -949,8 +954,9 @@ export const register: Register = on => {
             ? <Progress label={T.fonctionnalites(faitesF, fct.length)} value={faitesF} max={fct.length} />
             : (usIncr.length > 0 ? <Progress label={T.usRestantes(usIncr.length - finies, usIncr.length)} value={finies} max={usIncr.length} /> : null) })()}
           {usIncr.length > 0 && ligne('usv', T.usDeLaVersion, T.usRestantesCourt(usIncr.length - finies, usIncr.length))}
-          {usIncr.length > 0 && ligne('must', T.mustRestantes, String(mustRestantes))}
-          {derive !== null && usIncr.length > 0 && ligne('perim', T.perimetre, `${depart} → ${usIncr.length}  ${derive >= 0 ? '+' : ''}${derive} %`, undefined, derive > 50 ? 'warning' : undefined)}
+          {vEnCours?.objectif && ligne('obj', T.objectif, vEnCours.objectif)}
+          {vEnCours?.signe && ligne('signe', T.signe, vEnCours.signe)}
+          {envois.length > 0 && ligne('envois', T.envois, T.envoisVal(envois.length, dernierEnvoi?.paquet, dernierEnvoi?.date))}
         </Box>
         {filet}
 

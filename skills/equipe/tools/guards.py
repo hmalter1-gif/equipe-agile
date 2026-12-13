@@ -13,7 +13,9 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   the retrospective or the order of versions has a gap (including a version created while the current
   version is not shipped, or born at kickoff right after the new current version to hold a remainder,
   with no request from the sponsor quoted in the journal); if it has already blocked once, lets it
-  through and warns the sponsor.
+  through and warns the sponsor. From v33, the messages point to the single pile (conventions,
+  "Versions and releases"): what serves the goal goes into the current version, the rest under the
+  roadmap step it serves.
 
 Each rule applies only from the template version that created it (the "Version:" line of the
 project's CONVENTIONS.md): a project changes rules at its kickoff, not in the middle of a version.
@@ -32,7 +34,7 @@ import check_board as cb  # noqa: E402
 
 SESSIONS = Path(os.environ.get("EQUIPE_SESSIONS") or Path.home() / ".claude" / "equipe-sessions.json")
 SNAPSHOTS = Path(os.environ.get("EQUIPE_VERSIONS") or Path.home() / ".claude" / "equipe-versions.json")
-V_BOARD, V_RETRO, V_REMAINDER = 27, 31, 32
+V_BOARD, V_RETRO, V_REMAINDER, V_PILE = 27, 31, 32, 33
 FIXED_LIST_START = "2026-12-13"
 PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation",
               "art-director", "marketer", "domain-expert",
@@ -131,6 +133,10 @@ def quotes_sponsor(line: str, name: str) -> bool:
     return any(pattern.search(q) for q in quotes)
 
 
+FILE_IT = ("file this work in the pile: in the current version if it serves its goal, otherwise under the "
+           "roadmap step it serves (conventions, \"Versions and releases\").")
+
+
 def separate_versions(project: Path, v: int = V_RETRO) -> list:
     """A separate version must come from a request from the sponsor quoted in the journal (a line with the
     word "sponsor" and their words in quotes, the version's name inside the quotes). Separate: a version
@@ -178,11 +184,17 @@ def separate_versions(project: Path, v: int = V_RETRO) -> list:
                     gaps.append(f"Version {n} was created while {previous} is not shipped. A separate version is "
                                 "created only at the sponsor's request: quote their request in the journal (a line "
                                 f"with \"sponsor\" and their words in quotes, with the name {n} inside the quotes), "
-                                "or file this work in the current version or the backlog (conventions, \"One version "
-                                "at a time\").")
+                                "or " + (FILE_IT if v >= V_PILE else "file this work in the current version or the "
+                                "backlog (conventions, \"One version at a time\")."))
         if v >= V_REMAINDER and current != previous:
             for n in before_the_next(current):
                 if n not in seen and not any(quotes_sponsor(l, n) for l in lines):
+                    if v >= V_PILE:
+                        gaps.append(f"Version {n} appeared right after {current}, at kickoff. A remainder does not "
+                                    "create a version. Quote the sponsor's request in the journal (a line with "
+                                    f"\"sponsor\" and their words in quotes, with the name {n} inside the quotes), "
+                                    "or " + FILE_IT)
+                        continue
                     gaps.append(f"Version {n} appeared right after {current}, at kickoff. A remainder does not create "
                                 "a version: what serves the objective goes into the current version, the rest waits "
                                 "in the backlog without a version. Or quote the sponsor's request in the journal (a "

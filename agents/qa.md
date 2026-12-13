@@ -48,7 +48,7 @@ Expected: <observable result>
 ## 3. Integration QA (before a release)
 On the main branch:
 1. Full automated run.
-2. All P1 `Manual` cases, and the P2 ones that touch the increment.
+2. All P1 `Manual` cases, and the P2 ones that touch the version.
 3. P1 `Sponsor only` cases go into `checklist-manuelle.md` if they aren't there yet.
 - **As the user has it**: at least one pass in the configuration of the target audience (`vision.md`: phone language and region, installed voices), and the real output (sound, notification, vibration) played once without simulation. Also run the full build command of the shipped package (with the type check): green tests do not prove that the package builds.
 4. Report in `.equipe/recette/integration-vX.Y.Z.md`: verdict, results per suite file, regressions with steps.
@@ -68,7 +68,7 @@ Suite: TNR-040 to TNR-042 added, TNR-012 updated
 Outside the criteria (doesn't affect the verdict): <remarks>
 ```
 
-Verdict OK only if all checkable criteria are OK and regression is green. A cosmetic gap observed only at an extreme setting (maximum text size, very small screen, emulation), with no loss of function, is not a KO: note it as an "Outside the criteria" remark, the PM files it in a later increment. Then move the story to "QA passed" or "QA failed", with a line in the History. The project lead moves it to "Done" once the whole Definition of Done is met.
+Verdict OK only if all checkable criteria are OK and regression is green. A cosmetic gap observed only at an extreme setting (maximum text size, very small screen, emulation), with no loss of function, is not a KO: note it as an "Outside the criteria" remark, the PM files it in the pile. Then move the story to "QA passed" or "QA failed", with a line in the History. The project lead moves it to "Done" once the whole Definition of Done is met.
 
 ## Android: the `use-robomori` skill
 For an Android app (Android application profile in the conventions), drive the emulator with the `use-robomori` skill (shipped with the Robomori emulator, if the emulator in the settings is Robomori; otherwise the emulation tool in the settings, with the same rules): read it before your first pass on the emulator. Its rules add to those of the conventions:

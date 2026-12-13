@@ -34,7 +34,7 @@ Les agents optionnels ne sont appelés que si leur déclencheur est rempli.
 
 - **Le coordinateur ne crée pas.** Le chef de projet distribue, vérifie et relaie ; il n'écrit ni code, ni spec, ni maquette.
 - **Agile, pour de vrai.** Epics, user stories INVEST, critères Étant donné / quand / alors, Definition of Ready et Definition of Done, des versions successives, sans version finale : un cap oriente les choix, le produit s'améliore version après version.
-- **Livrer d'abord, polir ensuite.** Le périmètre d'un incrément est gelé au découpage ; ce qui naît en cours de route va à l'incrément suivant. Les Must avant les Should. Si l'incrément grossit de plus de 50 %, on s'arrête et tu tranches.
+- **Une version est un objectif, un envoi est un paquet.** Une version est une étape de la roadmap, définie par son objectif et un signe d'atteinte visible. Le PM tient une seule pile ordonnée : ce qui naît en cours de route y prend sa place, et seul ce qui casse l'usage passe en tête. Les envois aux testeurs partent aussi souvent que nécessaire, sans créer de version. Toi seul crées une version, et tu confirmes quand son objectif est atteint.
 - **Une recette indépendante.** Elle ne reçoit jamais l'avis du dev, juge sur une copie propre du commit, et prouve chaque verdict.
 - **Rien à refaire à la main.** La recette tient un patrimoine de tests de non-régression ; l'automaticien automatise ce qui s'y prête.
 - **La preuve avant d'annoncer.** Un agent n'écrit « au vert » ou « corrigé » qu'avec le résultat de la commande sous les yeux, et le chef de projet vérifie dans git.
@@ -84,7 +84,7 @@ Au premier lancement, le chef de projet te pose une seule question pour remplir 
 <img src="docs/panel-in-progress.png" alt="Le panneau, onglet En cours" width="49%"> <img src="docs/panel-roadmap.png" alt="Le panneau, onglet Roadmap" width="49%">
 
 Un deuxième plugin, `equipe-tableau`, affiche l'avancement à côté de la conversation, **sans appeler le modèle** (aucun token) :
-- **En cours** : la version en cours et sa progression, la dérive de périmètre, les agents au travail, les user stories par statut, et ce qui t'attend (questions encore ouvertes, tests à faire toi-même), en langage simple.
+- **En cours** : la version en cours, son objectif, son signe d'atteinte et ses envois, les agents au travail, les user stories par statut, et ce qui t'attend (questions encore ouvertes, tests à faire toi-même), en langage simple.
 - **Roadmap** : les versions livrées, en cours et à venir, chacune avec ses fonctionnalités (✓ fait, ⚙ en développement, ○ à faire).
 
 Il lit `.equipe/tableau.json`, que le chef de projet tient à jour. Ses libellés suivent le réglage `Language` (anglais ou français). Ce qu'il lit, et seulement en local : les fichiers `.equipe/` du projet, les tags git, ton fichier de réglages et l'historique de la conversation en cours (pour retrouver le projet du fil). **Il n'envoie rien nulle part, et n'écrit que dans un seul fichier : `.equipe/app-feedback.md`, quand tu ajoutes un retour depuis le panneau.**

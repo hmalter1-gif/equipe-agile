@@ -5,10 +5,10 @@ One line each time work resumes after an interrupted session (token limit likely
 `YYYY-MM-DD - where we were - teams open at that moment`
 
 ## Retros
-Format per increment:
+Format per version (one retrospective per version, never for a release):
 
 ```
-## Retro <increment> - YYYY-MM-DD
+## Retro <version> - YYYY-MM-DD
 Figures: stories done, KO round trips, blocked stories, cut-offs, teams used
 What worked:
 What got stuck:
