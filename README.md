@@ -36,7 +36,8 @@ Optional agents are only called when their trigger is met.
 
 - **The coordinator doesn't create.** The project lead assigns, checks and relays; it writes no code, no spec, no mockup.
 - **Agile, for real.** Epics, INVEST user stories, Given / when / then criteria, Definition of Ready and Definition of Done, successive versions, and no final version: a direction guides the choices, and the product improves version after version.
-- **A version is a goal, a release is a package.** A version is a roadmap step, defined by its goal and a success sign you can see. The PM keeps a single ordered pile: whatever comes up along the way takes its place in it, and only what breaks use jumps to the top. Releases to testers go out as often as needed, without creating a version. Only you create a version, and you confirm when its goal is reached.
+- **A version is a goal, a release is a package.** A version is a roadmap step, defined by its goal and a success sign you can see. The PM keeps a single ordered pile: whatever comes up along the way takes its place in it, and only what breaks use jumps to the top. Releases to testers go out as often as needed, without creating a version. You confirm when its goal is reached.
+- **The roadmap is living.** Only the current goal is fixed. After each version, the PM steps back over the whole project, revises the roadmap and proposes the next goal, and you discuss it together. No remark is dropped because it fits no version.
 - **Independent QA.** It never receives the dev's opinion, judges on a clean copy of the commit, and proves every verdict.
 - **Nothing to redo by hand.** QA maintains a regression suite; test automation automates what lends itself to it.
 - **Evidence before claims.** An agent only writes "green" or "fixed" with the command's output in front of it, and the project lead checks in git.

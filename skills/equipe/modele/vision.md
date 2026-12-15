@@ -13,3 +13,8 @@ The direction that guides choices: where the product is heading, and what it wil
 | Version | Goal | Success sign | Status |
 |---|---|---|---|
 | MVP | | | Upcoming |
+
+## Roadmap changes
+<!-- One line per change to the upcoming steps, between two kickoffs: YYYY-MM-DD - what changes - why. -->
+
+<!-- At each kickoff after a shipped version: ## Step back before <version> (YYYY-MM-DD), with the roadmap before, the roadmap after, and why. -->

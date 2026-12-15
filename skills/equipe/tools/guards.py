@@ -15,7 +15,10 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   with no request from the sponsor quoted in the journal); if it has already blocked once, lets it
   through and warns the sponsor. From v33, the messages point to the single pile (conventions,
   "Versions and releases"): what serves the goal goes into the current version, the rest under the
-  roadmap step it serves.
+  roadmap step it serves. From v34, the roadmap is living: a version added right after the current one
+  passes if `vision.md` records it ("Roadmap changes" or "Step back"); a sub-version of the current
+  version never passes without a request from the sponsor. A production agent is refused in a version
+  that follows a shipped one while `vision.md` has no "Step back before <version>".
 
 Each rule applies only from the template version that created it (the "Version:" line of the
 project's CONVENTIONS.md): a project changes rules at its kickoff, not in the middle of a version.
@@ -34,7 +37,7 @@ import check_board as cb  # noqa: E402
 
 SESSIONS = Path(os.environ.get("EQUIPE_SESSIONS") or Path.home() / ".claude" / "equipe-sessions.json")
 SNAPSHOTS = Path(os.environ.get("EQUIPE_VERSIONS") or Path.home() / ".claude" / "equipe-versions.json")
-V_BOARD, V_RETRO, V_REMAINDER, V_PILE = 27, 31, 32, 33
+V_BOARD, V_RETRO, V_REMAINDER, V_PILE, V_STEP_BACK = 27, 31, 32, 33, 34
 FIXED_LIST_START = "2026-12-13"
 PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation",
               "art-director", "marketer", "domain-expert",
@@ -133,6 +136,38 @@ def quotes_sponsor(line: str, name: str) -> bool:
     return any(pattern.search(q) for q in quotes)
 
 
+def vision_sections(project: Path, pattern: str) -> list:
+    """Blocks of `vision.md` whose title (## or ###) matches the pattern."""
+    try:
+        vision = (project / ".equipe" / "vision.md").read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return [b for b in re.split(r"\n(?=#{2,3} )", vision)
+            if re.match(rf"#{{2,3}}\s*.*(?:{pattern})", b.split("\n", 1)[0], re.I)]
+
+
+def recorded(project: Path, name: str) -> bool:
+    """The version is named in a roadmap change or a step back of `vision.md` (v34)."""
+    return any(token(name).search(b) for b in vision_sections(
+        project, r"roadmap changes|step back|remaniements?|recul d['\u2019]ensemble"))
+
+
+def cuts(name: str, ref: str) -> bool:
+    """The version cuts `ref`: a sub-version (V6.3.1) or a numbered sibling (V6.4 next to V6.3)."""
+    if not ref:
+        return False
+    return name.startswith(ref) or ("." in ref and name.startswith(ref.rsplit(".", 1)[0] + "."))
+
+
+def step_back_done(project: Path, version: str) -> bool:
+    return any(token(version).search(b.split("\n", 1)[0])
+               for b in vision_sections(project, r"step back|recul d['\u2019]ensemble"))
+
+
+RECORD_IT = (" A new roadmap step that does not cut the current version passes if you record it in "
+             "\"Roadmap changes\" of vision.md (date, what changes, why).")
+
+
 FILE_IT = ("file this work in the pile: in the current version if it serves its goal, otherwise under the "
            "roadmap step it serves (conventions, \"Versions and releases\").")
 
@@ -180,20 +215,26 @@ def separate_versions(project: Path, v: int = V_RETRO) -> list:
                                                and n.startswith(previous)]
             for n in dict.fromkeys(new):
                 seen.add(n)
+                if v >= V_STEP_BACK and not cuts(n, previous) and recorded(project, n):
+                    continue
+                hint = RECORD_IT if v >= V_STEP_BACK and not cuts(n, previous) else ""
                 if not any(quotes_sponsor(l, n) for l in lines):
                     gaps.append(f"Version {n} was created while {previous} is not shipped. A separate version is "
                                 "created only at the sponsor's request: quote their request in the journal (a line "
                                 f"with \"sponsor\" and their words in quotes, with the name {n} inside the quotes), "
-                                "or " + (FILE_IT if v >= V_PILE else "file this work in the current version or the "
+                                "or " + (FILE_IT + hint if v >= V_PILE else "file this work in the current version or the "
                                 "backlog (conventions, \"One version at a time\")."))
         if v >= V_REMAINDER and current != previous:
             for n in before_the_next(current):
+                if v >= V_STEP_BACK and not cuts(n, current) and recorded(project, n):
+                    continue
+                hint = RECORD_IT if v >= V_STEP_BACK and not cuts(n, current) else ""
                 if n not in seen and not any(quotes_sponsor(l, n) for l in lines):
                     if v >= V_PILE:
                         gaps.append(f"Version {n} appeared right after {current}, at kickoff. A remainder does not "
                                     "create a version. Quote the sponsor's request in the journal (a line with "
                                     f"\"sponsor\" and their words in quotes, with the name {n} inside the quotes), "
-                                    "or " + FILE_IT)
+                                    "or " + FILE_IT + hint)
                         continue
                     gaps.append(f"Version {n} appeared right after {current}, at kickoff. A remainder does not create "
                                 "a version: what serves the objective goes into the current version, the rest waits "
@@ -303,6 +344,12 @@ def guard_agent(e: dict) -> None:
         return
     board = json.loads((project / ".equipe" / "tableau.json").read_text(encoding="utf-8"))
     current = cb.key(board, "current_version", "version_en_cours", default="")
+    if template_version(project) >= V_STEP_BACK and name and current and current != name \
+            and not step_back_done(project, current):
+        deny(f"Version {current} follows a shipped version and vision.md has no step back for it: first have the pm "
+             f"write \"## Step back before {current} (date)\" (roadmap before, roadmap after, why), then present it "
+             "to the sponsor (conventions, \"Versions and releases\").")
+        return
     upcoming = {cb.key(v, "name", "nom") for v in cb.key(board, "versions", default=[])
                 if cb.key(v, "status", "statut") in ("upcoming", "todo", "a_venir")}
     where = backlog_sections(project)
