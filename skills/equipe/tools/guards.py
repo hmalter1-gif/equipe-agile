@@ -2,7 +2,8 @@
 
 Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent|stop>, with the hook's JSON on stdin.
 
-- prompt (UserPromptSubmit): "/equipe <project> ..." links the session to the project.
+- prompt (UserPromptSubmit): "/equipe <project> ..." links the session to the project; in a linked lead
+  session, reminds at each message that feedback is noted and waits for the kickoff.
 - bash (PreToolUse Bash|PowerShell): links the session to the project when the project lead runs
   update_story.py or check_board.py; refuses a git checkout / git switch that would change the branch
   of the main folder of an /equipe project (agents and project lead).
@@ -47,6 +48,13 @@ PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation"
 HEADINGS = [("figures", "chiffres"), ("what worked", "ce qui a marché"), ("what got stuck", "ce qui a coincé"),
             ("questions", "questions"), ("actions", "actions"), ("consumption", "consommation")]
 OUTPUT = []
+FEEDBACK_REMINDER = (
+    "/equipe reminder. If this message contains feedback on the product (defect, annoyance, idea, tester's remark): add "
+    "it word for word to .equipe/app-feedback.md, answer \"noted\" in one line and carry on. No analysis, no proposal, "
+    "no question, no agent, no story: it is discussed with the sponsor at the next kickoff. No item is urgent, unless "
+    "the sponsor says so explicitly. Does not apply to a request or an answer from the sponsor, to their verdict on the "
+    "package you asked them to test, or to a kickoff in progress."
+)
 
 
 def read_sessions() -> dict:
@@ -395,6 +403,9 @@ def main() -> int:
         e = json.loads(sys.stdin.buffer.read().decode("utf-8") or "{}")
         if mode == "prompt":
             link_from_prompt(e)
+            if project_of(e):
+                OUTPUT.append({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                                      "additionalContext": FEEDBACK_REMINDER}})
         elif mode == "bash":
             guard_bash(e)
         elif mode == "agent":
