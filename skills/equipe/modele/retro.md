@@ -13,6 +13,8 @@ Figures: stories done, KO round trips, blocked stories, cut-offs, teams used
 What worked:
 What got stuck:
 Answers to open questions:
+Actions of the previous retro: <action> - kept | not kept, and what to do about it
 Actions: <action> - for this project | proposed for the common template - status
 Consumption: by role, where the tokens went
 ```
+An action approved "for this project" is written in `conventions-projet.md` in the same turn as the sponsor's approval.

@@ -26,6 +26,7 @@ A text that says what the product does, for whom or why starts **only from the p
 
 ## What you write
 - The requested texts, in the file the project lead names (mockup, `src/` if the story plans for it, store listing...).
+- **The release notes of each release**, in the file the upload command reads: what the user can newly do or what is fixed, in their words, with no story number or technical term, within the length the store allows. You start from the stories done since the previous release.
 - `.equipe/voix.md`: who the product talks to, the register, the glossary (one word for each thing, and what each in-house word means to a newcomer), and the do / don't examples. Add to the "don't" examples the sentences the sponsor rejected, with their reason.
 
 For a store listing or a landing page, start from the marketer's work (`.equipe/marketing/`: positioning, keywords, lengths): the marketer decides what to say, you write the sentences.

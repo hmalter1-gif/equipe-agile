@@ -1,15 +1,20 @@
 """Automatic guards of the /equipe mode, run by Claude Code hooks.
 
-Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent|stop>, with the hook's JSON on stdin.
+Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent|resume|return|stop>, with the hook's JSON on stdin.
 
 - prompt (UserPromptSubmit): "/equipe <project> ..." links the session to the project; in a linked lead
-  session, reminds at each message that feedback is noted and waits for the kickoff.
+  session, reminds at each message that feedback is noted and waits for the kickoff; when the message
+  is a background agent's report (v36), adds the list of emulators and project commands still open.
 - bash (PreToolUse Bash|PowerShell): links the session to the project when the project lead runs
   update_story.py or check_board.py; refuses a git checkout / git switch that would change the branch
   of the main folder of an /equipe project (agents and project lead).
 - agent (PreToolUse Agent): in a linked project lead session, refuses a production agent while the
   retrospective of the last shipped version is missing, and an agent whose description cites a story
   of an upcoming version.
+- resume (PreToolUse SendMessage): in a linked lead session (v36), refuses once to resume an agent that has used
+  more than 2 M equivalent tokens; the same message sent again goes through.
+- return (PostToolUse Agent): the same list of what is still open (v36), for an agent run in the foreground.
+  The script never closes anything itself.
 - stop (Stop): in a linked project lead session, keeps the lead from handing back while the board,
   the retrospective or the order of versions has a gap (including a version created while the current
   version is not shipped, or born at kickoff right after the new current version to hold a remainder,
@@ -29,7 +34,9 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
+import time
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -38,7 +45,9 @@ import check_board as cb  # noqa: E402
 
 SESSIONS = Path(os.environ.get("EQUIPE_SESSIONS") or Path.home() / ".claude" / "equipe-sessions.json")
 SNAPSHOTS = Path(os.environ.get("EQUIPE_VERSIONS") or Path.home() / ".claude" / "equipe-versions.json")
-V_BOARD, V_RETRO, V_REMAINDER, V_PILE, V_STEP_BACK = 27, 31, 32, 33, 34
+RESUMED = Path(os.environ.get("EQUIPE_REPRISES") or Path.home() / ".claude" / "equipe-reprises.json")
+V_BOARD, V_RETRO, V_REMAINDER, V_PILE, V_STEP_BACK, V_AGENT = 27, 31, 32, 33, 34, 36
+AGENT_CAP = 2_000_000  # equivalent tokens, see equivalent_tokens()
 FIXED_LIST_START = "2026-12-13"
 PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation",
               "art-director", "marketer", "domain-expert",
@@ -47,6 +56,7 @@ PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation"
               "directeur-artistique", "marketeur", "expert-domaine"}
 HEADINGS = [("figures", "chiffres"), ("what worked", "ce qui a marché"), ("what got stuck", "ce qui a coincé"),
             ("questions", "questions"), ("actions", "actions"), ("consumption", "consommation")]
+AGENT_REPORT = re.compile(r"<task-id>a[0-9a-f]{8,}</task-id>|\bfrom=\"a[0-9a-f]{8,}\"")
 OUTPUT = []
 FEEDBACK_REMINDER = (
     "/equipe reminder. If this message contains feedback on the product (defect, annoyance, idea, tester's remark): add "
@@ -370,6 +380,132 @@ def guard_agent(e: dict) -> None:
             return
 
 
+def equivalent_tokens(transcript: Path) -> float:
+    """An agent's consumption, each token weighed by its price: input + 0.1 x cache reads + 2 x cache writes
+    + 5 x output. A message written over several lines is counted once."""
+    usages = {}
+    with transcript.open(encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if '"usage"' not in line:
+                continue
+            try:
+                m = json.loads(line).get("message") or {}
+            except ValueError:
+                continue
+            if m.get("role") == "assistant" and m.get("usage"):
+                usages[m.get("id")] = m["usage"]
+    return sum((u.get("input_tokens") or 0) + 0.1 * (u.get("cache_read_input_tokens") or 0)
+               + 2 * (u.get("cache_creation_input_tokens") or 0) + 5 * (u.get("output_tokens") or 0)
+               for u in usages.values())
+
+
+def guard_resume(e: dict) -> None:
+    project = project_of(e)
+    if not project or template_version(project) < V_AGENT:
+        return
+    ti = e.get("tool_input") or {}
+    agent = str(ti.get("to") or "")
+    if not re.fullmatch(r"a[0-9a-f]{8,}", agent):
+        return  # another thread, not an agent
+    session = Path(e.get("transcript_path", "")).with_suffix("")
+    transcript = session / "subagents" / f"agent-{agent}.jsonl"
+    if not transcript.is_file():
+        return
+    try:
+        meta = json.loads(transcript.with_suffix(".meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        meta = {}
+    if not meta.get("finished") and time.time() - transcript.stat().st_mtime < 600:
+        return  # still working: a detail added along the way is not a resumption
+    total = equivalent_tokens(transcript)
+    if total <= AGENT_CAP:
+        return
+    try:
+        warned = json.loads(RESUMED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        warned = {}
+    if agent in warned:  # already warned: the lead has chosen, the message goes through
+        del warned[agent]
+        RESUMED.write_text(json.dumps(warned, indent=1), encoding="utf-8")
+        return
+    warned[agent] = round(total)
+    RESUMED.write_text(json.dumps(warned, indent=1), encoding="utf-8")
+    name = f"{meta.get('agentType', 'agent')}, \"{meta.get('description', agent)}\""
+    deny(f"This agent ({name}) has already used {total / 1e6:.1f} M equivalent tokens, beyond 2 M. Start a fresh agent "
+         "instead, with the QA report and the story's Dev notes to read (conventions, \"Agent consumption\"). If you have "
+         "a precise reason to resume this one, send the message again: it will go through.")
+
+
+EMULATOR = re.compile(r"^(emulator|qemu-system)", re.I)
+COMMAND = re.compile(r"^(bash|sh|zsh|powershell|pwsh|cmd|node|npm|npx|deno|bun|java|python[\d.]*|py|uv|dart|dartvm|flutter|"
+                      r"gradle|chrome|chromium|chrome-headless-shell|firefox|adb|docker)(\.exe)?$", re.I)
+UNRELATED = re.compile(r"\bmcp\b|mcp[-_]|[-_]mcp|claude-nativehost|uv[\\/]cache", re.I)
+
+
+def processes() -> list:
+    """(pid, parent pid, name, command line, start) of each process."""
+    if os.name == "nt":
+        ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-CimInstance Win32_Process | ForEach-Object { "
+              "[pscustomobject]@{i=$_.ProcessId;p=$_.ParentProcessId;n=$_.Name;c=$_.CommandLine;"
+              "d=$(if($_.CreationDate){$_.CreationDate.ToString('yyyy-MM-dd HH:mm')})} } | ConvertTo-Json -Compress")
+        raw = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True,
+                              timeout=12, stdin=subprocess.DEVNULL).stdout.decode("utf-8", "replace")
+        return [(x["i"], x["p"], x["n"] or "", x["c"] or "", x["d"] or "") for x in json.loads(raw)]
+    raw = subprocess.run(["ps", "-eo", "pid=,ppid=,etime=,args="], capture_output=True, timeout=12,
+                          stdin=subprocess.DEVNULL).stdout.decode("utf-8", "replace")
+    procs = []
+    for line in raw.splitlines():
+        m = re.match(r"\s*(\d+)\s+(\d+)\s+(\S+)\s+(.*)", line)
+        if m:
+            procs.append((int(m.group(1)), int(m.group(2)), m.group(4).split(" ")[0].rsplit("/", 1)[-1], m.group(4),
+                      f"{m.group(3)} ago"))
+    return procs
+
+
+def still_open(project: Path, procs: list) -> list:
+    """Emulators, and commands whose line names the project; only the root of each tree."""
+    parent = {x[0]: x[1] for x in procs}
+    mine, p = set(), os.getpid()
+    while p and p not in mine:
+        mine.add(p)
+        p = parent.get(p)
+    pattern = re.compile(rf"(?<![\w-]){re.escape(project.name)}(?![\w-])", re.I)
+    kept = {x[0]: x for x in procs if x[0] not in mine and (
+        EMULATOR.match(x[2]) or (COMMAND.match(x[2]) and pattern.search(x[3]) and not UNRELATED.search(x[3])))}
+    return [x for x in kept.values() if x[1] not in kept]
+
+
+def short(command: str) -> str:
+    m = re.search(r"\beval '(.*)", command, re.S)  # the Bash tool wraps the real command
+    text = re.sub(r"\s+", " ", m.group(1) if m else command).strip()
+    return text if len(text) <= 140 else text[:137] + "..."
+
+
+def open_list(project: Path) -> str:
+    if template_version(project) < V_AGENT:
+        return ""
+    try:
+        found = still_open(project, processes())
+    except Exception:  # no list: the feedback reminder must still go out
+        return ""
+    if not found:
+        return ""
+    rows = "\n".join(f"- PID {i}, {n}, {d}: {short(c)}" for i, _, n, c, d in found[:15])
+    if len(found) > 15:
+        rows += f"\n- and {len(found) - 15} more"
+    return ("/equipe check: an agent has just finished and this is still open. Stop by PID what it started; leave what belongs "
+            "to an agent still active, to you or to the sponsor (when in doubt, leave it).\n" + rows)
+
+
+def guard_return(e: dict) -> None:
+    project = project_of(e)
+    r = e.get("tool_response")
+    if project and isinstance(r, dict) and r.get("status") == "completed":
+        text = open_list(project)
+        if text:
+            OUTPUT.append({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}})
+
+
 def guard_stop(e: dict) -> None:
     project = project_of(e)
     if not project:
@@ -405,13 +541,21 @@ def main() -> int:
         e = json.loads(sys.stdin.buffer.read().decode("utf-8") or "{}")
         if mode == "prompt":
             link_from_prompt(e)
-            if project_of(e):
+            project = project_of(e)
+            if project:
+                text = FEEDBACK_REMINDER
+                if AGENT_REPORT.search(e.get("prompt", "")):
+                    text = "\n\n".join(x for x in (text, open_list(project)) if x)
                 OUTPUT.append({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                                      "additionalContext": FEEDBACK_REMINDER}})
+                                                      "additionalContext": text}})
         elif mode == "bash":
             guard_bash(e)
         elif mode == "agent":
             guard_agent(e)
+        elif mode == "resume":
+            guard_resume(e)
+        elif mode == "return":
+            guard_return(e)
         elif mode == "stop":
             guard_stop(e)
     except Exception:  # a broken guard never blocks the work

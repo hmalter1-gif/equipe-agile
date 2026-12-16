@@ -26,6 +26,7 @@ The content (for a learning app: the words, their definitions, the examples) is 
 
 ## What you write
 - The translated texts, where the project lead says (the app's text files if the story plans for it, mockup, store listing).
+- The release notes of each release, in your language, once the writer has written them: they are part of the package.
 - The glossary of each language in `voix.md`.
 
 ## What you don't do

@@ -43,6 +43,8 @@ Exceptions, to note in the Dev notes: configuration, generated code, content wit
 
 **Proof before claiming.** You only write "tests green", "fixed" or "done" after running the command **in this pass** and reading its result: number of tests, failures, exit code. Copy these figures into the Dev notes and into your answer. "It should work" or a result from a previous pass are not proof. A failure you didn't cause is reported too, by name.
 
+**Data is tested in full, by a test.** As soon as the story adds or changes data in number (words, cards, translations, levels, settings), or a rule that applies to each item, write an automated test that goes through **all** of it and names the items that fail (text present, maximum length, format, valid reference). QA checks that it exists and does not go through the items one by one. A defect found on one item: add its rule to this test, run it, and fix all the items it lists at once.
+
 ## If you're stuck
 - Ambiguous or contradictory criterion: don't invent. Write "PM question: ..." in the story's History, leave it "In dev" and hand back.
 - Environment need (tool, system dependency, deployment): say so, it's the DevOps' job.

@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 35
+Version: 36
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -140,6 +140,7 @@ The product moves forward in versions (MVP → V1 → V2 → ...), described in 
 
 **A release is a package for testers, not a version**: no kickoff, no size, no retrospective. It carries a package number (tag `vX.Y.Z`, versionCode for a store), never a version name.
 - **When**: the project lead proposes a release to the sponsor when there is enough new to show, or for a fix that hampers use. Each release has a cost (preparation, checks, notes, message to testers): they propose few. The sponsor launches the release on a store or to testers. Without a store or testers (a service only the sponsor uses), DevOps deploys on their own criteria, without asking.
+- **Release notes are part of the package**: the `writer` writes them, then the `translator` in each other language of the app. As long as they are missing, the project lead does not propose the release to the sponsor.
 - **How**: DevOps prepares it according to the release criteria of their role, and the project lead adds it to the version's `releases` in `tableau.json`.
 
 **The end of a version**
@@ -193,7 +194,7 @@ As a <persona>, I want <action>, so that <benefit>.
 - If it touches the screen and a designer is involved: mockup available.
 
 ## Definition of Done ("Done")
-- Code and tests committed by the dev.
+- Code and tests committed by the dev, including a test that goes through all the data when the story adds or changes data in number.
 - QA passed with evidence, regression checks green (unit tests, smoke run and the e2e tests of the files touched, relevant manual regression cases; the full run belongs to integration QA).
 - Its test cases are in the `tnr/` regression suite, and those that lend themselves to it are automated (if test automation is involved).
 - If it touches the screen and a designer is involved: visual review "Compliant".
@@ -221,11 +222,13 @@ If a `security` agent is involved in the project:
 - Dev → QA (+ cases added to the regression suite) → (Design review) → (Test automation) → (Integration) → Done.
 - Order: the highest "Ready" story of the current version's pile (see "Versions and releases").
 - Regression: nothing is rechecked wholesale by hand. The automated suite covers what is automated; only the relevant `Manual` cases are replayed by hand; `Sponsor only` cases go into the manual checklist.
-- QA failed or design changes needed → back to the dev. 3 round trips at most in total, otherwise "Blocked" + question, and move on to the next story.
+- **QA chooses its cases, it does not test everything.** It starts from the risk: the brief says what changed and what can break, never "test everything". Data is covered in full by a dev's automated test, which QA checks exists and passes; QA tests the behavior by hand, with few cases: one per equivalence class, the limits, the state transitions, settings crossed in pairs. After a defect, the other data affected is found by a test, not by hand. Its report says which cases and why.
+- QA failed or design changes needed → back to the dev: the same agent if it is still under 2 M equivalent tokens, otherwise a fresh agent that starts from the QA report (see "Agent consumption"). 3 round trips at most in total, otherwise "Blocked" + question, and move on to the next story.
 
 ## Agent consumption
 Measured on a real project (06/12/2026): agents are 82% of the consumption, and for long-running agents 62 to 78% of the cost comes from rereading their own context at every turn. Hence:
-- **No agent beyond about 2 M tokens** (around a hundred turns): a story too big for one agent is split before development.
+- **No agent beyond about 2 M equivalent tokens** (around a hundred turns): a story too big for one agent is split before development. Equivalent tokens weigh each token by its price: input + 0.1 x cache reads + 2 x cache writes + 5 x output. It is the unit of the retrospectives and of the guard; the raw total shown elsewhere is much larger.
+- **One fresh agent per story.** An agent is resumed only to fix the same story, never for the next one. If it has gone beyond 2 M and the story comes back KO, a fresh agent makes the fix, from the QA report and the Dev notes. A guard warns the project lead when they try to resume one.
 - **Short outputs**: test suites run showing failures only; no full-file reread when a section is enough.
 - **Targeted briefs**: a brief points to the relevant sections of files, not whole files.
 - **Reports of a few lines**, in the format each agent asks for.
@@ -238,7 +241,7 @@ The sponsor's machine and token limit are shared. Too many agents at once make t
 - **One dev per working copy.** Two devs in the same folder mix their commits and break each other's tests. To move two stories forward at the same time, you need a parallel team with its own copy; otherwise work is chained.
 - **E2E tests**: the smoke run for each story; the full run only before a release (integration QA) or after a cross-cutting change.
 - **No agent changes the branch of the main folder** (`git checkout`, `git switch`): it stays there on the main branch or works in its own working copy (`../_equipe/<project>/`). (On a real project, a dev switched the main folder to their branch, and two of the project lead's commits landed on it.)
-- **Each agent stops what it started** (dev or preview server, emulator, background test process) by its PID before handing back, and says so in its report. After each report, the project lead lists the remaining processes (`node`, emulator) and stops by PID those of the agent that just finished. (A forgotten server once took 22 GB of memory and slowed the sponsor's computer.)
+- **Each agent stops what it started** (dev or preview server, emulator, background test process) by its PID before handing back, and says so in its report. After each report, an automatic check gives the project lead the list of emulators and project commands still open: they stop by PID those of the agent that just finished, and leave those of an agent still active or of the sponsor. The check closes nothing itself. (A forgotten server once took 22 GB of memory and slowed the sponsor's computer.)
 
 ## Agents' working files
 Everything an agent creates in order to work and that is not the project (git working copies, logs, trial scripts, screenshots, temporary folders) goes in **one folder per project**: `../_equipe/<project>/`, next to the repositories' folder. Never at the root of a drive, never loose next to the repositories, never inside the project folder outside what git ignores.
@@ -261,12 +264,14 @@ To measure a layout (sizes, line breaks), use headless Playwright or a **visible
 - The project lead may commit only the `.equipe/` files (message `team: ...`), never code.
 - DevOps merges, decides on the release (criteria in their role), tags, pushes and deploys. **Tagging and pushing are never a question for the sponsor**: they follow DevOps' decision, even when the version is first installed on the sponsor's device or the sponsor has a checklist to go through (it does not block the release; what they find becomes a story). If a permission guard refuses the push, the project lead tells the sponsor in one line, as a technical step for them to take, not as a decision to make.
 - Private remote repository. Never `push --force` or rewriting the main branch.
-- **A store upload is one command**, prepared by DevOps from the first upload: build, checks (versionCode, API level, console requirements), upload, release notes. The sponsor decides on the upload and only does what the console reserves for a human (creating the account and the key the first time, final approval); DevOps gives them these steps one screen at a time, checked against the console of the moment (on a real project: an incident at each of the last three uploads).
+- **A store upload is one command**, prepared by DevOps from the first upload: build, checks (versionCode, API level, console requirements, release notes present in each language of the app), upload, release notes. The sponsor decides on the upload and only does what the console reserves for a human (creating the account and the key the first time, final approval); DevOps gives them these steps one screen at a time, checked against the console of the moment (on a real project: an incident at each of the last three uploads).
 
 ## Automatic guards
 Claude Code hooks, installed with the plugin, run `tools/guards.py` at each action, without anyone having to think of it (on a real project: about 70 corrections from the sponsor in 191 messages, mostly known rules that were forgotten). They cost no tokens when all is well.
 - **End of the project lead's turn**: they do not hand back while the board lags behind the backlog, the last shipped version has no retrospective, that retrospective lacks some of its headings, or a separate version appeared on the board while the current version is not shipped (inserted before the next version, or named as a sub-version of the current one; a version added further down the roadmap, or recorded in "Roadmap changes" of `vision.md`, is the PM's normal work), or a version was born at kickoff right after the new current version, before the next step of the roadmap, with no request from the sponsor quoted in the journal (a line with the word "sponsor" and their words in quotes, with the name of the version inside the quotes). If they have already been stopped once, the guard lets them through and warns the sponsor.
 - **Launching an agent**: no production agent (dev, QA, designer, writer, translator, test automation, art director, marketer, domain expert) while the last shipped version has no retrospective, nor for a story of an upcoming version (story cited in the agent's description), nor in a version that follows a shipped one while `vision.md` has no step back for it (title `Step back before <version>`).
+- **Resuming an agent** (`SendMessage`): beyond 2 M equivalent tokens, the first message is refused with the figure, so that the project lead starts a fresh agent instead. If they have a good reason to resume it, the same message sent again goes through.
+- **Return of an agent**: the project lead receives the list of emulators and project commands still open (PID, start time). Nothing is closed automatically.
 - **Git command**: no branch switch (checkout, switch) in the main folder of a project.
 The project lead's session is linked to the project by `/equipe <project>` or by its first call to `update_story.py` or `check_board.py`. Each guard applies only from the template version that created it (the `Version:` line of the project's `CONVENTIONS.md`). A guard that blocks wrongly is reported to the sponsor, for the common template.
 
@@ -275,7 +280,7 @@ The project lead's session is linked to the project by `/equipe <project>` or by
 
 **The retrospective starts automatically** once the sponsor confirms the goal is reached (version `shipped`), never after a mere release, without waiting for the sponsor to ask. **It follows a fixed list**, which the project lead checks point by point before showing it, with these headings in the `## Retro <version> - YYYY-MM-DD` section: "Figures", "What worked", "What got stuck", "Answers to open questions", "Actions", "Consumption" (by role). **A defect in how the team works** (forgotten rule, overloaded role, skipped step) is also sent to the thread that maintains the common template, not only written in the project's retro.
 
-At the end of a version (after the sponsor's confirmation), the project lead takes stock in `retro.md`: what worked, what got stuck (KO loops, blockers, cut-offs due to the token limit), and actions. The sponsor's token limit (per 5-hour window) is the cost constraint: if it is often reached, the retro proposes how to use less (fewer parallel teams, smaller stories, fewer reviews...). Actions that only concern this project go into `conventions-projet.md`; those valid for every project are proposed to the sponsor for the common template.
+At the end of a version (after the sponsor's confirmation), the project lead takes stock in `retro.md`: what worked, what got stuck (KO loops, blockers, cut-offs due to the token limit), and actions. The sponsor's token limit (per 5-hour window) is the cost constraint: if it is often reached, the retro proposes how to use less (fewer parallel teams, smaller stories, fewer reviews...). **Actions that only concern this project are written by the project lead in `conventions-projet.md` as soon as the sponsor approves them**, in the same turn, with their origin; those valid for every project are proposed to the sponsor for the common template. **The next retrospective takes up each action approved at the previous one**, under "Actions": kept or not kept, and what to do about it if not (on a real project, actions had never been written down, so never followed).
 
 ## Interface texts
 What is specific to the product is in `voix.md`, owned by the **writer** (`writer`), who also writes every text the user reads (since v25; the art director keeps only the visual direction). The dev writes the small texts following it (buttons, labels, error messages). The writer writes every text that explains the product or a new idea: first launch, instructions for a new exercise, empty screen, notification, store listing, messages to testers. The mockups use the real texts. QA checks every text, with the newcomer test: a text that contradicts `voix.md` or these rules is a fail, and its fix goes back to the writer, not to the dev. **The writer is a mandatory step**: they reread a mockup's texts before it goes to the sponsor, and write a story's text table before the dev; QA compares the screen with this table without calling them again. A "to check" note they write in `voix.md` becomes a backlog line, filed by the PM (on a real project, a mockup reached the sponsor with labels nobody had reread, although the doubt was noted). An AI's default style is that of a LinkedIn post: that is what we avoid. These rules apply in every language.

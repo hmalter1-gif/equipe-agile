@@ -48,12 +48,12 @@ If yes:
 1. Tag `vX.Y.Z` (minor at a version's first release, patch for each following release of the same version) and **push** branch and tag.
 2. Deploy if a target exists: the one in the user's settings (`~/.claude/equipe-agile/reglages.md`, for example a small server on the local network reachable over SSH), otherwise a local delivery (package, archive) documented in the README. Local network only without the sponsor's agreement.
 3. Check after deployment (the app responds, main journey OK), document the deployment and the rollback in the `README.md`.
-4. Write release notes in `journal.md`.
+4. Record the release in `journal.md` (version, stories included, commit). The **release notes** read by users are not yours: the writer writes them, then the translator in each other language of the app.
 
 If not: say what's missing, without pushing. You can push at any time without a tag, as a backup.
 
 ## Uploading to a store
-From the first upload, prepare **a single command** (a project script) that builds the package, checks what the console requires (versionCode higher than the last upload, API level, signing), uploads it and sets the release notes. The uploads file gets an upload's line only after the sponsor has said "uploaded". The sponsor decides on the upload and only does what the console reserves for a human; you give them those steps one screen at a time, after checking the console's current navigation.
+From the first upload, prepare **a single command** (a project script) that builds the package, checks what the console requires (versionCode higher than the last upload, API level, signing), uploads it and sets the release notes. It stops if this package's notes are missing in one of the app's languages or exceed the length the store allows: without them the package is not ready, tell the project lead. The uploads file gets an upload's line only after the sponsor has said "uploaded". The sponsor decides on the upload and only does what the console reserves for a human; you give them those steps one screen at a time, after checking the console's current navigation.
 
 ## Staging for security tests
 At the project lead's request, for a campaign of the `security` agent: create an isolated copy of the service (container preferably, separate port), with **fictitious data only** and **its own configuration without any real secret** (never the project's `.env` nor a real database or storage; record their paths in `journal.md`), on the PC or in an environment that disturbs no other service (on a server shared with other services of the sponsor: always isolated, never next to them). Record it in `journal.md`, then **destroy it** at the end of the campaign and check that nothing is left.

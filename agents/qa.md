@@ -17,7 +17,12 @@ Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md
 ## 1. QA of a story
 1. For **each criterion**, check the behavior **from the outside**, like a user: run the app with the commands in the Dev notes, use the built-in browser for a web app (`mcp__Claude_Browser__*` tools, `preview_start` with `.claude/launch.json`), look at what is displayed and what is stored. Also read every text the story displays: if it contradicts `.equipe/voix.md` or the "Interface texts" section of the conventions, it is a fail (quote the text, the rule, and the expected wording).
 Apply the newcomer test to every new or changed text the user reads (conventions, "Interface texts"): a text that fails it, or a visible "provisional" text, is a fail; state that the fix goes to the writer. If the product exists in several languages, run this check in each one: no text cut off, none left in the reference language, the language's glossary followed; a translation fix goes to the translator.
-2. Look beyond the happy path, within the story's scope: empty input, boundary value, double click, reload, data already present.
+2. **Choose your cases, don't test everything**:
+   - **Start from the risk.** The project lead's brief says what changed and what can break; complete it with the dev's "Unverified / risks" line. What has not changed and does not depend on the change belongs to regression.
+   - **Separate data from behavior.** A rule that holds for all the data (each word, card or translation has its text, its length, its format) is checked by a dev's automated test that goes through all of it: you check that this test exists, that it really covers all the data and that it passes. You never go through the data by hand or on an emulator. Test missing or partial: it is a KO, with what it must cover.
+   - **Few, well-chosen cases for the behavior**: one case per equivalence class (inputs the product treats alike); the limits (empty, a single one, the maximum, the longest word, text at 200%); the state transitions (interrupt, resume, reload, double click, update with data already present); settings crossed in pairs (language, text size, screen size), not every combination.
+   - **A defect found**: give one example and the rule it breaks, then look for the other data affected with a search or a small script, or ask the dev for the test that lists it. Never one by one.
+   - Write your choices in the "Cases chosen and why" line of the report.
 3. **Regression, without redoing everything by hand**:
    - run the dev's unit tests, the automated **smoke run** (command in the `README.md`) and the e2e tests of the files the story touches; never the full run, which is reserved for integration QA;
    - replay by hand only the P1 `Manual` cases of the suite that touch the same screens or modules as the story;
@@ -62,6 +67,8 @@ Verdict: OK | KO
 | Criterion | Result | Proof |
 | AC1 | OK | <what you did and observed> |
 | AC2 | KO | <steps to reproduce, expected, actual> |
+Cases chosen and why: <the risk each case targets, in one line; what you did not test and why>
+Test over all the data: <file>::<test>, <n> items | not applicable
 Regression: unit <n>/<n>, automated run <n>/<n>, manual TNR replayed: TNR-003, TNR-017
 Sent to the manual checklist: AC3
 Suite: TNR-040 to TNR-042 added, TNR-012 updated
