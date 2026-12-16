@@ -65,7 +65,7 @@ def read_sessions() -> dict:
 
 
 def link(session: str, folder: Path) -> bool:
-    if not session or not (folder / ".equipe").is_dir():
+    if not session or not (folder / ".equipe" / "CONVENTIONS.md").is_file():
         return False
     s = read_sessions()
     path = str(folder.resolve())
@@ -80,7 +80,7 @@ def project_of(entry: dict):
     if entry.get("agent_id"):
         return None
     p = read_sessions().get(entry.get("session_id", ""))
-    return Path(p) if p and (Path(p) / ".equipe").is_dir() else None
+    return Path(p) if p and (Path(p) / ".equipe" / "CONVENTIONS.md").is_file() else None
 
 
 def template_version(project: Path) -> int:
@@ -324,7 +324,9 @@ def guard_bash(e: dict) -> None:
     cmd = (e.get("tool_input") or {}).get("command", "")
     m = re.search(r"(?:update_story|check_board|tenir_us|verifier_tableau)\.py[\"']?\s+(\"[^\"]+\"|'[^']+'|\S+)", cmd)
     if m and not e.get("agent_id"):
-        link(e.get("session_id", ""), path_of(m.group(1), e.get("cwd", "")))
+        # "cd <project> && ... update_story.py .": the dot is read from the last cd, not from the thread's folder
+        here = git_folder(cmd[:m.start()], e.get("cwd", ""), m.start())
+        link(e.get("session_id", ""), path_of(m.group(1), str(here or "")))
     cmd = without_texts(cmd)
     for g in re.finditer(r"(?:^|[;&|\n(]\s*)git(?:\s+-C\s+(?:\"[^\"]+\"|'[^']+'|\S+))?\s+(checkout|switch)\b([^;&|\n]*)", cmd):
         args = g.group(2).strip()
