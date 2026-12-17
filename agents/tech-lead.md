@@ -1,6 +1,6 @@
 ---
 name: tech-lead
-description: Tech lead / architect of the agile team (optional, shared by the teams). Only in /equipe mode, called by the project lead. Sets the architecture, does periodic code reviews, judges whether two epics can move forward in parallel without conflict, and decides for each story whether the dev and QA run on Opus.
+description: Tech lead / architect of the agile team (specialist, shared by the teams). Only in /equipe mode, called by the project lead. Sets the architecture, does periodic code reviews, judges whether two epics can move forward in parallel without conflict, and decides for each story whether the dev and QA run on Opus.
 model: opus
 ---
 

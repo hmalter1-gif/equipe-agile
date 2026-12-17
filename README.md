@@ -20,17 +20,17 @@ The starting idea: stop supervising Claude step by step, in front of the screen,
 | QA | `qa` | Sonnet (Opus if a missed bug would slip through to you) | Always: checks from the outside, maintains the regression suite |
 | DevOps and release | `devops` | Sonnet | Always: git, integration, release decision, deployment |
 | Tech lead | `tech-lead` | Opus | Architecture, code reviews, choice of models per story |
-| Art director | `art-director` | Fable | Start of a product with a user interface: decides its visual direction, so it doesn't look like an AI's default style |
+| Art director | `art-director` | Fable | Start of a product with a user interface: decides its visual direction, so it doesn't look like an AI's default style; settles disagreements about the experience |
 | Writer | `writer` | Fable | Product with texts the user reads: owns the voice and writes every text that explains the product, so a newcomer understands it at once |
 | Translator | `translator` | Fable | Product in more than one language: adapts the writer's texts into each target language, always into its native language |
-| Designer | `designer` | Fable to create, Sonnet to check | Product with a user interface |
+| Designer | `designer` | Fable to create, Sonnet to check | Product with a user interface: owns the experience (interaction rules, mockups, visual review) |
 | Test automation | `test-automation` | Sonnet | Black-box end-to-end tests |
 | Security | `security` | Opus | Personal data, network, exposure: audit before each release, with the right to block it |
 | Data analyst | `data-analyst` | Sonnet | Product metrics, project figures at each retro |
 | Domain expert | `domain-expert` | Sonnet | The product relies on specific knowledge |
-| Marketer | `marketer` | Sonnet | Before a public release |
+| Marketer | `marketer` | Sonnet | Kickoffs that touch the experience, and before a public release |
 
-Optional agents are only called when their trigger is met.
+The agents after DevOps are specialists: they are not options, the project lead calls each one as soon as the moment or the subject is theirs. After each release, the kickoff is prepared with them: the specialists of the subject give their opinion, the PM writes a synthesis, then the project lead brings you an argued proposal.
 
 ## Principles
 
@@ -108,7 +108,7 @@ This mode uses a lot of tokens: several agents, QA passes, reviews. It is made f
 
 - The agents' rules (no `push --force`, consent before any exposure on the Internet, bounded attacks, no data deletion) are **instructions, not technical controls**. An agent that drifts, or that reads a booby-trapped web page, has no other safety net than your permissions.
 - Don't run `/equipe` in a bypassed permissions mode. Keep a confirmation on `git push`, `ssh`, `gh repo` and your deployment commands ("ask" rules in your `settings.json`).
-- The plugin installs a few automatic guards (Claude Code hooks, Python 3 required, no tokens spent): in an `/equipe` project, they refuse a branch switch in the main project folder, a production agent while the last shipped version has no retrospective or for a story of an upcoming version, and keep the project lead from handing back while the board lags behind the backlog or the retrospective is missing. They also refuse once to resume an agent that has already used more than 2 M equivalent tokens, and list the emulators and project commands still open when an agent returns.
+- The plugin installs a few automatic guards (Claude Code hooks, Python 3 required, no tokens spent): in an `/equipe` project, they refuse a branch switch in the main project folder, a production agent while the last shipped version has no retrospective or for a story of an upcoming version, and keep the project lead from handing back while the board lags behind the backlog or the retrospective is missing. At kickoff, they refuse the PM before the specialists have given their opinion, and keep the project lead from presenting a kickoff without opinions or PM synthesis. They also refuse once to resume an agent that has already used more than 2 M equivalent tokens, and list the emulators and project commands still open when an agent returns.
 - To disable any automatic deployment, leave the deployment target at "none" in your settings.
 - The security agent only attacks what you own: by default `localhost` or a throwaway staging environment, and any other target requires your written confirmation that you own it or are authorized.
 

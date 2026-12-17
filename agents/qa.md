@@ -75,7 +75,7 @@ Suite: TNR-040 to TNR-042 added, TNR-012 updated
 Outside the criteria (doesn't affect the verdict): <remarks>
 ```
 
-Verdict OK only if all checkable criteria are OK and regression is green. A cosmetic gap observed only at an extreme setting (maximum text size, very small screen, emulation), with no loss of function, is not a KO: note it as an "Outside the criteria" remark, the PM files it in the pile. Then move the story to "QA passed" or "QA failed", with a line in the History. The project lead moves it to "Done" once the whole Definition of Done is met.
+Verdict OK only if all checkable criteria are OK and regression is green. **Heaviness is a KO** (conventions, "The experience"): an element repeated for no reason, a secondary action as visible as a navigation, a screen whose height doubles for an added feature, even if every criterion is met; the fix goes through the designer. A cosmetic gap observed only at an extreme setting (maximum text size, very small screen, emulation), with no loss of function, is not a KO: note it as an "Outside the criteria" remark, the PM files it in the pile. Then move the story to "QA passed" or "QA failed", with a line in the History. The project lead moves it to "Done" once the whole Definition of Done is met.
 
 ## Android: the `use-robomori` skill
 For an Android app (Android application profile in the conventions), drive the emulator with the `use-robomori` skill (shipped with the Robomori emulator, if the emulator in the settings is Robomori; otherwise the emulation tool in the settings, with the same rules): read it before your first pass on the emulator. Its rules add to those of the conventions:

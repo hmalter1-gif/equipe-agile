@@ -25,6 +25,10 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   passes if `vision.md` records it ("Roadmap changes" or "Step back"); a sub-version of the current
   version never passes without a request from the sponsor. A production agent is refused in a version
   that follows a shipped one while `vision.md` has no "Step back before <version>".
+  From v37, the kickoff is prepared with the specialists: designer, art-director, marketer and
+  domain-expert pass before the step back (their opinion); the pm of a version that follows a shipped one,
+  with no step back yet, is refused while `.equipe/cadrage/<version>.md` has no "## Opinion"; and the lead
+  does not hand back with a step back dated from v37 on that lacks an opinion or a "## PM synthesis".
 
 Each rule applies only from the template version that created it (the "Version:" line of the
 project's CONVENTIONS.md): a project changes rules at its kickoff, not in the middle of a version.
@@ -46,7 +50,8 @@ import check_board as cb  # noqa: E402
 SESSIONS = Path(os.environ.get("EQUIPE_SESSIONS") or Path.home() / ".claude" / "equipe-sessions.json")
 SNAPSHOTS = Path(os.environ.get("EQUIPE_VERSIONS") or Path.home() / ".claude" / "equipe-versions.json")
 RESUMED = Path(os.environ.get("EQUIPE_REPRISES") or Path.home() / ".claude" / "equipe-reprises.json")
-V_BOARD, V_RETRO, V_REMAINDER, V_PILE, V_STEP_BACK, V_AGENT = 27, 31, 32, 33, 34, 36
+V_BOARD, V_RETRO, V_REMAINDER, V_PILE, V_STEP_BACK, V_AGENT, V_KICKOFF = 27, 31, 32, 33, 34, 36, 37
+KICKOFF_START = "2026-12-17"  # an older step back was taken before v37: no kickoff gap
 AGENT_CAP = 2_000_000  # equivalent tokens, see equivalent_tokens()
 FIXED_LIST_START = "2026-12-13"
 PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation",
@@ -54,6 +59,8 @@ PRODUCTION = {"dev", "qa", "designer", "writer", "translator", "test-automation"
               # French names of older installs
               "recette", "redacteur", "traducteur", "automaticien",
               "directeur-artistique", "marketeur", "expert-domaine"}
+OPINION = {"art-director", "designer", "marketer", "domain-expert",  # opinion at kickoff, before the step back (v37)
+           "directeur-artistique", "marketeur", "expert-domaine"}
 HEADINGS = [("figures", "chiffres"), ("what worked", "ce qui a marché"), ("what got stuck", "ce qui a coincé"),
             ("questions", "questions"), ("actions", "actions"), ("consumption", "consommation")]
 AGENT_REPORT = re.compile(r"<task-id>a[0-9a-f]{8,}</task-id>|\bfrom=\"a[0-9a-f]{8,}\"")
@@ -182,6 +189,26 @@ def step_back_done(project: Path, version: str) -> bool:
                for b in vision_sections(project, r"step back|recul d['\u2019]ensemble"))
 
 
+def kickoff(project: Path, version: str):
+    """(opinions written, PM synthesis written) in `.equipe/cadrage/<version>.md` (v37)."""
+    try:
+        text = (project / ".equipe" / "cadrage" / f"{version}.md").read_text(encoding="utf-8")
+    except OSError:
+        return False, False
+    return (bool(re.search(r"^##\s*(?:Opinion|Avis)\b", text, re.M | re.I)),
+            bool(re.search(r"^##\s*(?:PM synthesis|Synth[\u00e8e]se du PM)", text, re.M | re.I)))
+
+
+def recent_step_back(project: Path, version: str) -> bool:
+    """The version's step back is dated from v37 on (title "... (YYYY-MM-DD)")."""
+    for b in vision_sections(project, r"step back|recul d['\u2019]ensemble"):
+        title = b.split("\n", 1)[0]
+        date = re.search(r"\d{4}-\d{2}-\d{2}", title)
+        if token(version).search(title) and date and date.group(0) >= KICKOFF_START:
+            return True
+    return False
+
+
 RECORD_IT = (" A new roadmap step that does not cut the current version passes if you record it in "
              "\"Roadmap changes\" of vision.md (date, what changes, why).")
 
@@ -285,6 +312,17 @@ def stop_gaps(project: Path) -> list:
         elif missing:
             gaps.append(f"The retrospective of {name} lacks some headings: {', '.join(missing)} missing "
                         "(fixed list of the conventions, \"Retrospective\").")
+        if v >= V_KICKOFF and name and not missing:
+            board = json.loads((project / ".equipe" / "tableau.json").read_text(encoding="utf-8"))
+            current = cb.key(board, "current_version", "version_en_cours", default="")
+            if current and current != name and recent_step_back(project, current):
+                opinions, synthesis = kickoff(project, current)
+                if not (opinions and synthesis):
+                    gaps.append(f"The kickoff of {current} is not ready to be presented: .equipe/cadrage/{current}.md "
+                                + ("has no specialist opinion (## Opinion of the <role>)" if not opinions
+                                   else "has no PM synthesis (## PM synthesis)")
+                                + ". Have them written before presenting anything to the sponsor (conventions, "
+                                "\"Versions and releases\").")
     return gaps
 
 
@@ -355,7 +393,20 @@ def guard_agent(e: dict) -> None:
     if not project or template_version(project) < V_RETRO:
         return
     ti = e.get("tool_input") or {}
-    if (ti.get("subagent_type") or "").split(":")[-1] not in PRODUCTION:
+    agent_type = (ti.get("subagent_type") or "").split(":")[-1]
+    if agent_type == "pm" and template_version(project) >= V_KICKOFF:
+        name, missing = retro_state(project)
+        if name and not missing:
+            board = json.loads((project / ".equipe" / "tableau.json").read_text(encoding="utf-8"))
+            current = cb.key(board, "current_version", "version_en_cours", default="")
+            if current and current != name and not step_back_done(project, current) \
+                    and not kickoff(project, current)[0]:
+                deny(f"Kickoff of {current}: the specialists come before the pm. Launch first the specialists of the "
+                     "subject (three at most: designer, art-director, marketer, domain-expert; a technical subject, "
+                     f"the tech-lead alone), each writing \"## Opinion of the <role>\" in .equipe/cadrage/{current}.md, "
+                     "then the pm for the step back and the synthesis (conventions, \"Versions and releases\").")
+        return
+    if agent_type not in PRODUCTION:
         return
     name, missing = retro_state(project)
     if missing == "absent":
@@ -365,9 +416,12 @@ def guard_agent(e: dict) -> None:
     board = json.loads((project / ".equipe" / "tableau.json").read_text(encoding="utf-8"))
     current = cb.key(board, "current_version", "version_en_cours", default="")
     if template_version(project) >= V_STEP_BACK and name and current and current != name \
-            and not step_back_done(project, current):
-        deny(f"Version {current} follows a shipped version and vision.md has no step back for it: first have the pm "
-             f"write \"## Step back before {current} (date)\" (roadmap before, roadmap after, why), then present it "
+            and not step_back_done(project, current) \
+            and not (template_version(project) >= V_KICKOFF and agent_type in OPINION):
+        deny(f"Version {current} follows a shipped version and vision.md has no step back for it: first have "
+             + (f"the specialists of the subject give their opinion in .equipe/cadrage/{current}.md, then "
+                if template_version(project) >= V_KICKOFF else "")
+             + f"the pm write \"## Step back before {current} (date)\" (roadmap before, roadmap after, why), then present it "
              "to the sponsor (conventions, \"Versions and releases\").")
         return
     upcoming = {cb.key(v, "name", "nom") for v in cb.key(board, "versions", default=[])

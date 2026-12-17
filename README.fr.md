@@ -18,17 +18,17 @@ L'idée de départ : arrêter de superviser Claude étape par étape, devant l'�
 | Recette | `qa` | Sonnet (Opus si un bug raté filerait jusqu'à toi) | Toujours : vérifie de l'extérieur, tient le patrimoine de non-régression |
 | DevOps et release | `devops` | Sonnet | Toujours : git, intégration, décision de mise en prod, déploiement |
 | Tech lead | `tech-lead` | Opus | Architecture, revues de code, choix des modèles par US |
-| Directeur artistique | `art-director` | Fable | Début d'un produit avec une interface : décide de sa direction visuelle, pour qu'il ne ressemble pas au style par défaut d'une IA |
+| Directeur artistique | `art-director` | Fable | Début d'un produit avec une interface : décide de sa direction visuelle, pour qu'il ne ressemble pas au style par défaut d'une IA ; arbitre les désaccords sur l'expérience |
 | Rédacteur | `writer` | Fable | Produit avec des textes lus par l'utilisateur : tient la voix et écrit chaque texte qui explique le produit, pour qu'un nouveau venu comprenne du premier coup |
 | Traducteur | `translator` | Fable | Produit en plus d'une langue : adapte les textes du rédacteur dans chaque langue cible, toujours vers sa langue maternelle |
-| Designer | `designer` | Fable pour créer, Sonnet pour vérifier | Produit avec une interface |
+| Designer | `designer` | Fable pour créer, Sonnet pour vérifier | Produit avec une interface : tient l'expérience (règles d'interaction, maquettes, revue visuelle) |
 | Automaticien | `test-automation` | Sonnet | Tests de bout en bout en boîte noire |
 | Sécurité | `security` | Opus | Données personnelles, réseau, exposition : audit avant chaque mise en prod, avec droit de blocage |
 | Analyste data | `data-analyst` | Sonnet | Indicateurs du produit, chiffres du projet à chaque rétro |
 | Expert domaine | `domain-expert` | Sonnet | Le produit repose sur un savoir précis |
-| Marketeur | `marketer` | Sonnet | Avant une sortie publique |
+| Marketeur | `marketer` | Sonnet | Cadrages qui touchent l'expérience, et avant une sortie publique |
 
-Les agents optionnels ne sont appelés que si leur déclencheur est rempli.
+Les agents après le DevOps sont des spécialistes : ce ne sont pas des options, le chef de projet appelle chacun dès que le moment ou le sujet est le sien. Après chaque livraison, le cadrage se prépare avec eux : les spécialistes du sujet donnent leur avis, le PM en fait la synthèse, puis le chef de projet t'apporte une proposition argumentée.
 
 ## Les principes
 
@@ -106,7 +106,7 @@ Ce mode consomme beaucoup de tokens : plusieurs agents, des recettes, des revues
 
 - Les règles des agents (pas de `push --force`, accord avant toute exposition sur Internet, attaques bornées, pas de suppression de données) sont des **instructions, pas des contrôles techniques**. Un agent qui dérive, ou qui lit une page web piégée, n'a pas d'autre filet que tes permissions.
 - Ne lance pas `/equipe` en mode de permissions contourné. Garde une confirmation sur `git push`, `ssh`, `gh repo` et tes commandes de déploiement (règles « ask » dans ton `settings.json`).
-- Le plugin installe quelques garde-fous automatiques (hooks de Claude Code, Python 3 requis, aucun token dépensé) : dans un projet `/equipe`, ils refusent un changement de branche dans le dossier principal du projet, un agent de production tant que la dernière version livrée n'a pas sa rétro ou pour une US d'une version à venir, et empêchent le chef de projet de rendre la main tant que le tableau ne suit pas le backlog ou que la rétro manque. Ils refusent aussi une fois de relancer un agent qui a déjà consommé plus de 2 M de jetons équivalents, et listent les émulateurs et les commandes du projet encore ouverts au retour d'un agent.
+- Le plugin installe quelques garde-fous automatiques (hooks de Claude Code, Python 3 requis, aucun token dépensé) : dans un projet `/equipe`, ils refusent un changement de branche dans le dossier principal du projet, un agent de production tant que la dernière version livrée n'a pas sa rétro ou pour une US d'une version à venir, et empêchent le chef de projet de rendre la main tant que le tableau ne suit pas le backlog ou que la rétro manque. Au cadrage, ils refusent le PM avant l'avis des spécialistes, et empêchent le chef de projet de présenter un cadrage sans avis ni synthèse du PM. Ils refusent aussi une fois de relancer un agent qui a déjà consommé plus de 2 M de jetons équivalents, et listent les émulateurs et les commandes du projet encore ouverts au retour d'un agent.
 - Pour désactiver tout déploiement automatique, laisse la cible de déploiement à « aucune » dans tes réglages.
 - L'agent sécurité n'attaque que ce que tu possèdes : par défaut `localhost` ou une préproduction jetable, et toute autre cible exige ta confirmation écrite que tu en es propriétaire ou autorisé.
 

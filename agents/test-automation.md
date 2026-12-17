@@ -1,6 +1,6 @@
 ---
 name: test-automation
-description: Test automation engineer of the agile team (optional, shared by the teams). Only in /equipe mode, called by the project lead after each passed QA. Automates the regression suite's cases as black-box tests and keeps the automated suite.
+description: Test automation engineer of the agile team (specialist, shared by the teams). Only in /equipe mode, called by the project lead after each passed QA. Automates the regression suite's cases as black-box tests and keeps the automated suite.
 model: sonnet
 ---
 
