@@ -3,6 +3,11 @@
 Usage: python -I check_board.py <project folder>
 Exit code 0 if everything matches, 1 if there is a gap (list printed), 2 if a file is missing.
 
+Checks on the life of versions:
+- the board's current version is the one on the backlog's "Current version" line,
+  and is not marked planned;
+- every version with its retro in retro.md is marked shipped.
+
 Checks, for the current version:
 - every story in the story table of the version's section in backlog.md (except abandoned
   ones) is filed under exactly one feature of tableau.json;
@@ -101,6 +106,26 @@ def main() -> int:
     v = next((x for x in versions if key(x, "name", "nom") == name), None)
     if v is None:
         print(f'tableau.json: the current version "{name}" is not in versions.')
+        return 1
+
+    # the board follows the life of versions: backlog and retros are the reference
+    life = []
+    m = re.search(r"^(?:Current version|Version en cours)\s*:\s*[*_`\s]*([^\s*_`:]+)", backlog, re.M)
+    if m and m.group(1).lower() != name.lower():
+        life.append(f'the current version is "{name}", the backlog says "{m.group(1)}".')
+    status = {key(x, "name", "nom"): key(x, "status", "statut", default="") for x in versions}
+    if status.get(name) in ("planned", "upcoming", "a_venir"):
+        life.append(f'the current version "{name}" is still marked planned.')
+    retro = eq / "retro.md"
+    if retro.exists():
+        for r in re.findall(r"^## (?:Retro|Retrospective|Rétro)\s+([^\s(<]+)",
+                            retro.read_text(encoding="utf-8"), re.M):
+            if r in status and status[r] not in ("shipped", "livree"):
+                life.append(f'"{r}" has its retro in retro.md but is not marked shipped.')
+    if life:
+        print(f"tableau.json behind the life of versions ({len(life)} gap(s)):")
+        for g in life:
+            print(f"- {g}")
         return 1
     # the panel shows feature states in the file's own language
     english = "features" in v or "current_version" in board
