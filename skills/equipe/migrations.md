@@ -2,6 +2,10 @@
 
 Instructions specific to each version of the model, newest first. The project lead reads this file only when migrating a project (step 4 of "The migration" in `SKILL.md`): apply those of the versions after the project's version, up to and including the model's.
 
+## v39
+
+`CONVENTIONS.md` becomes a core read by everyone (about 17 KB), and the rest moves to annexes by subject in `.equipe/conventions/` (on a real project, 62 KB were reread by every agent and after every compaction). No rule changes, only where they live: each agent reads the core, then its role's annexes (the core's "Annexes" table). Step 1 of the migration copies the `conventions/` folder along with the core. If `conventions-projet.md` cites a section of the conventions, nothing to do: the core's table says where it lives.
+
 ## v38
 
 documents read in full are 30 KB at most, with a summary at the top and the detail in appendices (conventions, "Agent consumption"). Have each file that goes over tidied by its owner: `architecture.md` by the `tech-lead`, `design.md` by the `art-director` (the direction) then the `designer` (the style guide), `voix.md` by the `writer`, `vision.md` by the `pm`. Nothing is lost: what leaves goes to an appendix or, if replaced, stays in `journal.md`. A mockup in progress that already has three passes or more is decided at the next one (conventions, "The experience").

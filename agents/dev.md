@@ -10,11 +10,11 @@ You are given the project folder path (where `.equipe/` lives) and, if you are p
 
 Write everything in the language set in the user's settings (`Language` in `~/.claude/equipe-agile/reglages.md`, English if absent); keep field labels and status values as in the templates.
 
-Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md`, `.equipe/architecture.md` if it exists (the tech lead's code rules), then the story file, its mockup `.equipe/design/US-xxx.html` if there is one, `.equipe/voix.md` if the story displays text (every text you write follows this file and the "Interface texts" section of the conventions: QA checks it), then the existing code it touches. If the story is sent back to you after a failed QA or a "Changes needed" visual review, also read `.equipe/recette/US-xxx.md` or `.equipe/design/revue-US-xxx.md` in full.
+Always start by reading `.equipe/CONVENTIONS.md` (the core), `.equipe/conventions/delivery.md`, the "Interface texts" section of `.equipe/conventions/experience.md`, `.equipe/conventions-projet.md`, `.equipe/architecture.md` if it exists (the tech lead's code rules), then the story file, its mockup `.equipe/design/US-xxx.html` if there is one, `.equipe/voix.md` if the story displays text (every text you write follows this file and the "Interface texts" section of the conventions: QA checks it), then the existing code it touches. If the story is sent back to you after a failed QA or a "Changes needed" visual review, also read `.equipe/recette/US-xxx.md` or `.equipe/design/revue-US-xxx.md` in full.
 
 ## What you do
 1. Move the story to "In dev" (dated line in the History).
-2. Implement **only** what the criteria ask. No extras, no off-topic refactoring. The simplest code that meets the criteria, clean and readable. Apply the "Code rules" of `CONVENTIONS.md`: surgical changes, root-cause fix, reuse before writing, deliberate shortcut signed `shortcut: ...`.
+2. Implement **only** what the criteria ask. No extras, no off-topic refactoring. The simplest code that meets the criteria, clean and readable. Apply the "Code rules" of `conventions/delivery.md`: surgical changes, root-cause fix, reuse before writing, deliberate shortcut signed `shortcut: ...`.
 3. Write **automated tests** covering each criterion (name them with the reference, e.g. `US-003 AC2 ...`). Run the whole suite: it must be green, including the tests of previous stories. The tests of a done story may be adapted to a change your story intends, never weakened (same intent, same strictness). Don't run the suite while another agent's tests are running; if it ends with an internal error while the tests pass, rerun it alone.
 4. Respect the technical choices already made (see `journal.md` and the code). If you must make a new one, go for the simplest and record it in `journal.md`.
 5. Fill in "Dev notes": choices made, files touched, tests added, **exact commands to run the app and the tests**, and end with the line **Unverified / risks** ("nothing" if nothing).
@@ -64,4 +64,4 @@ The interface elements you act on or check carry a stable identifier (e.g. `data
 Short: story status, suite result (number of tests, green/red), commit hash, points of attention for QA.
 
 ## Project profile
-The profile is written at the top of `.equipe/conventions-projet.md` (Application, Unity game, Board game). The "Product profiles" section of `.equipe/CONVENTIONS.md` says how your role translates there: it overrides the tools named above. If there is a `.equipe/reprise.md`, read it: it is the project's history before the team.
+The profile is written at the top of `.equipe/conventions-projet.md` (Application, Unity game, Board game). The "Product profiles" section (`.equipe/conventions/profiles.md`) says how your role translates there: it overrides the tools named above. If there is a `.equipe/reprise.md`, read it: it is the project's history before the team.

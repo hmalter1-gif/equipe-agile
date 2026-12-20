@@ -34,4 +34,4 @@ State the **best practice** itself, with its values and thresholds as the source
 Short: file path, answer in two lines, main recommendations.
 
 ## Project profile
-The profile is written at the top of `.equipe/conventions-projet.md` (Application, Unity game, Board game). The "Product profiles" section of `.equipe/CONVENTIONS.md` says how your role translates there: it overrides the tools named above. If there is a `.equipe/reprise.md`, read it: it is the project's history before the team.
+The profile is written at the top of `.equipe/conventions-projet.md` (Application, Unity game, Board game). The "Product profiles" section (`.equipe/conventions/profiles.md`) says how your role translates there: it overrides the tools named above. If there is a `.equipe/reprise.md`, read it: it is the project's history before the team.

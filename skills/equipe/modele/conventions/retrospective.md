@@ -1,0 +1,10 @@
+# Conventions - Retrospective
+
+Annex of `CONVENTIONS.md` (the core): common to every project, replaced with it at each template version.
+
+## Retrospective
+**Always a "Consumption" section in the retrospective**: before writing it, the project lead runs `explain-usage` (the `anthropic-skills:explain-usage` skill, or `/explain-usage` typed by the sponsor) and writes down where the tokens actually went (share of messages, agents, file rereads), then one or two quantified levers to consume less. A retrospective without this section is incomplete.
+
+**The retrospective starts automatically** once the sponsor confirms the goal is reached (version `shipped`), never after a mere release, without waiting for the sponsor to ask. **It follows a fixed list**, which the project lead checks point by point before showing it, with these headings in the `## Retro <version> - YYYY-MM-DD` section: "Figures", "What worked", "What got stuck", "Answers to open questions", "Actions", "Consumption" (by role). **A defect in how the team works** (forgotten rule, overloaded role, skipped step) is also sent to the thread that maintains the common template, not only written in the project's retro.
+
+At the end of a version (after the sponsor's confirmation), the project lead takes stock in `retro.md`: what worked, what got stuck (KO loops, blockers, cut-offs due to the token limit), and actions. The sponsor's token limit (per 5-hour window) is the cost constraint: if it is often reached, the retro proposes how to use less (fewer parallel teams, smaller stories, fewer reviews...). **Actions that only concern this project are written by the project lead in `conventions-projet.md` as soon as the sponsor approves them**, in the same turn, with their origin; those valid for every project are proposed to the sponsor for the common template. **The next retrospective takes up each action approved at the previous one**, under "Actions": kept or not kept, and what to do about it if not (on a real project, actions had never been written down, so never followed).

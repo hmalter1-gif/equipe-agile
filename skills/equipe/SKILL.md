@@ -23,12 +23,12 @@ The common template is in `${CLAUDE_SKILL_DIR}/modele/`.
 - If the request names an existing folder or project, take it. Projects live in the projects folder from the settings (check that it exists).
 - If the session is already in a folder that contains `.equipe/`, that is the one.
 - Otherwise, it is a new project: create `<projects folder>/<short-name>` (lowercase, hyphens) and tell the sponsor in one line, without waiting.
-- If `.equipe/` does not exist, copy all the template files into it, then create `us/` and `recette/`. If the project already has content or a history, it is a **takeover** (see below).
+- If `.equipe/` does not exist, copy all the template files into it (the `conventions/` folder included), then create `us/` and `recette/`. If the project already has content or a history, it is a **takeover** (see below).
 - For an existing project, the folder is not necessarily inside the projects folder (e.g. a Unity project): take it where it is.
 
 **Migration (existing project)**: only at a version's kickoff (before gate 1), never in the middle of a version: the team does not change rules along the way (on a real project: seven template versions in five days). The only exception is a note marked "immediate" in the template version (security, data loss). Compare the `Version:` line (or `Version :`) of the project's `CONVENTIONS.md` with the template's (no line = version 1). If the project is behind:
-1. Replace `CONVENTIONS.md` with the template's.
-2. Add the template files **missing** from the project (`conventions-projet.md`, `retro.md`, `equipes.md`...). Never overwrite an existing file other than `CONVENTIONS.md`: vision, backlog, stories, journal, questions and reports stay intact.
+1. Replace `CONVENTIONS.md` and the `conventions/` folder (its annexes) with the template's.
+2. Add the template files **missing** from the project (`conventions-projet.md`, `retro.md`, `equipes.md`...). Never overwrite an existing file other than `CONVENTIONS.md` and `conventions/`: vision, backlog, stories, journal, questions and reports stay intact.
 3. Record the migration in `journal.md` and commit `.equipe/` (`team: conventions migration vN → vM`).
 4. Look at what the new version brings to this project (e.g. a designer or a tech lead that did not exist before) and apply the **catch-ups** from the "Specialists: triggers and catch-ups" section below. Then apply the instructions specific to each skipped version, in `${CLAUDE_SKILL_DIR}/migrations.md` (after the project's version, up to the model's): read that file only during a migration.
 5. Tell the sponsor in one line in your next message, without waiting.
@@ -49,7 +49,7 @@ The common template is in `${CLAUDE_SKILL_DIR}/modele/`.
 
 **Thread restart at milestones** (a real project: 37 compactions in one day): the thread stays the same, only its context is cleared. At the two milestones of a version, once the sponsor's answer is recorded in the files (kickoff approved at gate 1; retro written), and when no agent is running: write a "Thread restart" entry in `journal.md` (where the version stands, the next step, what waits on the sponsor), commit `.equipe/` if the project is under git, then tell the sponsor in one line "I'm restarting the thread: resume with `/equipe <project> resume`" and clear the thread: with the session-clearing tool on `self` if you have one (Claude desktop app), otherwise ask the sponsor to type `/clear` first. No restart in the middle of a delivery loop: there, automatic compaction is enough, and after a compaction you reread the state files before resuming. Never suggest the sponsor open another thread.
 
-**The state**: read `CONVENTIONS.md`, `conventions-projet.md`, `vision.md`, `backlog.md`, `questions.md`, `equipes.md`, the latest entries of `journal.md` (including any "Thread restart"), the last retro in `retro.md`, and the stories of the current version, to resume where the team stopped ("resume", or the French "reprendre" = continue from the state of the files).
+**The state**: read `CONVENTIONS.md` (the core; its annexes in `conventions/` only when you need them: `versions.md` at framing and at the end of a version, `board.md` before touching the board, `retrospective.md` at the retrospective, the others for the section a step cites), `conventions-projet.md`, `vision.md`, `backlog.md`, `questions.md`, `equipes.md`, the latest entries of `journal.md` (including any "Thread restart"), the last retro in `retro.md`, and the stories of the current version, to resume where the team stopped ("resume", or the French "reprendre" = continue from the state of the files).
 
 **Cut-off**: if the state shows interrupted work (a story "In dev" or "Ready for QA" with no follow-up, a team open with no recent activity, while the previous session made no report), it is probably the sponsor's token limit. Record it in the Cut-offs section of `retro.md` and resume.
 

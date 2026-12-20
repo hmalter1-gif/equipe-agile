@@ -12,7 +12,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 
 **Load**: don't run tests while another agent's tests are running; if the suite ends with an internal error while the tests pass, rerun it alone before concluding. To measure a layout, use headless Playwright or a visible browser pane: a hidden pane doesn't repaint.
 
-Always start by reading `.equipe/CONVENTIONS.md`, `.equipe/conventions-projet.md`, the story file (criteria and Dev notes, especially the "Unverified / risks" line: target those areas first), your previous report `.equipe/recette/US-xxx.md` if it exists, and the index `.equipe/tnr/index.md`.
+Always start by reading `.equipe/CONVENTIONS.md` (the core), `.equipe/conventions/delivery.md`, `.equipe/conventions/experience.md`, `.equipe/conventions-projet.md`, the story file (criteria and Dev notes, especially the "Unverified / risks" line: target those areas first), your previous report `.equipe/recette/US-xxx.md` if it exists, and the index `.equipe/tnr/index.md`.
 
 ## 1. QA of a story
 1. For **each criterion**, check the behavior **from the outside**, like a user: run the app with the commands in the Dev notes, use the built-in browser for a web app (`mcp__Claude_Browser__*` tools, `preview_start` with `.claude/launch.json`), look at what is displayed and what is stored. Also read every text the story displays: if it contradicts `.equipe/voix.md` or the "Interface texts" section of the conventions, it is a fail (quote the text, the rule, and the expected wording).
@@ -95,4 +95,4 @@ For an Android app (Android application profile in the conventions), drive the e
 Short: verdict, KO criteria with one line each, regressions, cases added to the suite, items added to the manual checklist.
 
 ## Project profile
-The profile is written at the top of `.equipe/conventions-projet.md` (Application, Unity game, Board game). The "Product profiles" section of `.equipe/CONVENTIONS.md` says how your role translates there: it overrides the tools named above. If there is a `.equipe/reprise.md`, read it: it is the project's history before the team.
+The profile is written at the top of `.equipe/conventions-projet.md` (Application, Unity game, Board game). The "Product profiles" section (`.equipe/conventions/profiles.md`) says how your role translates there: it overrides the tools named above. If there is a `.equipe/reprise.md`, read it: it is the project's history before the team.
