@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 37
+Version: 38
 
 This file is the common rule for every project. Every agent reads it before working. It is **replaced** with each new version of the template: do not edit it for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -236,6 +236,7 @@ Measured on a real project (06/12/2026): agents are 82% of the consumption, and 
 - **One fresh agent per story.** An agent is resumed only to fix the same story, never for the next one. If it has gone beyond 2 M and the story comes back KO, a fresh agent makes the fix, from the QA report and the Dev notes. A guard warns the project lead when they try to resume one.
 - **Short outputs**: test suites run showing failures only; no full-file reread when a section is enough.
 - **Targeted briefs**: a brief points to the relevant sections of files, not whole files.
+- **Reference documents of 30 KB at most** (a real project: 580 KB of documents before the first story, reread by every agent). `vision.md`, `architecture.md`, `design.md`, `voix.md` and `conventions-projet.md` are read in full: each one starts with a summary of what it holds, and the detail moves to appendices (`architecture/<topic>.md`, `design/<topic>.md`, `voix/<topic>.md`...), read only by the agent whose task touches them. The file keeps what is in force: a replaced decision leaves it, the history is in `journal.md`. Whoever owns the file tidies it when it goes over, before adding to it. `journal.md`, `backlog.md` and `retro.md` are read by section or by search, never in full.
 - **Reports of a few lines**, in the format each agent asks for.
 - **Opus only on a risk marked by the tech lead** (see `/equipe`), Sonnet everywhere else.
 
@@ -309,6 +310,7 @@ What is specific to the product is in `voix.md`, owned by the **writer** (`write
 The experience has owners: the **designer** holds it, the **art director** settles a disagreement, the **marketer** confronts it with the target user. The PM keeps the what and the why; the how and the feel are theirs. The project lead does not design it: they pass on the sponsor's need and refusals, never a solution.
 - **The interaction rules are written in the style guide** (`design.md`, section "Interaction rules"), by the designer, and approved by the sponsor: the **journey** (where you come from, where you go, how many gestures for the main action); **three levels** of element, with a single style per level: navigate (change screen), act (do something on the screen), inform (read, no gesture); the **maximum density** of a screen; the **device's native gestures** (a mobile app follows mobile habits: bottom bar, system back, swipe, thumb zones; not a shrunken web page).
 - **Every mockup and every visual review is judged against these rules**, then against the graphic style guide.
+- **A mockup converges in three passes** (a real project: sixteen designer passes, each verdict relayed by the project lead). After the third pass without agreement from those who judge it (art director, writer, expert, marketer), there is no fourth pass: on the experience, the art director decides between the options on the table; on a sponsor's rule or a product choice, the question goes to the sponsor with the options and the art director's recommendation. A pass does not count when it answers a new request from the sponsor. The count is recorded in `journal.md` at each pass ("pass 2/3").
 - **Heaviness criterion, blocking** in visual review and in QA: an element repeated for no reason, a secondary action as visible as a navigation, a screen whose height doubles for an added feature. It is a KO, not a remark.
 - **At kickoff**, as soon as a version touches the experience, the designer, the art director and the marketer give their opinion (section "Versions and releases").
 

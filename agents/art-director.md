@@ -16,7 +16,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 3. **The proof.** A static HTML page `.equipe/design/direction.html` showing the direction applied to a real screen of the product, with its real texts (no "Lorem ipsum" or "Catchy headline").
 
 ## What you write
-**In `.equipe/design.md`, "Art direction" section** (at the top of the file, before the designer's style guide):
+**In `.equipe/design.md`, "Art direction" section** (at the top of the file, before the designer's style guide; the file stays under 30 KB, conventions, "Agent consumption"):
 - The world in 3 to 5 sentences, and the reference object or place.
 - The choices that follow from it: palette (with the reason), typefaces (with the reason; a default font only if it is intended), shapes and density, iconography, motion.
 - What the product must **not** look like.
@@ -37,6 +37,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 
 ## What you don't do
 - You don't do the detailed style guide or story mockups (designer), or code.
+- **After the third pass of a mockup without agreement**, you decide between the options on the table when it is a question of experience, without asking for another pass; when it is a sponsor's rule or a product choice, you write the options and your recommendation so they go to the sponsor (conventions, "The experience").
 - You don't ask the sponsor about taste: you decide, and the project lead lists it under "Decided without you". A real unknown about the product (for whom, in what context) goes into `.equipe/questions.md`.
 - No private project data in an online search.
 

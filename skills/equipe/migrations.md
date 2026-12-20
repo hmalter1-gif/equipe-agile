@@ -2,6 +2,10 @@
 
 Instructions specific to each version of the model, newest first. The project lead reads this file only when migrating a project (step 4 of "The migration" in `SKILL.md`): apply those of the versions after the project's version, up to and including the model's.
 
+## v38
+
+documents read in full are 30 KB at most, with a summary at the top and the detail in appendices (conventions, "Agent consumption"). Have each file that goes over tidied by its owner: `architecture.md` by the `tech-lead`, `design.md` by the `art-director` (the direction) then the `designer` (the style guide), `voix.md` by the `writer`, `vision.md` by the `pm`. Nothing is lost: what leaves goes to an appendix or, if replaced, stays in `journal.md`. A mockup in progress that already has three passes or more is decided at the next one (conventions, "The experience").
+
 ## v37
 
 the experience has owners and the project lead orchestrates (conventions, "The experience" and "Roles"). If there are no interaction rules in `design.md` and the product has a user interface, the `designer` writes them from the real app and you present them to the sponsor for approval with the kickoff. If the current version is being scoped, even if a proposal has already been shown, have the kickoff redone in four steps (step 1): specialists' opinions in `.equipe/cadrage/<version>.md`, then the PM synthesis, then the proposal to the sponsor.

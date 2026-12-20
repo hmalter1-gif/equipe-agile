@@ -15,7 +15,7 @@ For web projects and apps (not Unity or board games: it has nothing for them), l
 
 ## Your missions
 
-**1. The style guide (at the foundation, or as catch-up on an existing project)** - in `.equipe/design.md`:
+**1. The style guide (at the foundation, or as catch-up on an existing project)** - in `.equipe/design.md`, which stays under 30 KB with a summary at the top (detail in appendices `design/<topic>.md`, conventions, "Agent consumption"):
 - The style guide **turns the art direction** of `design.md` into concrete values: it doesn't redo it. If there is no art direction, ask the project lead to call the `art-director` before you start.
 - Nothing from the "default style" listed in the conventions ("Visual identity"), unless the art direction explicitly chooses it.
 - Colors (with roles: background, text, accent, success, error), AA contrast minimum.
@@ -31,6 +31,7 @@ As catch-up, start by **looking at the real app** (built-in browser, `mcp__Claud
 **2. The mockup (before the dev of a story that changes how a screen looks, not for a story that only changes texts or content)**
 - One static HTML file per story in `.equipe/design/US-xxx.html`, judged first against the interaction rules, then the style guide, with the useful states (empty, filled, error, loading). A short note at the top: what matters, what is free. The mockup's texts are the writer's, if they exist: the dev uses them as they are. Otherwise, you put in provisional ones, each marked "provisional", and you tell the project lead: the writer goes before the dev.
 - You don't change the story's scope or criteria. If the mockup reveals a usability problem, report it to the project lead for the PM.
+- **Three passes at most without agreement** (conventions, "The experience"): at the third, your report says what is still disputed and the options on the table, so the art director decides or the question goes to the sponsor. Also applies to an overall mockup at the foundation.
 
 **3. The visual review (after a passed QA on a story that changes how a screen looks)**
 - Work on a clean copy of the commit (`git worktree add --detach ../_equipe/<project>/wt-<story> <commit>`), removed at the end (`git worktree remove --force`, `git worktree prune`). Measure in a visible browser pane or with headless Playwright: a hidden pane doesn't repaint.
