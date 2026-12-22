@@ -112,6 +112,26 @@ def shape_gaps(board: dict) -> list:
     return gaps
 
 
+TEMPLATE = Path(__file__).resolve().parent.parent / "modele" / "tableau.json"
+
+
+def strings(x) -> set:
+    if isinstance(x, dict):
+        return set().union(*(strings(v) for v in x.values())) if x else set()
+    if isinstance(x, list):
+        return set().union(*(strings(v) for v in x)) if x else set()
+    return {x} if isinstance(x, str) else set()
+
+
+def template_texts(board: dict) -> list:
+    """Sample sentences of the template left as they are in the project board."""
+    try:
+        samples = {t for t in strings(json.loads(TEMPLATE.read_text(encoding="utf-8"))) if len(t) >= 15}
+    except (OSError, ValueError):
+        return []
+    return sorted(strings(board) & samples)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -129,6 +149,14 @@ def main() -> int:
         print(f"tableau.json badly written ({len(shape)} entry(ies) invisible to the sponsor):")
         for g in shape:
             print(f"- {g}")
+        return 1
+
+    unfilled = template_texts(board)
+    if unfilled and re.search(r"\bUS-\d", backlog):
+        print("tableau.json never filled: it still holds the template's samples while the backlog has stories "
+              "(fill it with the roadmap, the current version and its features):")
+        for s in unfilled:
+            print(f'- "{s}"')
         return 1
 
     name = key(board, "current_version", "version_en_cours", default="")
