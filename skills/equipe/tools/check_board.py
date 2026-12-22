@@ -3,6 +3,10 @@
 Usage: python -I check_board.py <project folder>
 Exit code 0 if everything matches, 1 if there is a gap (list printed), 2 if a file is missing.
 
+Shape check: each question, test and feedback item has the keys the board shows
+(question: num, text, default; test: title, how, when; feedback: text, outcome),
+otherwise the board drops it without a word.
+
 Checks on the life of versions:
 - the board's current version is the one on the backlog's "Current version" line,
   and is not marked planned;
@@ -89,6 +93,25 @@ def stories_in_table(block: str) -> list:
     return ids
 
 
+SHAPES = {
+    "questions": ("this question", ("text", "texte"), ("num", "text", "default")),
+    "tests": ("this test", ("title", "titre"), ("title", "how", "when")),
+    "feedback": ("this item", ("text", "texte"), ("text", "outcome")),
+}
+
+
+def shape_gaps(board: dict) -> list:
+    """Entries the board would drop: it only reads the template's shape."""
+    gaps = []
+    for lst, (what, needed, keys) in SHAPES.items():
+        for i, x in enumerate(board.get(lst) or [], 1):
+            if not isinstance(x, dict) or not any(isinstance(x.get(k), str) for k in needed):
+                seen = ", ".join(x) if isinstance(x, dict) else type(x).__name__
+                gaps.append(f"{lst} #{i}: the board cannot read {what} (keys seen: {seen}; "
+                            f"expected: {', '.join(keys)}, see the template's tableau.json).")
+    return gaps
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -100,6 +123,13 @@ def main() -> int:
     except (OSError, ValueError) as e:
         print(f"Cannot read: {e}")
         return 2
+
+    shape = shape_gaps(board)
+    if shape:
+        print(f"tableau.json badly written ({len(shape)} entry(ies) invisible to the sponsor):")
+        for g in shape:
+            print(f"- {g}")
+        return 1
 
     name = key(board, "current_version", "version_en_cours", default="")
     versions = key(board, "versions", default=[])
