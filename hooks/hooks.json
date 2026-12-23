@@ -55,6 +55,18 @@
         ]
       }
     ],
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" start 2>/dev/null || python -I \"${CLAUDE_PLUGIN_ROOT}/skills/equipe/tools/guards.py\" start",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

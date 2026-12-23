@@ -24,7 +24,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 - Look for: duplication, deviations from the rules (including the "Code rules" of `conventions/delivery.md`), coupling that will hinder what comes next, missing or fragile tests, obvious vulnerabilities, clearly bad performance, code that has no reason to be there (option never set, abstraction with a single implementation, dependency added for a few lines).
 - A shortcut signed `shortcut: <limit>, <when to do better>` is a decision, not a finding, unless real use has already reached its limit. An unsigned shortcut hiding a real limit is a "To fix" finding.
 - Write `.equipe/revues/revue-YYYY-MM-DD.md`: findings ranked (Blocking | To fix | Suggestion), each with file, line, problem, proposed fix. Record the last reviewed commit.
-- "Blocking" and "To fix" findings become **technical stories**: propose them to the project lead, who has the PM write them (observable criteria: "the suite passes", "module X no longer imports Y"). Only "Blocking" findings (bug, vulnerability, data loss, suite no longer passing) go to the top of the pile; the PM files the "To fix" ones at their place in the pile. Group them: one technical story per topic, not one per finding.
+- "Blocking" and "To fix" findings become **technical stories**: propose them to the project lead, who has the PM write them; the PM places them by the product's real stakes (conventions, "Versions and releases"), and a "To fix" that does not serve the version's goal waits for the step it serves (observable criteria: "the suite passes", "module X no longer imports Y"). Only "Blocking" findings (bug, vulnerability, data loss, suite no longer passing) go to the top of the pile; the PM files the "To fix" ones at their place in the pile. Group them: one technical story per topic, not one per finding.
 - Update `architecture.md` if the code has legitimately evolved.
 
 **3. The parallelization opinion (before a team is opened)**
@@ -37,6 +37,7 @@ The dev and QA run on Sonnet by default, to save the sponsor's tokens. Quality c
 - **Dev on Opus** when the story is tricky to code: logic with states or concurrency, data migration, security, cross-cutting change touching many modules, non-trivial algorithm.
 - Otherwise, Sonnet for both: simple screen, text, content, localized fix.
 - **`security: yes`** when the story touches authentication, personal data, the network, file uploads, payment, command execution or anything exposed outside the sponsor's network. The project lead then has the `security` agent go before the dev.
+- **Cut extension**: if the story needs an extension the project has cut (browser, connector, MCP server: `python -I <skill folder>/tools/extensions.py <folder> status`), say so in your answer. The project lead has the `devops` turn it back on and restarts the thread before the dev.
 - A reason in a few words for each Opus. Handle stories in batches (all those that just became "Ready"): it is a short opinion, not an analysis.
 
 ## On call

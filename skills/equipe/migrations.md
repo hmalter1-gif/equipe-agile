@@ -2,6 +2,10 @@
 
 Instructions specific to each version of the model, newest first. The project lead reads this file only when migrating a project (step 4 of "The migration" in `SKILL.md`): apply those of the versions after the project's version, up to and including the model's.
 
+## v40
+
+Three rules against a thread that consumes without producing (a real project). The thread also restarts when the guard reports 15 compactions (SKILL, "Thread restart"). A technical finding is measured against the stakes (conventions, "Versions and releases"): have the `pm` review the technical stories of the current version not yet started, and file under the step they serve those that do not serve its goal. `journal.md` and `backlog.md` are 30 KB at most (conventions, "Agent consumption"): move the entries of shipped versions to `journal/<version>.md`, and have the `pm` bring the backlog back to the present state. Finally, the thread moves to the project folder (SKILL, "The folder") and the `devops` cuts the extensions the project does not need, if not done yet (conventions, "Agent consumption"). In the desktop app, after a restart the sponsor's first message resumes the project by itself (guard): nothing to do in the project.
+
 ## v39
 
 `CONVENTIONS.md` becomes a core read by everyone (about 17 KB), and the rest moves to annexes by subject in `.equipe/conventions/` (on a real project, 62 KB were reread by every agent and after every compaction). No rule changes, only where they live: each agent reads the core, then its role's annexes (the core's "Annexes" table). Step 1 of the migration copies the `conventions/` folder along with the core. If `conventions-projet.md` cites a section of the conventions, nothing to do: the core's table says where it lives.

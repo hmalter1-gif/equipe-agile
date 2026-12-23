@@ -1,6 +1,6 @@
 """Automatic guards of the /equipe mode, run by Claude Code hooks.
 
-Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent|resume|return|stop>, with the hook's JSON on stdin.
+Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent|resume|return|start|stop>, with the hook's JSON on stdin.
 
 - prompt (UserPromptSubmit): "/equipe <project> ..." links the session to the project; in a linked lead
   session, reminds at each message that feedback is noted and waits for the kickoff; when the message
@@ -15,6 +15,9 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   more than 2 M equivalent tokens; the same message sent again goes through.
 - return (PostToolUse Agent): the same list of what is still open (v36), for an agent run in the foreground.
   The script never closes anything itself.
+- start (SessionStart startup|clear): first message after a thread whose last journal entry is "Thread restart" (v40)
+  was cleared: submits "/equipe <project> resume" before it. The thread is recognized by its desktop app id,
+  which survives the clear; outside the desktop app nothing happens and the sponsor resumes by hand.
 - stop (Stop): in a linked project lead session, keeps the lead from handing back while the board,
   the retrospective or the order of versions has a gap (including a version created while the current
   version is not shipped, or born at kickoff right after the new current version to hold a remainder,
@@ -29,6 +32,9 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   domain-expert pass before the step back (their opinion); the pm of a version that follows a shipped one,
   with no step back yet, is refused while `.equipe/cadrage/<version>.md` has no "## Opinion"; and the lead
   does not hand back with a step back dated from v37 on that lacks an opinion or a "## PM synthesis".
+  From v40, it counts the thread's compactions since its last restart: at 15, then every 5 more, it
+  blocks once to ask for a thread restart at the next stable point (SKILL, "Thread restart"); the
+  board check also reports a journal.md or backlog.md over 30 KB.
 
 Each rule applies only from the template version that created it (the "Version:" line of the
 project's CONVENTIONS.md): a project changes rules at its kickoff, not in the middle of a version.
@@ -50,7 +56,12 @@ import check_board as cb  # noqa: E402
 SESSIONS = Path(os.environ.get("EQUIPE_SESSIONS") or Path.home() / ".claude" / "equipe-sessions.json")
 SNAPSHOTS = Path(os.environ.get("EQUIPE_VERSIONS") or Path.home() / ".claude" / "equipe-versions.json")
 RESUMED = Path(os.environ.get("EQUIPE_REPRISES") or Path.home() / ".claude" / "equipe-reprises.json")
+RESTARTS = Path(os.environ.get("EQUIPE_RESTARTS") or Path.home() / ".claude" / "equipe-restarts.json")
+RELAUNCHES = Path(os.environ.get("EQUIPE_RELAUNCHES") or Path.home() / ".claude" / "equipe-relaunches.json")
+RELAUNCH_WINDOW = 7 * 24 * 3600  # seconds between the "Thread restart" entry and the message that relaunches
 V_BOARD, V_RETRO, V_REMAINDER, V_PILE, V_STEP_BACK, V_AGENT, V_KICKOFF = 27, 31, 32, 33, 34, 36, 37
+V_RESTART = 40
+COMPACTION_THRESHOLD, COMPACTION_STEP = 15, 5  # a cleared thread starts a new transcript, so from zero
 KICKOFF_START = "2026-12-17"  # an older step back was taken before v37: no kickoff gap
 AGENT_CAP = 2_000_000  # equivalent tokens, see equivalent_tokens()
 FIXED_LIST_START = "2026-12-13"
@@ -81,13 +92,19 @@ def read_sessions() -> dict:
         return {}
 
 
+def thread() -> str:
+    """The thread's id in the desktop app: unlike the session id, it survives a clear."""
+    return os.environ.get("CLAUDE_CODE_HOST_SESSION_ID", "")
+
+
 def link(session: str, folder: Path) -> bool:
     if not session or not (folder / ".equipe" / "CONVENTIONS.md").is_file():
         return False
     s = read_sessions()
     path = str(folder.resolve())
-    if s.get(session) != path:
-        s[session] = path
+    keys = [session] + ([thread()] if thread() else [])
+    if any(s.get(k) != path for k in keys):
+        s.update({k: path for k in keys})
         SESSIONS.parent.mkdir(parents=True, exist_ok=True)
         SESSIONS.write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     return True
@@ -96,7 +113,8 @@ def link(session: str, folder: Path) -> bool:
 def project_of(entry: dict):
     if entry.get("agent_id"):
         return None
-    p = read_sessions().get(entry.get("session_id", ""))
+    s = read_sessions()
+    p = s.get(entry.get("session_id", "")) or s.get(thread())
     return Path(p) if p and (Path(p) / ".equipe" / "CONVENTIONS.md").is_file() else None
 
 
@@ -560,11 +578,46 @@ def guard_return(e: dict) -> None:
             OUTPUT.append({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}})
 
 
+def compactions(transcript: Path) -> int:
+    n = 0
+    with transcript.open("rb") as f:
+        for line in f:
+            n += b'"subtype":"compact_boundary"' in line
+    return n
+
+
+def restart_request(e: dict, project: Path) -> str:
+    """Ask for a thread restart when the thread has compacted too often (v40), once per step."""
+    if template_version(project) < V_RESTART:
+        return ""
+    transcript = Path(e.get("transcript_path", ""))
+    if not transcript.is_file():
+        return ""
+    n = compactions(transcript)
+    if n < COMPACTION_THRESHOLD:
+        return ""
+    try:
+        seen = json.loads(RESTARTS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        seen = {}
+    session = e.get("session_id", "")
+    if n < seen.get(session, 0) + COMPACTION_STEP:
+        return ""
+    seen[session] = n
+    RESTARTS.write_text(json.dumps(seen, ensure_ascii=False, indent=1), encoding="utf-8")
+    return (f"This thread has compacted {n} times since its last restart (threshold {COMPACTION_THRESHOLD}): each "
+            "compaction reloads a growing summary and makes everything be reread. Restart the thread now if no agent "
+            "is running and the state is written; otherwise as soon as the last agent has returned its report and you "
+            "have filed it, without launching another first (SKILL, \"Thread restart\").")
+
+
 def guard_stop(e: dict) -> None:
     project = project_of(e)
     if not project:
         return
     gaps = stop_gaps(project)
+    if not e.get("stop_hook_active"):
+        gaps += [x for x in (restart_request(e, project),) if x]
     if not gaps:
         return
     text = "\n".join(f"- {x}" for x in gaps)
@@ -573,6 +626,44 @@ def guard_stop(e: dict) -> None:
     else:
         OUTPUT.append({"decision": "block",
                        "reason": f"/equipe guards ({project.name}): before handing back, fix:\n{text}"})
+
+
+def relaunch(e: dict) -> None:
+    """First message after a thread that wrote "Thread restart" (v40) was cleared: the resume goes first.
+
+    In the desktop app a clear stops the thread's process and nothing starts again before the next message:
+    that start arrives as `startup` (as `clear` in the terminal). Once per journal entry."""
+    if e.get("source") not in ("clear", "startup") or not thread():
+        return
+    p = read_sessions().get(thread())
+    project = Path(p) if p else None
+    if not project or template_version(project) < V_RESTART:
+        return
+    journal = project / ".equipe" / "journal.md"
+    try:
+        mtime = journal.stat().st_mtime
+        with journal.open("rb") as f:
+            f.seek(max(0, journal.stat().st_size - 4000))
+            end = "\n" + f.read().decode("utf-8", "ignore").lower()
+        end = end[max(end.rfind("\n## "), end.rfind("\n- 20")):]  # the last entry only
+    except OSError:
+        return
+    if time.time() - mtime > RELAUNCH_WINDOW or not re.search(r"thread restart|red[ée]marrage du fil", end):
+        return
+    try:
+        done = json.loads(RELAUNCHES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        done = {}
+    if done.get(thread()) == mtime:  # one relaunch per journal entry
+        return
+    done[thread()] = mtime
+    RELAUNCHES.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUTPUT.append({"hookSpecificOutput": {"hookEventName": "SessionStart",
+                                          "initialUserMessage": f"/equipe {project} resume",
+                                          "additionalContext": (
+        f"This thread was just restarted by the /equipe project lead ({project.name}): its last journal entry is "
+        f"\"Thread restart\". Before anything else, resume this project (Skill tool, skill `equipe`, argument "
+        f"`{project} resume`), then handle the sponsor's message if it asks for more than a relaunch.")}})
 
 
 def link_from_prompt(e: dict) -> None:
@@ -610,6 +701,8 @@ def main() -> int:
             guard_resume(e)
         elif mode == "return":
             guard_return(e)
+        elif mode == "start":
+            relaunch(e)
         elif mode == "stop":
             guard_stop(e)
     except Exception:  # a broken guard never blocks the work

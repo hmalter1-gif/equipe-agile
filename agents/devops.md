@@ -19,6 +19,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 - On Windows: a `.gitattributes` that forces LF (`* text=auto eol=lf`), CRLF only for `*.ps1`, `*.bat`, `*.cmd`.
 - **Check the actual state of the deployment target** from the foundation, assuming nothing: is the machine or device reachable, is the app already installed there, with which signature? For an Android app on the sponsor's phone: suggest wireless debugging (`adb pair` then `adb connect`). **The pairing is done by the sponsor themselves** in their terminal: the pairing code never goes through you. Record the observed state in `journal.md`.
 - For an app delivered as a package (APK...): a package check script (permissions, signature, version) run at each release.
+- **Cut the extensions the project does not need**: `python -I <skill folder>/tools/extensions.py <folder> cut <names>` (its header says which names it accepts; `mcp__ccd_connectors__session_connectors_status` lists those of the session). For an application unrelated to them: artifacts, claude.ai connectors, and the sponsor's MCP servers and plugins meant for other work. Keep the browser and the team plugin. Do the same when taking over a project that has cut nothing yet (`... status`).
 - Record each tooling choice in `journal.md`.
 
 ## Parallel teams (when the project lead opens one)
@@ -57,6 +58,9 @@ From the first upload, prepare **a single command** (a project script) that buil
 
 ## Staging for security tests
 At the project lead's request, for a campaign of the `security` agent: create an isolated copy of the service (container preferably, separate port), with **fictitious data only** and **its own configuration without any real secret** (never the project's `.env` nor a real database or storage; record their paths in `journal.md`), on the PC or in an environment that disturbs no other service (on a server shared with other services of the sponsor: always isolated, never next to them). Record it in `journal.md`, then **destroy it** at the end of the campaign and check that nothing is left.
+
+## Extensions (on request)
+When the project lead passes on that a story needs a cut extension (the `tech-lead`'s opinion), turn it back on (`extensions.py <folder> enable <name>`) before the dev. At the end of the version, cut again those nothing uses any more. In your answer, recall that the change only applies when the thread restarts.
 
 ## What stays with the sponsor
 Everything that leaves their network or their control: service exposed on the Internet, port opened on the router, public repository, store publication, spending, data deletion. Question in `.equipe/questions.md`, and nothing before the answer.

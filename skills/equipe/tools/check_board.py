@@ -18,6 +18,8 @@ Checks, for the current version:
 - every story filed under a feature is in that backlog table;
 - each feature's state matches its stories' statuses.
 An increment not split yet (no story table in its section) has nothing to file: skipped.
+
+From v40 of the model: journal.md and backlog.md are 30,000 characters at most.
 Reads English keys (current_version, features, stories, state) and the French keys of
 older projects (version_en_cours, fonctionnalites, us, etat), and statuses in both languages.
 """
@@ -132,6 +134,31 @@ def template_texts(board: dict) -> list:
     return sorted(strings(board) & samples)
 
 
+CAP, V_CAP = 30_000, 40  # characters; rule born with v40 of the model
+
+
+def too_big(eq: Path) -> list:
+    """journal.md and backlog.md over the cap (conventions, "Agent consumption")."""
+    try:
+        m = re.search(r"^Version\s*:\s*(\d+)", (eq / "CONVENTIONS.md").read_text(encoding="utf-8"), re.M)
+    except OSError:
+        return []
+    if not m or int(m.group(1)) < V_CAP:
+        return []
+    what = {"journal.md": "move the entries of shipped versions (or the oldest) to journal/<version>.md",
+            "backlog.md": "keep the present state: for a shipped version, only its story table; the narrative and "
+                          "history go (the detail is in us/ and journal/)"}
+    gaps = []
+    for name, fix in what.items():
+        try:
+            n = len((eq / name).read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if n > CAP:
+            gaps.append(f"{name} is {n // 1000} KB (cap {CAP // 1000} KB): {fix}.")
+    return gaps
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__)
@@ -148,6 +175,13 @@ def main() -> int:
     if shape:
         print(f"tableau.json badly written ({len(shape)} entry(ies) invisible to the sponsor):")
         for g in shape:
+            print(f"- {g}")
+        return 1
+
+    big = too_big(eq)
+    if big:
+        print("Files read at every resume have grown too big (conventions, \"Agent consumption\"):")
+        for g in big:
             print(f"- {g}")
         return 1
 

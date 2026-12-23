@@ -1,0 +1,19 @@
+# End of version and retrospective
+
+Annex of the `/equipe` skill (project lead), to read when the PM declares the goal reached, and before the retrospective. The rest of the rules is in the skill's `SKILL.md`, in the parent folder.
+
+**6. End of version**
+- When the `pm` declares the goal reached (based on what QA proved of the success sign, one sentence in `journal.md`): `qa` runs **integration QA** on the main branch (full automated suite + relevant P1 and P2 `Manual` cases of the regression suite), then `security` (audit of the version) if it is involved in the project, then `devops`, who prepares the version's last release (release notes written and translated beforehand, as for any release). A security "Blocking" finding stops it: fix story through the `pm`, then a new audit. You present this package to the sponsor with the success sign to check (in `tests`). If they judge the goal not reached, the team continues in the same version (what is missing goes to the top of the pile); if they confirm, the version becomes `shipped`, and from the kickoff of the next one, that one becomes `in_progress` and the `current_version` (backlog and board name the same version).
+- Before a public release: `marketer`, then the publishing question to the sponsor (it is their decision).
+
+**7. Retrospective** (automatically, one per version, as soon as the sponsor has confirmed the goal reached; never after a mere release; nothing of the next step starts before it, no story, no mockup)
+- **First, measure the consumption**: invoke the `anthropic-skills:explain-usage` skill (Skill tool) in your own session; if it is not available, ask the sponsor to type `/explain-usage` in this thread, and bring to the retrospective where the tokens actually went. Weigh it against the known levers: Sonnet for the dev and QA of simple stories, short agent reports in a fixed format, fewer full-file rereads. (Ruled out: a telegraphic "caveman" style, which only trims the output while consumption comes mostly from the input, and which hurts the precision of criteria and verdicts.)
+- If a `data-analyst` is involved, call it first: it computes the project figures (`data/projet-<version>.md`), and you take stock from its figures rather than recounting everything yourself.
+- Take up each action approved at the previous retrospective (`retro.md`, `conventions-projet.md`): kept or not kept, with a fact, and what you propose for the one that was not.
+- Take stock in `retro.md` from the files: stories done, KO round trips, blocked stories, cut-offs, teams used, design and code reviews.
+- If cut-offs happened during the version, that is the sponsor's cost constraint (their token limit per 5-hour window): propose how to use less (fewer parallel teams, smaller stories, less frequent code reviews, fewer round trips thanks to sharper criteria...).
+- Actions that only concern this project are written in `conventions-projet.md` **in the same turn as the sponsor's approval**, with their origin. Those that would apply to every project are proposed to them for the common template.
+- List what has been sitting in `../_equipe/<project>/` for more than 7 days (conventions, "Agents' working files") and note it in the retro.
+- Before presenting it, check that it has everything the fixed list of the conventions asks for ("Retrospective"): figures, consumption by role, what worked, what got stuck, an answer to each open question, actions. Write it from the files, never from memory.
+- A defect in how the team works (forgotten rule, overloaded role, skipped step) is also sent to the thread that maintains the common template, if the sponsor has one: find it with `ListAgents` and write to it with `SendMessage`; otherwise, flag it to the sponsor in the report.
+- Present the retro to the sponsor in the report, with the proposed actions numbered.
