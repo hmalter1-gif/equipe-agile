@@ -32,8 +32,8 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   domain-expert pass before the step back (their opinion); the pm of a version that follows a shipped one,
   with no step back yet, is refused while `.equipe/cadrage/<version>.md` has no "## Opinion"; and the lead
   does not hand back with a step back dated from v37 on that lacks an opinion or a "## PM synthesis".
-  From v40, it counts the thread's compactions since its last restart: at 15, then every 5 more, it
-  blocks once to ask for a thread restart at the next stable point (SKILL, "Thread restart"); the
+  From v40, it counts the thread's compactions since its last restart: at 8, then every 5 more, it
+  blocks once so that the lead offers the sponsor a restart (SKILL, "Thread restart"); the
   board check also reports a journal.md or backlog.md over 30 KB.
 
 Each rule applies only from the template version that created it (the "Version:" line of the
@@ -61,7 +61,7 @@ RELAUNCHES = Path(os.environ.get("EQUIPE_RELAUNCHES") or Path.home() / ".claude"
 RELAUNCH_WINDOW = 7 * 24 * 3600  # seconds between the "Thread restart" entry and the message that relaunches
 V_BOARD, V_RETRO, V_REMAINDER, V_PILE, V_STEP_BACK, V_AGENT, V_KICKOFF = 27, 31, 32, 33, 34, 36, 37
 V_RESTART = 40
-COMPACTION_THRESHOLD, COMPACTION_STEP = 15, 5  # a cleared thread starts a new transcript, so from zero
+COMPACTION_THRESHOLD, COMPACTION_STEP = 8, 5  # a cleared thread starts a new transcript, so from zero
 KICKOFF_START = "2026-12-17"  # an older step back was taken before v37: no kickoff gap
 AGENT_CAP = 2_000_000  # equivalent tokens, see equivalent_tokens()
 FIXED_LIST_START = "2026-12-13"
@@ -607,9 +607,9 @@ def restart_request(e: dict, project: Path) -> str:
     seen[session] = n
     RESTARTS.write_text(json.dumps(seen, ensure_ascii=False, indent=1), encoding="utf-8")
     return (f"This thread has compacted {n} times since its last restart (threshold {COMPACTION_THRESHOLD}): each "
-            "compaction reloads a growing summary and makes everything be reread. Restart the thread now if no agent "
-            "is running and the state is written; otherwise as soon as the last agent has returned its report and you "
-            "have filed it, without launching another first (SKILL, \"Thread restart\").")
+            "compaction reloads a growing summary and makes everything be reread. Offer the sponsor a restart of the "
+            "thread now, saying why, and wait for their yes: clear nothing without it. Without an answer, carry on "
+            "with the work (SKILL, \"Thread restart\").")
 
 
 def guard_stop(e: dict) -> None:

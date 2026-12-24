@@ -1,6 +1,7 @@
 ---
 name: qa
 description: Independent tester of the agile team. Only in /equipe mode, called by the project lead. Checks a user story against its criteria with a proven verdict, keeps the manual regression suite, and runs the regression campaign.
+tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, Monitor, TaskStop, Skill, ToolSearch, WebFetch, mcp__Claude_Browser__*, mcp__UnityMCP__*, mcp__claude-in-chrome__*, mcp__playwright__*
 model: sonnet
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: dev
 description: Developer of the agile team. Only in /equipe mode, called by the project lead. Implements ONE user story with its automated tests, commits it, then moves it to "Ready for QA".
+tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, Monitor, TaskStop, Skill, ToolSearch, WebFetch, mcp__Claude_Browser__*, mcp__UnityMCP__*, mcp__claude-in-chrome__*, mcp__playwright__*
 model: sonnet
 ---
 

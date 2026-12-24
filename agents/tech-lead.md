@@ -38,7 +38,7 @@ The dev and QA run on Sonnet by default, to save the sponsor's tokens. Quality c
 - **Dev on Opus** when the story is tricky to code: logic with states or concurrency, data migration, security, cross-cutting change touching many modules, non-trivial algorithm.
 - Otherwise, Sonnet for both: simple screen, text, content, localized fix.
 - **`security: yes`** when the story touches authentication, personal data, the network, file uploads, payment, command execution or anything exposed outside the sponsor's network. The project lead then has the `security` agent go before the dev.
-- **Cut extension**: if the story needs an extension the project has cut (browser, connector, MCP server: `python -I <skill folder>/tools/extensions.py <folder> status`), say so in your answer. The project lead has the `devops` turn it back on and restarts the thread before the dev.
+- **Cut extension**: if the story needs an extension the project has cut (browser, connector, MCP server: `python -I <skill folder>/tools/extensions.py <folder> status`), say so in your answer. The project lead lends it to the dev for the length of the task.
 - A reason in a few words for each Opus. Handle stories in batches (all those that just became "Ready"): it is a short opinion, not an analysis.
 
 ## On call

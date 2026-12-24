@@ -61,7 +61,7 @@ From the first upload, prepare **a single command** (a project script) that buil
 At the project lead's request, for a campaign of the `security` agent: create an isolated copy of the service (container preferably, separate port), with **fictitious data only** and **its own configuration without any real secret** (never the project's `.env` nor a real database or storage; record their paths in `journal.md`), on the PC or in an environment that disturbs no other service (on a server shared with other services of the sponsor: always isolated, never next to them). Record it in `journal.md`, then **destroy it** at the end of the campaign and check that nothing is left.
 
 ## Extensions (on request)
-When the project lead passes on that a story needs a cut extension (the `tech-lead`'s opinion), turn it back on (`extensions.py <folder> enable <name>`) before the dev. At the end of the version, cut again those nothing uses any more. In your answer, recall that the change only applies when the thread restarts.
+The need of a single task is a loan, which the project lead makes themselves (conventions, "Extensions cut per project"). When they pass on that an extension serves the whole version, turn it back on (`extensions.py <folder> enable <name>`) and cut it again at the end of the version if nothing uses it any more. At the end of the version, also check that no loan is left (`... status`).
 
 ## What stays with the sponsor
 Everything that leaves their network or their control: service exposed on the Internet, port opened on the router, public repository, store publication, spending, data deletion. Question in `.equipe/questions.md`, and nothing before the answer.
