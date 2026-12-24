@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 40
+Version: 41
 
 This file is the core of the common rule for every project: every agent reads it in full before working, then only the annexes in `conventions/` its role needs (the "Annexes" table below), or the section a brief points to. Core and annexes are **replaced** with each new version of the template: do not edit them for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -41,7 +41,7 @@ The team (project lead and agents) speaks to the sponsor and writes the `.equipe
 | Writer (`writer`, Fable, shared) | Product with texts the user reads: `voix.md` at the foundation (or as a catch-up), then every text that explains the product or a new idea (first launch, new instruction, empty screen, notification, store listing, messages to testers), a "provisional" text in a mockup before the dev, and a text rejected by QA |
 | Translator (`translator`, Fable, shared) | Product in more than one language, or audience speaking another language: adapts the writer's texts, once per target language, always into its native language; the product's content only if the project lead assigns it |
 | Designer (`designer`, shared) | Any app with a user interface. **Owns the experience** (section "The experience"): style guide and interaction rules at the foundation (or as a catch-up), approved by the sponsor; opinion at each kickoff that touches the experience; mockup before each story that changes how a screen looks, visual review after its QA (not for a story that only changes text or content: QA already measures the display) |
-| Test automation (`test-automation`, shared) | Any app with a user interface, once the foundation is stable: after each QA pass, automates the regression cases that lend themselves to it and maintains the automated suite |
+| Test automation (`test-automation`, shared) | Any app with a user interface, once the foundation is stable: per batch of 3 or 4 finished stories and before each release, automates the regression cases that lend themselves to it and maintains the automated suite |
 | Tech lead (`tech-lead`, shared) | Architecture at the foundation; code review every 3 or 4 finished stories; opinion before a team is opened |
 | Domain expert (`domain-expert`) | The product relies on specific knowledge (science, rules, regulations): opinion at kickoff when the subject is in its domain, a precise question from the PM, and any cross-cutting rule from the sponsor that touches its domain (when and where it serves the user) |
 | Marketer (`marketer`) | Product meant for people other than the sponsor: at each kickoff that touches the experience, confronts the proposal with the target user; before a public release or a major update, positioning and presentation texts |
@@ -81,7 +81,8 @@ Only **product decisions** go up to the sponsor: target audience, the exchange o
   tnr/                   regression suite: one file per feature, index.md (QA; Execution column updated by test automation)
   voix.md                voice of the interface texts (writer)
   design.md, design/     art direction (art director), style guide and interaction rules, mockups, audits, visual reviews (designer)
-  architecture.md, revues/  architecture and code reviews (tech lead)
+  architecture.md, revues/  architecture (present state) and code reviews (tech lead)
+  architecture/decisions/   one technical decision per file, NNNN-title.md (tech lead)
   domaine/               domain expert research
   marketing/             copy and positioning (marketer)
   securite/              threats, requirements for sensitive stories, audits, attack campaigns (security)
@@ -133,19 +134,21 @@ As a <persona>, I want <action>, so that <benefit>.
 ## Definition of Done ("Done")
 - Code and tests committed by the dev, including a test that goes through all the data when the story adds or changes data in number.
 - QA passed with evidence, regression checks green (unit tests, smoke run and the e2e tests of the files touched, relevant manual regression cases; the full run belongs to integration QA).
-- Its test cases are in the `tnr/` regression suite, and those that lend themselves to it are automated (if test automation is involved).
+- Its test cases are in the `tnr/` regression suite, and the existing tests the story changes are adapted and green. Automating the new cases comes later, in batches, and does not hold the story back.
 - If it touches the screen and a designer is involved: visual review "Compliant".
 - Its displayed texts follow `voix.md` and the "Interface texts" section (checked by QA).
 - Merged into the main branch (for a parallel team).
 - Criteria that cannot be checked automatically are in `checklist-manuelle.md`.
 
 ## Agent consumption
-Measured on a real project (06/12/2026): agents are 82% of the consumption, and for long-running agents 62 to 78% of the cost comes from rereading their own context at every turn. Hence:
+Measured on a real project (761 agents over 21 days, December 2026): about 60% of what enters a dev's or a QA's context comes out of its commands, mostly files read in the terminal, and one command in ten makes half of the volume. An agent of more than 200 turns costs eleven times one of fewer than 60, because it rereads everything at every turn. Hence:
 - **No agent beyond about 2 M equivalent tokens** (around a hundred turns): a story too big for one agent is split before development. Equivalent tokens weigh each token by its price: input + 0.1 x cache reads + 2 x cache writes + 5 x output. It is the unit of the retrospectives and of the guard; the raw total shown elsewhere is much larger.
 - **One fresh agent per story.** An agent is resumed only to fix the same story, never for the next one. If it has gone beyond 2 M and the story comes back KO, a fresh agent makes the fix, from the QA report and the Dev notes. A guard warns the project lead when they try to resume one.
-- **Short outputs**: test suites run showing failures only; no full-file reread when a section is enough.
+- **Short outputs**: search first (`grep -n`), then read the useful section, 200 lines at most; never a whole file in the terminal. A chatty command (tests, build, log) writes to a working file and shows only the failures or the last lines.
+- **No wait of more than 5 minutes**: beyond that, the agent's whole context is billed again at the high price. During the story, run the tests it touches; the full suite only once at the end, in parts of under 5 minutes when it is longer, skipping none.
+- **Only the tools needed**: an agent whose definition lists its tools starts at under 20,000 tokens, against 65,000 without a list (measured on the PM, the marketer and the domain expert). If one is missing, it says so in its report and does not invent a detour.
 - **Targeted briefs**: a brief points to the relevant sections of files, not whole files.
-- **Reference documents of 30 KB at most** (a real project: 580 KB of documents before the first story, reread by every agent). `vision.md`, `architecture.md`, `design.md`, `voix.md` and `conventions-projet.md` are read in full: each one starts with a summary of what it holds, and the detail moves to appendices (`architecture/<topic>.md`, `design/<topic>.md`, `voix/<topic>.md`...), read only by the agent whose task touches them. The file keeps what is in force: a replaced decision leaves it, the history is in `journal.md`. Whoever owns the file tidies it when it goes over, before adding to it. `journal.md`, `backlog.md` and `retro.md` are read by section or by search, never in full.
+- **Reference documents of 30 KB at most** (a real project: 580 KB of documents before the first story, reread by every agent). `vision.md`, `architecture.md`, `design.md`, `voix.md` and `conventions-projet.md` are read in full: each one starts with a summary of what it holds, and the detail moves to appendices (`architecture/<topic>.md`, `design/<topic>.md`, `voix/<topic>.md`...), read only by the agent whose task touches them. The file keeps what is in force: a replaced decision leaves it, the history is in `journal.md` (for the architecture, in `architecture/decisions/`). Whoever owns the file tidies it when it goes over, before adding to it. `journal.md`, `backlog.md` and `retro.md` are read by section or by search, never in full.
 - **Journal and backlog of 30 KB at most** (a real project: a 385 KB journal and a 101 KB backlog, reread piece by piece at every resume and after every compaction). The lead moves the entries of shipped versions to `journal/<version>.md` at the end of each version, and the oldest of the current version if it overflows on its own. The PM keeps `backlog.md` to the present state: the current version and the steps ahead, and for a shipped version only its story table; the narrative, history and detail of decisions live in `us/` and `journal/`. `check_board.py` reports a file that overflows.
 - **Extensions cut per project** (a real project: a quarter of the 480 KB reloaded after each compaction were tools the project never used). The project lead's thread runs in the project folder, so that the project's settings apply. The `devops` cuts, at the foundation or when taking over a project that has cut nothing, the extensions the project does not use (`extensions.py`, in `.claude/settings.local.json`, never committed). When a story needs a cut extension, the `tech-lead` says so and the `devops` turns it back on before the dev; at the end of the version, they cut it again if nothing uses it any more. A change only applies when the thread restarts. Never a question for the sponsor: it is tooling.
 - **Reports of a few lines**, in the format each agent asks for.

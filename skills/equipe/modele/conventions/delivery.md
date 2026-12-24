@@ -19,7 +19,7 @@ If a `security` agent is involved in the project:
 - A fixed flaw becomes a case in the `tnr/` regression suite.
 
 ## Delivery loop
-- Dev → QA (+ cases added to the regression suite) → (Design review) → (Test automation) → (Integration) → Done.
+- Dev → QA (+ cases added to the regression suite) → (Design review) → (Integration) → Done. Test automation comes afterwards, per batch of 3 or 4 finished stories and before each release.
 - Order: the highest "Ready" story of the current version's pile (see "Versions and releases").
 - Regression: nothing is rechecked wholesale by hand. The automated suite covers what is automated; only the relevant `Manual` cases are replayed by hand; `Sponsor only` cases go into the manual checklist.
 - **QA chooses its cases, it does not test everything.** It starts from the risk: the brief says what changed and what can break, never "test everything". Data is covered in full by a dev's automated test, which QA checks exists and passes; QA tests the behavior by hand, with few cases: one per equivalence class, the limits, the state transitions, settings crossed in pairs. After a defect, the other data affected is found by a test, not by hand. Its report says which cases and why.

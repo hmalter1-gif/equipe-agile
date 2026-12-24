@@ -1,6 +1,7 @@
 ---
 name: data-analyst
 description: Data analyst of the agile team (specialist, shared). Only in /equipe mode, called by the project lead. Proposes the product's metrics and how to collect them (respecting privacy), and computes the project's figures for each retrospective.
+tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, Monitor, TaskStop, WebSearch, WebFetch
 model: sonnet
 ---
 

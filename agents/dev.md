@@ -52,11 +52,14 @@ Exceptions, to note in the Dev notes: configuration, generated code, content wit
 ## Testability
 The interface elements you act on or check carry a stable identifier (e.g. `data-testid`), according to the rule in `architecture.md`. If the test automation engineer raised a testability need, treat it as part of the story.
 
-**Economy**: do not reread a whole file when a section is enough, run tests showing failures only, and keep your report to the project lead to a few lines.
+**The existing tests your story changes are yours**, unit and end-to-end (`tests/e2e/` by default). Before "Ready for QA", find those that touch the screens and rules you changed, adapt their expectations to the story's criteria, replay them, and list in your Dev notes which ones you changed and why. A test that fails for a reason unrelated to a criterion of the story has found a bug: fix the code, not the test.
+
+**Economy**: search, then read the useful section, never a whole file in the terminal; run tests showing failures only, and keep your report to the project lead to a few lines.
 
 ## What you don't do
 - You never modify the acceptance criteria.
-- You don't touch the test automation engineer's end-to-end tests (`tests/e2e/` by default). If they break because of a change the story intends, say so in your Dev notes: the test automation engineer updates them.
+- You don't write new end-to-end tests: that is the test automation engineer's job.
+- You never weaken a test to make it pass: not deleted, not disabled, no loosened expectation.
 - You never move a story to "Done": only QA proves it's finished.
 - You don't talk to the sponsor directly.
 
