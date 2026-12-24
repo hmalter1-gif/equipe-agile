@@ -37,6 +37,11 @@ STATES = {"todo": "a_faire", "in_dev": "en_dev", "finished": "faite", "shipped":
 NAMES = {"a_faire": "todo", "en_dev": "in_dev", "faite": "finished", "livree": "shipped"}
 
 
+def starts_with(text, name):
+    """True if the text starts with this version name, even one of several words ("Public release")."""
+    return re.match(r"[\s-]+".join(map(re.escape, re.split(r"[\s-]+", name))) + r"(?![\w]|[.-]\w)", text, re.I) is not None
+
+
 def key(d, *names, default=None):
     for n in names:
         if n in d:
@@ -55,8 +60,8 @@ def story_status(eq: Path, sid: str) -> str:
 
 def version_section(backlog: str, name: str) -> str:
     for block in re.split(r"\n(?=## )", backlog):
-        m = re.match(r"## (?!EPIC-)(\S+)", block)
-        if m and m.group(1).lower() == name.lower():
+        m = re.match(r"## (?!EPIC-)(.+)", block)
+        if m and starts_with(m.group(1), name):
             return block
     return ""
 
@@ -202,17 +207,18 @@ def main() -> int:
 
     # the board follows the life of versions: backlog and retros are the reference
     life = []
-    m = re.search(r"^(?:Current version|Version en cours)\s*:\s*[*_`\s]*([^\s*_`:]+)", backlog, re.M)
-    if m and m.group(1).lower() != name.lower():
-        life.append(f'the current version is "{name}", the backlog says "{m.group(1)}".')
+    m = re.search(r"^(?:Current version|Version en cours)\s*:\s*[*_`\s]*(([^\s*_`:]+).*)", backlog, re.M)
+    if m and not starts_with(m.group(1), name):
+        life.append(f'the current version is "{name}", the backlog says "{m.group(2)}".')
     status = {key(x, "name", "nom"): key(x, "status", "statut", default="") for x in versions}
     if status.get(name) in ("planned", "upcoming", "a_venir"):
         life.append(f'the current version "{name}" is still marked planned.')
     retro = eq / "retro.md"
     if retro.exists():
-        for r in re.findall(r"^## (?:Retro|Retrospective|Rétro)\s+([^\s(<]+)",
+        for r in re.findall(r"^## (?:Retro|Retrospective|Rétro)\s+(.+)",
                             retro.read_text(encoding="utf-8"), re.M):
-            if r in status and status[r] not in ("shipped", "livree"):
+            r = max((n for n in status if n and starts_with(r, n)), key=len, default=None)
+            if r and status[r] not in ("shipped", "livree"):
                 life.append(f'"{r}" has its retro in retro.md but is not marked shipped.')
     if life:
         print(f"tableau.json behind the life of versions ({len(life)} gap(s)):")

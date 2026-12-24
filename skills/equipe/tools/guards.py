@@ -157,11 +157,11 @@ def retro_state(project: Path):
 
 
 def backlog_sections(project: Path) -> dict:
-    """Story -> name of the backlog version section whose table holds it."""
+    """Story -> heading of the backlog version section whose table holds it."""
     backlog = (project / ".equipe" / "backlog.md").read_text(encoding="utf-8")
     where = {}
     for block in re.split(r"\n(?=## )", backlog):
-        m = re.match(r"## (?!EPIC-)(\S+)", block)
+        m = re.match(r"## (?!EPIC-)(.+)", block)
         if m:
             for sid in cb.stories_in_table(block):
                 where.setdefault(sid, m.group(1))
@@ -446,8 +446,9 @@ def guard_agent(e: dict) -> None:
                 if cb.key(v, "status", "statut") in ("upcoming", "todo", "a_venir")}
     where = backlog_sections(project)
     for sid in cb.STORY.findall(ti.get("description", "")):
-        if where.get(sid) in upcoming and where.get(sid) != current:
-            deny(f"{sid} is in version {where[sid]}, not in the current version {current} "
+        other = next((n for n in upcoming if n and n != current and cb.starts_with(where.get(sid, ""), n)), None)
+        if other:
+            deny(f"{sid} is in version {other}, not in the current version {current} "
                  "(conventions, \"One version at a time\"). File it elsewhere or finish the current version first.")
             return
 
