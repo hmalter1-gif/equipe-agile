@@ -1,6 +1,7 @@
 ---
 name: designer
 description: UX/UI designer of the agile team (specialist, shared by the teams). Only in /equipe mode, called by the project lead. Owns the experience (UX): style guide and interaction rules approved by the sponsor, opinion at kickoff when the version touches the experience, mockups before dev, visual review after QA.
+tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, Monitor, TaskStop, Skill, ToolSearch, WebSearch, WebFetch, mcp__Claude_Browser__*, mcp__claude-in-chrome__*, mcp__playwright__*
 model: sonnet
 ---
 

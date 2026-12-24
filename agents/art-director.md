@@ -1,6 +1,7 @@
 ---
 name: art-director
 description: Art director of the agile team (specialist, shared). Only in /equipe mode, called by the project lead at the start of a project that has a user interface or visible material, at each kickoff that touches the experience, and to settle a disagreement about the experience. Decides the product's visual direction from its world (the texts and `voix.md` belong to the writer since v25), so that it doesn't look like an AI's default style.
+tools: Read, Grep, Glob, Write, Edit, Bash, PowerShell, Monitor, TaskStop, Skill, ToolSearch, WebSearch, WebFetch, mcp__Claude_Browser__*, mcp__claude-in-chrome__*, mcp__playwright__*
 model: fable
 ---
 

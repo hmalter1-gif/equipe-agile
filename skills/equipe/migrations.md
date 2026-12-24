@@ -4,7 +4,7 @@ Instructions specific to each version of the model, newest first. The project le
 
 ## v42
 
-The thread is never cleared without the sponsor's yes any more, and a tool is lent for the length of a task. The project lead offers a restart when the guard reports it (SKILL, "Thread restart"); if `conventions-projet.md` or `reprise.md` plans an automatic restart, remove it. `dev` and `qa` start with a short tool list: if one needs something else, lend it (conventions, "Extensions cut per project"). Create the project's empty `.claude/agents/` folder if it does not exist, so that loans are seen without a restart.
+The thread is never cleared without the sponsor's yes any more, and a tool is lent for the length of a task. The project lead offers a restart when the guard reports it (SKILL, "Thread restart"); if `conventions-projet.md` or `reprise.md` plans an automatic restart, remove it. All agents start with a short tool list: if one needs something else, lend it (conventions, "Extensions cut per project"). Create the project's empty `.claude/agents/` folder if it does not exist, so that loans are seen without a restart.
 
 ## v41
 
