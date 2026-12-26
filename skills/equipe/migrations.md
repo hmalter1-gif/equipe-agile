@@ -2,6 +2,10 @@
 
 Instructions specific to each version of the model, newest first. The project lead reads this file only when migrating a project (step 4 of "The migration" in `SKILL.md`): apply those of the versions after the project's version, up to and including the model's.
 
+## v44
+
+Taking over an existing project starts from the existing product opened for real, one page corrected by the sponsor and a minimal first version (step "Taking over a project"). Nothing to do on a project already run by the team.
+
 ## v43
 
 A story that depends on data or a service already there is "Ready" only once it has been read (conventions, "Definition of Ready"). For the current version's stories that are "Ready", "In dev" or "QA failed" and depend on some, have the existing data read and "Existing data read" filled in before the next dev or QA pass. Finished stories do not change.

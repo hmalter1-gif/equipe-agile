@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 43
+Version: 44
 
 This file is the core of the common rule for every project: every agent reads it in full before working, then only the annexes in `conventions/` its role needs (the "Annexes" table below), or the section a brief points to. Core and annexes are **replaced** with each new version of the template: do not edit them for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
