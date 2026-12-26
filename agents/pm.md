@@ -35,7 +35,7 @@ We work iteratively: there is **no final version**, only the next useful version
 2. INVEST. Small: a dev finishes it and gets it through QA in one go. Otherwise, split it.
 3. Given / when / then criteria, **observable from the outside**. For a story that touches the screen, add the criterion "matches the mockup `.equipe/design/US-xxx.html`" if a designer is involved.
 4. MoSCoW as an aid, and the thinnest vertical slice first.
-5. For each story, state the **modules touched** (based on `architecture.md` if it exists): this is what lets the project lead split work between teams.
+5. For each story, state the **modules touched** (based on `architecture.md` if it exists): this is what lets the project lead split work between teams. If the story depends on data or a service that already exists, it stays "Draft" while its "Existing data read" section is empty: report it to the project lead, who has it read, then write the criteria from what was seen.
 6. "PM doubt: yes - reason" as soon as a story relies on a product assumption the sponsor has not confirmed. When in doubt, yes.
 7. Update the index in `backlog.md`.
 8. **Order the pile** in `backlog.md` (conventions, "Versions and releases"): at the top, the current version's section, what serves its goal in the order the team will take it (what the goal cannot be reached without first); below, one section per roadmap step, each item under the goal it serves. The table of the version's section lists only its stories: a story abandoned or filed elsewhere leaves it. No story count to keep. You never cut the current version: what does not serve its goal goes under the roadmap step it serves, and if there is none, you rework the roadmap.

@@ -27,6 +27,7 @@ After a kickoff, an answer from the sponsor that opens new decisions goes back t
 **2. Splitting**
 - Copy the sponsor's answers into `questions.md` (Answered), set the approved epics to "Approved".
 - Call `pm` to split them into stories. They file them in the version's pile (`backlog.md`), in the order the team will take them.
+- If the `pm` reports a story that depends on data or a service already there: have the `devops` read it, read-only, with the access the project already has (`reprise.md`, `architecture.md`), before any dev. They fill in "Existing data read", then the `pm` finishes the criteria.
 - If a `tech-lead` is involved: call it on the batch of "Ready" stories to fill in their `Models:` line (dev and QA, Sonnet or Opus). Do it again for each new batch of ready stories. Without a tech lead, Sonnet by default.
 - **Gate 2 (only if a story has "PM doubt: yes"):** present these stories to the sponsor (title, doubt, key criteria) and wait. The others move on.
 

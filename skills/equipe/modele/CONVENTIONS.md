@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 42
+Version: 43
 
 This file is the core of the common rule for every project: every agent reads it in full before working, then only the annexes in `conventions/` its role needs (the "Annexes" table below), or the section a brief points to. Core and annexes are **replaced** with each new version of the template: do not edit them for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -120,6 +120,7 @@ As a <persona>, I want <action>, so that <benefit>.
 ## Acceptance criteria
 - AC1: Given <context>, when <action>, then <observable result>.
 
+## Existing data read   (only if the story depends on data or a service already there: where, when, real shape, gaps with what was assumed)
 ## Out of scope
 ## Dev notes        (dev: choices, files touched, tests, run commands, unverified / risks)
 ## History          (one dated line at each status change, with the author)
@@ -130,6 +131,7 @@ As a <persona>, I want <action>, so that <benefit>.
 - Every criterion is observable and checkable by someone who did not write the code.
 - Its epic is "Approved"; if "PM doubt: yes", the sponsor has approved the story.
 - If it touches the screen and a designer is involved: mockup available.
+- If it depends on data or a service that already exists: someone on the team has opened it, read-only, and its "Existing data read" section says what they saw (real names, real values, volumes, odd cases; no secret, no personal data). The criteria and the test data start from it (on a real project, two dev passes and three QA passes went into an imagined notebook while the team could read the real one from the start). Look for the access in what the project already has; the sponsor is asked only if it is really missing. An agent who finds out along the way that nobody has looked stops and tells the project lead: they do not note it and carry on.
 
 ## Definition of Done ("Done")
 - Code and tests committed by the dev, including a test that goes through all the data when the story adds or changes data in number.

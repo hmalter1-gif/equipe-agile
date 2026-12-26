@@ -2,6 +2,10 @@
 
 Instructions specific to each version of the model, newest first. The project lead reads this file only when migrating a project (step 4 of "The migration" in `SKILL.md`): apply those of the versions after the project's version, up to and including the model's.
 
+## v43
+
+A story that depends on data or a service already there is "Ready" only once it has been read (conventions, "Definition of Ready"). For the current version's stories that are "Ready", "In dev" or "QA failed" and depend on some, have the existing data read and "Existing data read" filled in before the next dev or QA pass. Finished stories do not change.
+
 ## v42
 
 The thread is never cleared without the sponsor's yes any more, and a tool is lent for the length of a task. The project lead offers a restart when the guard reports it (SKILL, "Thread restart"); if `conventions-projet.md` or `reprise.md` plans an automatic restart, remove it. All agents start with a short tool list: if one needs something else, lend it (conventions, "Extensions cut per project").
