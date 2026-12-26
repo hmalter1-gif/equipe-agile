@@ -31,6 +31,7 @@ is cut. `return` removes the one and cuts the other again.
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 HOME = Path(os.environ.get("USERPROFILE") or Path.home())
@@ -230,7 +231,9 @@ def lend(project, agent, names):
     ignore_loans(project)
     agent_copy(project, agent, loans["agents"][agent])
     rest = ("Its server was off for this project: the loan only applies after a thread restart, with the sponsor's yes."
-             if restart else f"Wait a few seconds, then launch a new agent `{agent}` (the project's, not `equipe-agile:{agent}`): it will have the tool, without a restart.")
+             if restart else f"The tool is only seen on the next turn: end your turn now. The end of this command, run in the background, wakes you; then launch a new agent `{agent}` (the project's, not `equipe-agile:{agent}`).")
+    if not restart:
+        time.sleep(6)  # time for the thread to see the changed file
     return f"Lent to {agent}: {', '.join(loans['agents'][agent])}\n{rest}\nAfter its report: return {agent}.", 0
 
 
