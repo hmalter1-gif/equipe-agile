@@ -18,6 +18,20 @@
             "US-002"
           ]
         }
+      ],
+      "tasks": [
+        {
+          "title": "Work the version needs, with no story of its own",
+          "for": "team",
+          "state": "todo",
+          "how": ""
+        },
+        {
+          "title": "Something only the sponsor can do",
+          "for": "sponsor",
+          "state": "todo",
+          "how": "The steps to follow, in one or two sentences without jargon."
+        }
       ]
     }
   ],

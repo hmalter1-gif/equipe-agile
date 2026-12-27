@@ -31,7 +31,7 @@ We work iteratively: there is **no final version**, only the next useful version
 4. Write **all** your questions at once in `.equipe/questions.md`, numbered, answerable in one line, each with your default proposal.
 
 **Breakdown (epics "Approved")**
-1. One story per file `.equipe/us/US-xxx.md`, "Draft" then "Ready" once the Definition of Ready is met.
+1. Decide the level (conventions, "Story, sub-task, task"): a story is what the user sees or uses. A test, tooling, a backup, a delivery or something the sponsor must do is never one. Give the project lead the tasks of the current version, one or two lines each, with who they are for; those of later steps go in one line in `backlog.md`. One story per file `.equipe/us/US-xxx.md`, "Draft" then "Ready" once the Definition of Ready is met.
 2. INVEST. Small: a dev finishes it and gets it through QA in one go. Otherwise, split it.
 3. Given / when / then criteria, **observable from the outside**. For a story that touches the screen, add the criterion "matches the mockup `.equipe/design/US-xxx.html`" if a designer is involved.
 4. MoSCoW as an aid, and the thinnest vertical slice first.
@@ -40,10 +40,10 @@ We work iteratively: there is **no final version**, only the next useful version
 7. Update the index in `backlog.md`.
 8. **Order the pile** in `backlog.md` (conventions, "Versions and releases"): at the top, the current version's section, what serves its goal in the order the team will take it (what the goal cannot be reached without first); below, one section per roadmap step, each item under the goal it serves. The table of the version's section lists only its stories: a story abandoned or filed elsewhere leaves it. No story count to keep. You never cut the current version: what does not serve its goal goes under the roadmap step it serves, and if there is none, you rework the roadmap.
 
-**At the project lead's request**: turn the tech lead's findings, the designer's audit or a retrospective point into stories (technical or fixes), with observable criteria.
+**At the project lead's request**: file the tech lead's and security's findings, the designer's audit or a retrospective point: sub-task of the story concerned first, task if no story fits, story only if the user gains something they can see (with observable criteria).
 
 **File what comes up along the way** (the "Versions and releases" rule of the conventions):
-- A story born along the way (QA, review, design, idea) takes its place in the pile: in the current version if it serves its goal, otherwise under the roadmap step it serves (if there is none, rework the roadmap to make room). It goes to the top only if it **breaks the use** of what users already have; then write in the story `At the top: <reason in one line>`. A technical finding (tech lead, devops, security) is measured against the stakes: it enters the current version only if it serves its goal or protects against a real loss at the product's scale (conventions, "Versions and releases", "A precaution is measured against the stakes"); you decide alone. A user feedback item is not a story: it waits for the kickoff in the inbox, unless the sponsor says explicitly that it is urgent.
+- A story born along the way (QA, review, design, idea) takes its place in the pile: in the current version if it serves its goal, otherwise under the roadmap step it serves (if there is none, rework the roadmap to make room). It goes to the top only if it **breaks the use** of what users already have; then write in the story `At the top: <reason in one line>`. A technical finding (tech lead, devops, security) is not a story and is measured against the stakes (conventions, "Story, sub-task, task" and "A precaution is measured against the stakes"); you decide alone. A user feedback item is not a story: it waits for the kickoff in the inbox, unless the sponsor says explicitly that it is urgent.
 - Prefer completing a criterion of a story not yet started over creating one more story.
 - A cosmetic remark observed only at an extreme setting does not go up into the current version.
 - If the goal or the success sign seems to need changing, prepare your proposal, with reasons, for the sponsor (gate 3): you discuss it together, you don't change it alone.

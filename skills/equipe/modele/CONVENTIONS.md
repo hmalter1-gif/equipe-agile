@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 45
+Version: 46
 
 This file is the core of the common rule for every project: every agent reads it in full before working, then only the annexes in `conventions/` its role needs (the "Annexes" table below), or the section a brief points to. Core and annexes are **replaced** with each new version of the template: do not edit them for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -68,7 +68,7 @@ Only **product decisions** go up to the sponsor: target audience, the exchange o
   conventions/           annexes of CONVENTIONS.md, by subject (common, replaced with it)
   conventions-projet.md  the project's own sponsor decisions and retro actions, one page (lead only, never overwritten)
   vision.md              vision, direction, roadmap (PM)
-  backlog.md             epics + story index
+  backlog.md             epics + story index + tasks of the versions to come
   questions.md           open questions for the sponsor
   cadrage/V7.md          one file per kickoff: `## Opinion of the <role>` from each specialist consulted, then `## PM synthesis`
   journal.md             decisions taken without the sponsor, integrations, release notes
@@ -91,6 +91,21 @@ Only **product decisions** go up to the sponsor: target audience, the exchange o
 
 File and folder names come from the original French version and stay as they are, for compatibility. TNR stands for *test de non-régression*: a regression test.
 
+## Story, sub-task, task
+Everything that enters a version is one of these four levels, and only one (a real project: "a test is neither an epic nor a story"; technical, test and delivery stories were going ahead of the product).
+
+| Level | What it is | Example | Where it lives |
+|---|---|---|---|
+| **Story** (US) | What the user sees or uses in the product | Fill in the sheet of a session | Its file `us/US-xxx.md` |
+| **Sub-task** | A step of a story | Write its tests, make its mockup, fix a review finding | The "Sub-tasks" section of its story |
+| **Task** | Work the version needs, with no story of its own | Nightly backup, delivery script | `tasks` of the version in `tableau.json` |
+| **Task for the sponsor** | Something only they can do | Stop the old service, type a password | The same list, `for`: `sponsor` |
+
+- **A task fits in one or two lines**: no file, no criteria, no QA, no review. The project lead gives it to the agent of that trade; a single check at the end, the proof that it works (command run and its result), given with the agent's answer.
+- **It enters the version only if** the version cannot ship without it, or if it prevents a security flaw or a data loss; in that second case it goes before everything else. Otherwise it waits, in one line, under the roadmap step it serves in `backlog.md`. The PM decides.
+- **A finding** (code review, audit, designer) first becomes a sub-task of the story it concerns; a task only if no story fits. If the story is done and the finding breaks nothing, it waits for the next story that touches this code.
+- **A task for the sponsor** is asked for by the project lead at the right time, with the steps. It stays displayed until they say they have done it, and does not stop the team from declaring its work finished.
+
 ## Epic format (in backlog.md)
 
 ```
@@ -108,7 +123,6 @@ Stories: US-001, US-002
 ```
 # US-xxx - <title>
 Epic: EPIC-xx
-Type: Functional | Technical | Design
 Status: Draft | Ready | In dev | Ready for QA | QA failed | QA passed | Done | Blocked
 Priority: Must | Should | Could
 Modules touched: <from architecture.md>
@@ -120,6 +134,7 @@ As a <persona>, I want <action>, so that <benefit>.
 ## Acceptance criteria
 - AC1: Given <context>, when <action>, then <observable result>.
 
+## Sub-tasks   (one line each, `- [ ] ...`, only those another agent needs to see; tests and mockup go without saying)
 ## Existing data read   (only if the story depends on data or a service already there: where, when, real shape, gaps with what was assumed)
 ## Out of scope
 ## Dev notes        (dev: choices, files touched, tests, run commands, unverified / risks)
@@ -134,6 +149,7 @@ As a <persona>, I want <action>, so that <benefit>.
 - If it depends on data or a service that already exists: someone on the team has opened it, read-only, and its "Existing data read" section says what they saw (real names, real values, volumes, odd cases; no secret, no personal data). The criteria and the test data start from it (on a real project, two dev passes and three QA passes went into an imagined notebook while the team could read the real one from the start). Look for the access in what the project already has; the sponsor is asked only if it is really missing. An agent who finds out along the way that nobody has looked stops and tells the project lead: they do not note it and carry on.
 
 ## Definition of Done ("Done")
+- Its sub-tasks are done.
 - Code and tests committed by the dev, including a test that goes through all the data when the story adds or changes data in number.
 - QA passed with evidence, regression checks green (unit tests, smoke run and the e2e tests of the files touched, relevant manual regression cases; the full run belongs to integration QA).
 - Its test cases are in the `tnr/` regression suite, and the existing tests the story changes are adapted and green. Automating the new cases comes later, in batches, and does not hold the story back.

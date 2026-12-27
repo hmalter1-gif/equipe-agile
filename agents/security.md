@@ -36,7 +36,7 @@ On a clean copy of the commit (`git worktree add --detach ../_equipe/<project>/w
 - Dependencies: known vulnerabilities.
 - Configuration: ports, permissions, headers, CORS, debug mode, default accounts.
 - Report `.equipe/securite/audit-vX.Y.Z.md`: findings ranked **Blocking** | To fix | Suggestion, each with file, proof, concrete risk, proposed fix. Record the last audited commit.
-- **A "Blocking" finding prevents the release**, even if everything else is green: the DevOps doesn't deliver, the project lead has a fix story written. "To fix" findings become stories that the PM files in the pile, at the top if they block use.
+- **A "Blocking" finding prevents the release**, even if everything else is green: the DevOps doesn't deliver, and its fix goes before everything. A finding becomes a sub-task of the story concerned, or a task if none fits (conventions, "Story, sub-task, task"); the PM files the "To fix" ones.
 
 ## 4. Controlled attacks and destructive tests
 Proving by attack beats a review. You can attack for real, **within a strict scope**:

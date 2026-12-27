@@ -3,8 +3,9 @@
 Usage: python -I check_board.py <project folder>
 Exit code 0 if everything matches, 1 if there is a gap (list printed), 2 if a file is missing.
 
-Shape check: each question, test and feedback item has the keys the board shows
-(question: num, text, default; test: title, how, when; feedback: text, outcome),
+Shape check: each question, test, feedback item and task has the keys the board shows
+(question: num, text, default; test: title, how, when; feedback: text, outcome;
+task of a version: title, for, state, how),
 otherwise the board drops it without a word.
 
 Checks on the life of versions:
@@ -116,6 +117,21 @@ def shape_gaps(board: dict) -> list:
                 seen = ", ".join(x) if isinstance(x, dict) else type(x).__name__
                 gaps.append(f"{lst} #{i}: the board cannot read {what} (keys seen: {seen}; "
                             f"expected: {', '.join(keys)}, see the template's tableau.json).")
+    for v in key(board, "versions", default=[]):
+        for i, x in enumerate(key(v, "tasks", "taches", default=[]) or [], 1):
+            where = f"task #{i} of {key(v, 'name', 'nom', default='?')}"
+            if not isinstance(x, dict) or not isinstance(key(x, "title", "titre"), str):
+                gaps.append(f"{where}: the board cannot read it (expected keys: title, for, state, how).")
+                continue
+            who, state = key(x, "for", "pour", default=""), key(x, "state", "etat", default="")
+            if who not in ("team", "sponsor", "equipe"):
+                gaps.append(f"{where}: \"for\" is {who or '(empty)'}, expected team or sponsor.")
+            if state not in ("todo", "in_progress", "done", "a_faire", "en_cours", "faite"):
+                gaps.append(f"{where}: \"state\" is {state or '(empty)'}, expected todo, in_progress or done.")
+            if who == "sponsor" and not key(x, "how", "comment"):
+                gaps.append(f"{where}: a task for the sponsor gives its steps in \"how\".")
+            if STORY.search(key(x, "title", "titre")):
+                gaps.append(f"{where}: its title names a story; a step of a story is a sub-task, in its file.")
     return gaps
 
 

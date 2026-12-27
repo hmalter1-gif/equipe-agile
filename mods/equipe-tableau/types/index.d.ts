@@ -32,10 +32,12 @@ export type Version = {
 }
 
 
+export type Tache = { titre: string; pour: string; etat: string; comment?: string }
+
 export type Tableau = {
   maj?: string
   version_en_cours?: string
-  versions?: { nom: string; titre?: string; statut?: string; objectif?: string; signe?: string; envois?: { paquet?: string; date?: string; contenu?: string }[]; fonctionnalites?: { titre: string; etat?: string; us?: string[] }[] }[]
+  versions?: { nom: string; titre?: string; statut?: string; objectif?: string; signe?: string; envois?: { paquet?: string; date?: string; contenu?: string }[]; fonctionnalites?: { titre: string; etat?: string; us?: string[] }[]; taches?: Tache[] }[]
   questions?: { num?: number | string; texte: string; defaut?: string }[]
   tests?: { titre: string; comment?: string; quand?: string }[]
   feedback?: { texte: string; devenu?: string }[]

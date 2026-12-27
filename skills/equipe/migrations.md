@@ -2,6 +2,10 @@
 
 Instructions specific to each version of the model, newest first. The project lead reads this file only when migrating a project (step 4 of "The migration" in `SKILL.md`): apply those of the versions after the project's version, up to and including the model's.
 
+## v46
+
+Four levels instead of one: story, sub-task, task, task for the sponsor; there are no technical stories any more (conventions, "Story, sub-task, task"). Have the `pm` reread the stories not yet started, current version and steps to come: a test, tooling, a review fix or a delivery becomes a sub-task of the story concerned, or a task; something only the sponsor can do becomes a task for them. Remove these stories from the backlog table and from the features, and set their file to "Abandoned - became a task". Add `tasks` to the current version of `tableau.json` (`taches`, with `titre`, `pour`, `etat`, `comment`, if the file uses the French keys). Stories started or done do not move. A rule in `conventions-projet.md` that says the same can go.
+
 ## v45
 
 `conventions-projet.md` fits on one page and only the project lead writes in it (conventions, "Agent consumption"). Rewrite it: one or two lines per constraint, sponsor decision in force or approved retro action; remove what a later decision contradicts; move a technical rule that is still useful to its role's document and remove the others (git keeps the old text). When in doubt about a sponsor decision, keep it.

@@ -82,6 +82,10 @@ const EN = {
   usEnMouvement: 'User stories in motion',
   aucune: 'None',
   pourToi: 'For you',
+  taches: 'Tasks',
+  tachesToi: 'Tasks only you can do',
+  tachesEquipe: "The team's tasks",
+  toi: 'You: ',
   fbEnAttente: 'Pending feedback',
   fbTraites: 'Feedback handled',
   mtTitre: 'Message to testers',
@@ -141,6 +145,10 @@ const FR: typeof EN = {
   usEnMouvement: 'User stories en mouvement',
   aucune: 'Aucune',
   pourToi: 'Pour toi',
+  taches: 'Tâches',
+  tachesToi: 'Tâches à faire toi-même',
+  tachesEquipe: "Tâches de l'équipe",
+  toi: 'Toi : ',
   fbEnAttente: 'Retours en attente',
   fbTraites: 'Retours traités',
   mtTitre: 'Message aux testeurs',
@@ -236,6 +244,9 @@ const etatFonctionnalite = (f: { etat?: string; us?: string[] }, lesUs: { id: st
 const fonctionnaliteFaite = (f: { etat?: string; us?: string[] }, lesUs: { id: string; statut: string }[]) =>
   ['livree', 'faite'].includes(etatFonctionnalite(f, lesUs) ?? '')
 const quandTest = (v?: string) => (v === undefined || /^(now|maintenant)$/i.test(v) ? 'maintenant' : v)
+// tasks of a version: the sponsor's first, then the team's
+const etatTache = (v?: string) => (v === 'faite' || v === 'done' ? 'faite' : v === 'en_cours' || v === 'in_progress' ? 'en_cours' : 'a_faire')
+const iconeT = (x: { etat: string }) => (x.etat === 'faite' ? '✓' : x.etat === 'en_cours' ? '⚙' : '○')
 const normaliserTableau = (brut: unknown): Tableau | null => {
   if (!brut || typeof brut !== 'object' || Array.isArray(brut)) return null
   const t = brut as Record<string, unknown>
@@ -259,6 +270,9 @@ const normaliserTableau = (brut: unknown): Tableau | null => {
         fonctionnalites: liste(v.features ?? v.fonctionnalites)
           .filter(f => typeof (f.title ?? f.titre) === 'string')
           .map(f => ({ titre: txt(f, 'title', 'titre') as string, etat: etatFonction(txt(f, 'state', 'etat')), us: ((Array.isArray(f.stories) ? f.stories : Array.isArray(f.us) ? f.us : []) as unknown[]).filter(x => typeof x === 'string') as string[] })),
+        taches: liste(v.tasks ?? v.taches).filter(x => typeof (x.title ?? x.titre) === 'string')
+          .map(x => ({ titre: txt(x, 'title', 'titre') as string, pour: txt(x, 'for', 'pour') === 'sponsor' ? 'sponsor' : 'equipe', etat: etatTache(txt(x, 'state', 'etat')), comment: txt(x, 'how', 'comment') }))
+          .sort((a, b) => Number(b.pour === 'sponsor') - Number(a.pour === 'sponsor')),
       })),
     questions: liste(t.questions)
       .filter(q => typeof (q.text ?? q.texte) === 'string')
@@ -831,6 +845,12 @@ export const register: Register = on => {
                   if (v.statut === 'livree' || orphelines.length === 0) return null
                   return <Text size="footnote" color="warning">⚠  {T.nonRangees(orphelines.length)}{orphelines.join(', ')}</Text>
                 })()}
+                {(v.taches ?? []).length > 0 && (
+                  <Box flexDirection="column" gap={0}>
+                    <Text size="footnote" weight="medium">{T.taches}  {(v.taches ?? []).filter(x => x.etat === 'faite').length}/{(v.taches ?? []).length}</Text>
+                    {(v.taches ?? []).map(x => <Text size="footnote" dimColor>{iconeT(x)}  {x.pour === 'sponsor' ? T.toi : ''}{x.titre}</Text>)}
+                  </Box>
+                )}
               </Box>
             )}
           </Box>
@@ -931,6 +951,9 @@ export const register: Register = on => {
     const actifs = liste.filter(a => a.statut === 'en cours')
     const recents = liste.filter(a => a.statut !== 'en cours').slice(-5).reverse()
     const vEnCours = s.tableau?.versions?.find(x => x.statut === 'en_cours')
+    // the sponsor's tasks stay shown until done, even once their version is shipped
+    const tachesToi = (s.tableau?.versions ?? []).filter(v => v.statut === 'en_cours' || v.statut === 'livree').flatMap(v => v.taches ?? []).filter(x => x.pour === 'sponsor' && x.etat !== 'faite')
+    const tachesEquipe = (vEnCours?.taches ?? []).filter(x => x.pour !== 'sponsor')
     const envois = vEnCours?.envois ?? []
     const dernierEnvoi = envois[envois.length - 1]
     const lots = STATUTS
@@ -954,6 +977,8 @@ export const register: Register = on => {
             ? <Progress label={T.fonctionnalites(faitesF, fct.length)} value={faitesF} max={fct.length} />
             : (usIncr.length > 0 ? <Progress label={T.usRestantes(usIncr.length - finies, usIncr.length)} value={finies} max={usIncr.length} /> : null) })()}
           {usIncr.length > 0 && ligne('usv', T.usDeLaVersion, T.usRestantesCourt(usIncr.length - finies, usIncr.length))}
+          {tachesEquipe.length > 0 && ligne('te', T.tachesEquipe, `${tachesEquipe.filter(x => x.etat === 'faite').length}/${tachesEquipe.length}`, '§te')}
+          {ouvert === '§te' && detail(tachesEquipe.map(x => `${iconeT(x)}  ${x.titre}`))}
           {vEnCours?.objectif && ligne('obj', T.objectif, vEnCours.objectif)}
           {vEnCours?.signe && ligne('signe', T.signe, vEnCours.signe)}
           {envois.length > 0 && ligne('envois', T.envois, T.envoisVal(envois.length, dernierEnvoi?.paquet, dernierEnvoi?.date))}
@@ -991,6 +1016,17 @@ export const register: Register = on => {
                     <Box flexDirection="column">
                       <Text size="footnote">{q.num !== undefined ? `${q.num}. ` : ''}{q.texte}</Text>
                       {q.defaut && <Text size="footnote" dimColor>{T.sansReponse}{q.defaut}</Text>}
+                    </Box>
+                  ))}
+                </Box>
+              )}
+              {ligne('tt', T.tachesToi, String(tachesToi.length), tachesToi.length > 0 ? '§tt' : undefined, tachesToi.length > 0 ? 'warning' : undefined)}
+              {ouvert === '§tt' && (
+                <Box flexDirection="column" paddingLeft={3} gap={1}>
+                  {tachesToi.map(x => (
+                    <Box flexDirection="column">
+                      <Text size="footnote" weight="medium">☐  {x.titre}</Text>
+                      {x.comment && <Text size="footnote" dimColor>{x.comment}</Text>}
                     </Box>
                   ))}
                 </Box>
