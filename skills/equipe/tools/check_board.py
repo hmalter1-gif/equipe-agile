@@ -139,28 +139,34 @@ def template_texts(board: dict) -> list:
     return sorted(strings(board) & samples)
 
 
-CAP, V_CAP = 30_000, 40  # characters; rule born with v40 of the model
+CAPS = {"journal.md": (30_000, 40), "backlog.md": (30_000, 40),
+        "conventions-projet.md": (5_000, 45)}  # characters, model version where the rule was born
 
 
 def too_big(eq: Path) -> list:
-    """journal.md and backlog.md over the cap (conventions, "Agent consumption")."""
+    """Files over their cap (conventions, "Agent consumption")."""
     try:
         m = re.search(r"^Version\s*:\s*(\d+)", (eq / "CONVENTIONS.md").read_text(encoding="utf-8"), re.M)
     except OSError:
         return []
-    if not m or int(m.group(1)) < V_CAP:
+    if not m:
         return []
     what = {"journal.md": "move the entries of shipped versions (or the oldest) to journal/<version>.md",
             "backlog.md": "keep the present state: for a shipped version, only its story table; the narrative and "
-                          "history go (the detail is in us/ and journal/)"}
+                          "history go (the detail is in us/ and journal/)",
+            "conventions-projet.md": "keep the sponsor's decisions in force and the approved retro actions, one or two "
+                                     "lines each; technical rules go to their role's document"}
     gaps = []
     for name, fix in what.items():
+        cap, since = CAPS[name]
+        if int(m.group(1)) < since:
+            continue
         try:
             n = len((eq / name).read_text(encoding="utf-8"))
         except OSError:
             continue
-        if n > CAP:
-            gaps.append(f"{name} is {n // 1000} KB (cap {CAP // 1000} KB): {fix}.")
+        if n > cap:
+            gaps.append(f"{name} is {n // 1000} KB (cap {cap // 1000} KB): {fix}.")
     return gaps
 
 

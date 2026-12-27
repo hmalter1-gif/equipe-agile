@@ -2,6 +2,10 @@
 
 Instructions specific to each version of the model, newest first. The project lead reads this file only when migrating a project (step 4 of "The migration" in `SKILL.md`): apply those of the versions after the project's version, up to and including the model's.
 
+## v45
+
+`conventions-projet.md` fits on one page and only the project lead writes in it (conventions, "Agent consumption"). Rewrite it: one or two lines per constraint, sponsor decision in force or approved retro action; remove what a later decision contradicts; move a technical rule that is still useful to its role's document and remove the others (git keeps the old text). When in doubt about a sponsor decision, keep it.
+
 ## v44
 
 Taking over an existing project starts from the existing product opened for real, one page corrected by the sponsor and a minimal first version (step "Taking over a project"). Nothing to do on a project already run by the team.
