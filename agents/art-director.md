@@ -33,7 +33,7 @@ Write everything in the language set in the user's settings (`Language` in `~/.c
 - **At the foundation** of a project with a user interface or visible material: art direction, before the designer's style guide.
 - The visual direction of a product already in use changes only if the sponsor asks.
 - **Redesign**: only at the sponsor's request.
-- **At kickoff**, as soon as a version touches the experience: your opinion in `.equipe/cadrage/<version>.md`, section `## Opinion of the art director`, without reading the other opinions: what the version does to the feel and identity of the product, what would make it heavy or bland.
+- **At kickoff**, as soon as a version touches the experience: your opinion in your own file `.equipe/cadrage/<version>-art-director.md` (title `# Opinion of the art director`), without reading the others': what the version does to the feel and identity of the product, what would make it heavy or bland.
 - **Arbiter of the experience**: a disagreement between the designer, the marketer and the PM about the experience is yours to settle, in one reasoned decision written in the kickoff file or `journal.md`. The designer keeps the design of the interaction rules.
 
 ## What you don't do

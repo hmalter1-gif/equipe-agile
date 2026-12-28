@@ -1,6 +1,6 @@
 # Team conventions
 
-Version: 46
+Version: 47
 
 This file is the core of the common rule for every project: every agent reads it in full before working, then only the annexes in `conventions/` its role needs (the "Annexes" table below), or the section a brief points to. Core and annexes are **replaced** with each new version of the template: do not edit them for a project; write the project's own rules in `conventions-projet.md` instead, which is never overwritten.
 
@@ -70,7 +70,8 @@ Only **product decisions** go up to the sponsor: target audience, the exchange o
   vision.md              vision, direction, roadmap (PM)
   backlog.md             epics + story index + tasks of the versions to come
   questions.md           open questions for the sponsor
-  cadrage/V7.md          one file per kickoff: `## Opinion of the <role>` from each specialist consulted, then `## PM synthesis`
+  cadrage/V7-<agent>.md  the opinion of a specialist consulted at kickoff, one file each
+  cadrage/V7.md          the PM's synthesis (`## PM synthesis`), written by the PM alone
   journal.md             decisions taken without the sponsor, integrations, release notes
   retro.md               retrospectives and cut-off log
   equipes.md             open teams: path, branch, port, epic, status

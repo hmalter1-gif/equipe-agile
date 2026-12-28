@@ -30,7 +30,7 @@ Usage (in the plugin's hooks/hooks.json): python -I guards.py <prompt|bash|agent
   that follows a shipped one while `vision.md` has no "Step back before <version>".
   From v37, the kickoff is prepared with the specialists: designer, art-director, marketer and
   domain-expert pass before the step back (their opinion); the pm of a version that follows a shipped one,
-  with no step back yet, is refused while `.equipe/cadrage/<version>.md` has no "## Opinion"; and the lead
+  with no step back yet, is refused while no opinion is written (`.equipe/cadrage/<version>-<agent>.md`); and the lead
   does not hand back with a step back dated from v37 on that lacks an opinion or a "## PM synthesis".
   From v40, it counts the thread's compactions since its last restart: at 8, then every 5 more, it
   blocks once so that the lead offers the sponsor a restart (SKILL, "Thread restart"); the
@@ -208,12 +208,21 @@ def step_back_done(project: Path, version: str) -> bool:
 
 
 def kickoff(project: Path, version: str):
-    """(opinions written, PM synthesis written) in `.equipe/cadrage/<version>.md` (v37)."""
+    """(opinions written, PM synthesis written). An opinion is in `.equipe/cadrage/<version>-<agent>.md` (v47), or in
+    a section of `<version>.md` (v37 to v46); the synthesis is always in `<version>.md`."""
+    folder = project / ".equipe" / "cadrage"
     try:
-        text = (project / ".equipe" / "cadrage" / f"{version}.md").read_text(encoding="utf-8")
+        text = (folder / f"{version}.md").read_text(encoding="utf-8")
     except OSError:
-        return False, False
-    return (bool(re.search(r"^##\s*(?:Opinion|Avis)\b", text, re.M | re.I)),
+        text = ""
+    heading = re.compile(r"^#{1,3}\s*(?:Opinion|Avis)\b", re.M | re.I)
+    opinions = bool(heading.search(text))
+    for f in folder.glob(f"{version}-*.md") if not opinions else ():
+        t = f.read_text(encoding="utf-8")
+        if heading.search(t) or (t.strip() and f.stem.endswith(tuple(f"-{a}" for a in OPINION | {"tech-lead"}))):
+            opinions = True
+            break
+    return (opinions,
             bool(re.search(r"^##\s*(?:PM synthesis|Synth[\u00e8e]se du PM)", text, re.M | re.I)))
 
 
@@ -336,9 +345,9 @@ def stop_gaps(project: Path) -> list:
             if current and current != name and recent_step_back(project, current):
                 opinions, synthesis = kickoff(project, current)
                 if not (opinions and synthesis):
-                    gaps.append(f"The kickoff of {current} is not ready to be presented: .equipe/cadrage/{current}.md "
-                                + ("has no specialist opinion (## Opinion of the <role>)" if not opinions
-                                   else "has no PM synthesis (## PM synthesis)")
+                    gaps.append(f"The kickoff of {current} is not ready to be presented: "
+                                + (f"no specialist opinion (.equipe/cadrage/{current}-<agent>.md)" if not opinions
+                                   else f".equipe/cadrage/{current}.md has no PM synthesis (## PM synthesis)")
                                 + ". Have them written before presenting anything to the sponsor (conventions, "
                                 "\"Versions and releases\").")
     return gaps
@@ -421,7 +430,7 @@ def guard_agent(e: dict) -> None:
                     and not kickoff(project, current)[0]:
                 deny(f"Kickoff of {current}: the specialists come before the pm. Launch first the specialists of the "
                      "subject (three at most: designer, art-director, marketer, domain-expert; a technical subject, "
-                     f"the tech-lead alone), each writing \"## Opinion of the <role>\" in .equipe/cadrage/{current}.md, "
+                     f"the tech-lead alone), each writing their opinion in their own file .equipe/cadrage/{current}-<agent>.md, "
                      "then the pm for the step back and the synthesis (conventions, \"Versions and releases\").")
         return
     if agent_type not in PRODUCTION:
@@ -437,7 +446,7 @@ def guard_agent(e: dict) -> None:
             and not step_back_done(project, current) \
             and not (template_version(project) >= V_KICKOFF and agent_type in OPINION):
         deny(f"Version {current} follows a shipped version and vision.md has no step back for it: first have "
-             + (f"the specialists of the subject give their opinion in .equipe/cadrage/{current}.md, then "
+             + (f"the specialists of the subject give their opinion (.equipe/cadrage/{current}-<agent>.md each), then "
                 if template_version(project) >= V_KICKOFF else "")
              + f"the pm write \"## Step back before {current} (date)\" (roadmap before, roadmap after, why), then present it "
              "to the sponsor (conventions, \"Versions and releases\").")

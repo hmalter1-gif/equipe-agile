@@ -9,8 +9,8 @@ Usage:
 - No story: only touches the board (useful after a question is asked or answered).
 - Always: recomputes the "state" of the current version's features that are not shipped, from
   their stories' statuses, sets the update time to the real time, appends the journal line if
-  --journal is given, runs the board check (check_board.py), then commits the .equipe/ folder
-  alone (never pushes).
+  --journal is given, runs the board check (check_board.py), then commits only the files it
+  keeps (story, backlog, board, journal) and says what is left to commit in .equipe/ (never pushes).
 Exit code: the check's (0 up to date, 1 gap, 2 missing file); 3 if the story is not found.
 """
 import argparse
@@ -138,11 +138,13 @@ def main() -> int:
     day, now = t.strftime("%Y-%m-%d"), t.strftime("%Y-%m-%d %H:%M")
 
     status = ""
+    kept = [eq / "backlog.md", eq / "tableau.json"]
     if a.story:
         f = story_file(eq, a.story)
         if f is None:
             print(f"{a.story}: no file in .equipe/us/ or .equipe/stories/.")
             return 3
+        kept.append(f)
         if a.status:
             if write_story_status(f, a.status, day):
                 print(f"{a.story}: story file -> {a.status}")
@@ -160,20 +162,26 @@ def main() -> int:
         raw = j.read_bytes().decode("utf-8") if j.exists() else ""
         nl = line_ending(raw) if raw else "\n"
         j.write_bytes((raw.rstrip("\r\n") + nl + f"- {day} - project lead - {a.journal}" + nl).encode("utf-8"))
+        kept.append(j)
 
     sys.argv = ["check_board.py", str(root)]
     code = cb.main()
 
     if not a.no_commit:
         git = ["git", "-C", str(root)]
-        subprocess.run(git + ["add", "--", ".equipe"], check=False)
-        if subprocess.run(git + ["diff", "--cached", "--quiet", "--", ".equipe"]).returncode:
+        files = [f.relative_to(root).as_posix() for f in kept]
+        subprocess.run(git + ["add", "--"] + files, check=False)
+        if subprocess.run(git + ["diff", "--cached", "--quiet", "--"] + files).returncode:
             msg = a.message or (f"{a.story} {status}" if a.story else "board up to date")
-            r = subprocess.run(git + ["commit", "-q", "-m", f"team: {msg}", "--", ".equipe"],
+            r = subprocess.run(git + ["commit", "-q", "-m", f"team: {msg}", "--"] + files,
                                capture_output=True, text=True, encoding="utf-8")
             print("commit: " + ("done" if r.returncode == 0 else (r.stderr.strip().splitlines() or ["failed"])[-1]))
         else:
             print("commit: nothing to commit")
+        left = subprocess.run(git + ["status", "--porcelain", "-uall", "--", ".equipe"],
+                              capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
+        if left:
+            print(f"not committed in .equipe/: {len(left)} file(s)")
     return code
 
 
