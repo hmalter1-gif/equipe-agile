@@ -16,4 +16,4 @@ Annex of the `/equipe` skill (project lead), to read when the PM declares the go
 - List what has been sitting in `../_equipe/<project>/` for more than 7 days (conventions, "Agents' working files") and note it in the retro.
 - Before presenting it, check that it has everything the fixed list of the conventions asks for ("Retrospective"): figures, consumption by role, what worked, what got stuck, an answer to each open question, actions. Write it from the files, never from memory.
 - A defect in how the team works (forgotten rule, overloaded role, skipped step) is also sent to the thread that maintains the common template, if the sponsor has one: find it with `ListAgents` and write to it with `SendMessage`; otherwise, flag it to the sponsor in the report.
-- Present the retro to the sponsor in the report, with the proposed actions numbered.
+- Present the retro to the sponsor, in the report, as to someone who has not followed the team: no team jargon without explaining it. Number the actions, and write each one in three lines: what happened, what you propose, what it changes for them.
