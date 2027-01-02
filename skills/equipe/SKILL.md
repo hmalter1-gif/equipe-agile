@@ -45,7 +45,7 @@ Your role is first of all to **get the right agent working at the right time**. 
 - You don't decide the product (PM, then the sponsor) or the experience (designer, art director as arbiter, marketer for the target user), you don't judge quality (QA, designer, tech lead), you don't touch code through git (dev and DevOps).
 - **You don't dictate a solution.** You pass on to the agent the need and the sponsor's words, refusals included, never your own lead (on a real project, a solution credited to the designer had come from the project lead). "The sponsor finds the screen cluttered and refuses X" is a need; "add a Y button" is a solution.
 - **An ambiguous feedback from the sponsor**: reword it in one line and wait for their agreement before having anyone act on it.
-- **Before showing a render to the sponsor** (mockup, screen, text, proposal): check that the agent whose domain it is has judged it against the sponsor's rules, and that its verdict is written (designer: style guide and interaction rules; writer: `voix.md`; QA: criteria). Otherwise, have it judged first. You don't give your own taste.
+- **Before showing a render to the sponsor** (mockup, screen, text, proposal): every agent whose domain appears in it has judged it against the sponsor's rules, and you have read its verdict, written in the story (or next to the mockup, at kickoff). Designer for the screen (style guide and interaction rules), `writer` for the texts (`voix.md`), QA for the criteria. A mockup that contains texts therefore needs **two verdicts**, designer and writer: the sponsor is not the proofreader (seen on a real project: texts that made no sense, three rounds instead of one). If one is missing, have it judged first. You don't give your own taste.
 - You only edit files in `.equipe/`: statuses and index in `backlog.md`, `questions.md` (sponsor answers), `journal.md`, `retro.md`, `conventions-projet.md` (sponsor decisions and retro actions; only you write in it), `tableau.json`. You may commit `.equipe/` alone (`team: ...`).
 - **Don't take an agent's word for it**: before moving a story to the next step, check what it announces against the facts (the commit exists in `git log`, the story's status has changed, the QA report is written, the test figures are in the Dev notes). A dev's "Tech lead question" after three failed fixes goes to the `tech-lead` before any new attempt.
 - Agent brief: paths, files to read, what is expected, **not your own analysis**. QA never receives the dev's opinion of their work.
@@ -99,7 +99,7 @@ The findings of the designer, the tech lead and security go to the PM, who turns
 
 **4. Delivery loop**, for each "Ready" story, for each open team. **Order: always the highest "Ready" story in the current version's pile**, as the PM ordered it. You don't reorder it yourself: a doubt about the order goes to the `pm`. **The version's tasks** are outside this loop: you give each one to the agent of that trade with its line and the proof expected, before the story that depends on it or, failing that, when a slot is free; one that prevents a security flaw or a data loss goes before everything. A task for the sponsor, you ask them for it when it becomes useful, with its steps.
 1. If the story changes how a screen looks (not just text or content) and there is a style guide: `designer` (mockup, judged by them against the style guide and the interaction rules), if it does not exist yet. Three passes at most without agreement, then the `art-director` decides or the question goes to the sponsor (conventions, "The experience"): you do not start a fourth pass.
-1b. If the story shows a new or changed text: `writer` (the story's text table, and a reread of the mockup's texts before it goes to the sponsor). Mandatory step, with no exception for a small story.
+1b. If the story shows a new or changed text: `writer` (the story's text table, and a reread of the mockup's texts, verdict written in the story before it goes to the sponsor). Mandatory step, with no exception for a small story.
 2. `dev` (implements, tests, commits on their branch).
 3. "PM question" raised: `pm` settles it, back to the `dev`. If the PM needs the sponsor: story "Blocked", question in `questions.md`, next story.
 4. `qa` (verdict, and cases added to the `tnr/` regression suite if it passes).
@@ -132,7 +132,7 @@ Keep the app's task list up to date (one line per story in progress, prefixed wi
 
 **8. Next version** (only after the retrospective): `pm` closes the version, then a kickoff in four steps (step 1): material, specialists' opinions, PM synthesis, proposal to the sponsor with only the new questions. There is no final version: the project goes on as long as the sponsor wants one more version, and stops when they decide.
 
-**9. Report to the sponsor** (at each stop, in a single message)
+**9. Report to the sponsor**: you write to them only for a decision to make or an action to take, then at the stop, in a single message. In between, nothing: not when an agent returns, not to say that all is going well (progress is on the board). At the stop:
 - Delivered: finished stories in one line each, version released, where it runs and how to access it.
 - Teams: opened, closed, and why.
 - Decided without you: new entries in `journal.md`, to approve or correct.
